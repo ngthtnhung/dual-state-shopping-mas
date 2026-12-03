@@ -12,6 +12,7 @@ By conditioning orchestration on both states simultaneously, the system chooses 
 ## Table of Contents
 
 - [Overview](#overview)
+- [Web Showcase Application](#web-showcase-application)
 - [System Architecture](#system-architecture)
   - [Execution Loop & Routing Gates](#execution-loop--routing-gates)
   - [Core Components](#core-components)
@@ -37,10 +38,18 @@ Conventional multi-agent shopping assistants either invoke every specialist agen
 
 This repository implements a 4-phase experimental framework:
 
-- **[Phase 1](./scripts/phase1/README.md)**: Streaming normalization of Amazon Reviews 2023 (Laptops subset) and CHIIR '21 `VACOS_NLQ` queries, plus training and packaging a SetFit Aspect-Based Sentiment Analysis (ABSA) model on SemEval-2014 Laptop Reviews.
-- **[Phase 2](./scripts/phase2/README.md)**: Implementation of the 6-step Dual-Conditioned Adaptive MAS (`Analyze → Retrieve → Assess → Route → Verify → Decision`) and threshold calibration across four query-catalog strata (`S1`–`S4`).
-- **[Phase 3](./scripts/phase3/README.md)**: End-to-end evaluation comparing five architectures (`B1`–`B4` and `Ours`) using a local Ollama LLM (`llama3:latest`) and review-grounded simulated users over frozen evaluation cases.
-- **[Phase 4](./scripts/phase4/README.md)**: Tooling to export multi-system responses into a structured Excel workbook with an embedded grading rubric for human expert annotation, plus post-annotation QA and paired exact McNemar statistical tests.
+- **[Phase 1](#phase-1-data-preparation--setfit-absa-training)** prepares Amazon laptop and VACOS data and trains the SetFit sentiment model.
+- **[Phase 2](#phase-2-dual-conditioned-mas-pipeline--routing-calibration)** implements adaptive routing and threshold calibration across four query-catalog strata.
+- **[Phase 3](#phase-3-multi-system-benchmark-with-local-llm--simulated-users)** compares five architectures using Ollama or an OpenAI-compatible provider and review-grounded simulated users.
+- **[Phase 4](./scripts/phase4/README.md)** validates the completed human annotations, computes paired exact McNemar tests, and reproduces the matched ablation figures.
+
+---
+
+## Web Showcase Application
+
+An interactive full-stack showcase web application (**FastAPI** backend in `backend/` + **Vite/React/TypeScript** frontend in `frontend/` + **Playwright** E2E suite in `e2e/`) connects directly in-process to the Phase 1–3 catalog, SetFit ABSA review agent, `AdaptiveOrchestrator`, `OllamaClient`, and `OpenAICompatibleClient`.
+
+- **Setup, environment variables (`.env.example`), launch commands, and E2E testing**: see **[`docs/WEB_APP_GUIDE.md`](./docs/WEB_APP_GUIDE.md)**.
 
 ---
 
@@ -194,8 +203,8 @@ dual-state-shopping-mas/
 ### Software Requirements
 
 - **Operating System**: Windows, macOS, or Linux.
-- **Python**: Python `3.12+` recommended.
-- **Local LLM Service (Phase 3 only)**: [Ollama](https://ollama.com/) running locally on loopback (`http://localhost:11434`) with the `llama3:latest` model pulled.
+- **Python**: The reference environment uses CPython `3.12.12` on Windows x64 with CPU PyTorch. Use a Python build with SQLite FTS5 support.
+- **LLM service**: Phase 3 generation accepts local Ollama or an OpenAI-compatible endpoint. The saved benchmark used `llama3:latest` through [Ollama](https://ollama.com/).
 
 ### Required Input Datasets
 
@@ -212,28 +221,27 @@ Raw datasets, processed artifacts, and trained model weights are **not tracked i
 
 ## Installation
 
-From the repository root:
+From a fresh checkout on Windows PowerShell with [uv](https://docs.astral.sh/uv/) installed, use the tested constraints for the research environment. Phase 4 workbook and figure reproduction can use the smaller standalone environment in the [Phase 4 guide](./scripts/phase4/README.md).
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+uv venv --python 3.12.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt -c requirements-windows-cpu.constraints.txt
+uv pip check --python .venv/Scripts/python.exe
 ```
 
 Verify the installation by running the offline unit test suite:
 
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+In the commands below, `python` means the interpreter in `.venv`. Activate it with `.\.venv\Scripts\Activate.ps1` or use its full path explicitly.
 
 ---
 
 ## Usage by Phase
 
 ### Phase 1: Data Preparation & SetFit ABSA Training
-
-Detailed documentation: [`scripts/phase1/README.md`](./scripts/phase1/README.md)
 
 1. **Filter Amazon Laptop metadata and link reviews by `parent_asin`**:
    ```powershell
@@ -263,8 +271,6 @@ Detailed documentation: [`scripts/phase1/README.md`](./scripts/phase1/README.md)
 
 ### Phase 2: Dual-Conditioned MAS Pipeline & Routing Calibration
 
-Detailed documentation: [`scripts/phase2/README.md`](./scripts/phase2/README.md)
-
 1. **Run single-query inference**:
    ```powershell
    python -m scripts.phase2 "laptop with at least 16 GB RAM under 1000 USD"
@@ -285,8 +291,6 @@ Detailed documentation: [`scripts/phase2/README.md`](./scripts/phase2/README.md)
 
 ### Phase 3: Multi-System Benchmark with Local LLM & Simulated Users
 
-Detailed documentation: [`scripts/phase3/README.md`](./scripts/phase3/README.md)
-
 Ensure Ollama is running locally and pull the target model:
 
 ```powershell
@@ -301,21 +305,23 @@ python -m scripts.phase3.benchmark --sample-size 160 --cases-per-stratum 20 --se
 
 Writes frozen case manifests and benchmark outputs to `reports/phase3/` (`phase3_frozen_cases.jsonl`, `phase3_baseline_results.json`, and `phase3_baseline_summary.csv`).
 
+See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for a separate four-system run and an OpenAI-compatible smoke run.
+
 ---
 
 ### Phase 4: Human Annotation Workbook & Statistical Analysis Tooling
 
-Detailed documentation: [`scripts/phase4/README.md`](./scripts/phase4/README.md)
+The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell
-   python -m scripts.phase4.prepare_annotation_workbook
+   python -m scripts.phase4.prepare_annotation_workbook --output outputs/phase4-reproduced/phase4_annotation_template.xlsx
    ```
-   Produces `reports/phase4/phase4_annotation.xlsx` containing 400 system-case rows (80 cases × 5 systems), an embedded **Annotation Rubric** sheet, and automatic summary formulas for Constraint Satisfaction Rate (CSR), Recommendation Coverage, Unsupported-Claim Rate (UCR), Evidence Grounding Precision (EGP), Probe-Waste Rate (PWR), Disambiguation Success, Abstention Quality, and Conflict Disclosure.
+   The new template contains 400 system-case rows (80 cases × 5 systems), an **Annotation Rubric** sheet, and automatic summary formulas.
 
 2. **Analyze completed human annotations and run paired statistical tests**:
    ```powershell
-   python -m scripts.phase4.analyze_annotations --input reports/phase4/phase4_annotation_completed.csv
+   python -m scripts.phase4.analyze_annotations --input reports/phase4/phase4_annotation_completed.csv --output-json outputs/phase4-reproduced/phase4_annotation_analysis.json --output-csv outputs/phase4-reproduced/phase4_annotation_summary.csv
    ```
    Performs structural QA validation and computes paired per-stratum exact McNemar tests with Holm-Bonferroni correction.
 

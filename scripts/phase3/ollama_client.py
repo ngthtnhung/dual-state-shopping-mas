@@ -5,7 +5,7 @@ import time
 from dataclasses import dataclass
 from urllib.error import URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,9 @@ class OllamaClient:
         model: str = "llama3:latest",
         host: str = "http://localhost:11434",
         timeout_seconds: float = 180.0,
+        *,
+        bypass_proxy: bool = False,
+        max_output_tokens: int | None = None,
     ) -> None:
         parsed = urlparse(host)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -34,19 +37,26 @@ class OllamaClient:
             raise ValueError("Ollama model must not be empty")
         if timeout_seconds <= 0:
             raise ValueError("timeout_seconds must be positive")
+        if max_output_tokens is not None and max_output_tokens < 1:
+            raise ValueError("max_output_tokens must be positive")
         self.model = model
         self.endpoint = host.rstrip("/") + "/api/generate"
         self.timeout_seconds = timeout_seconds
+        self._direct_opener = build_opener(ProxyHandler({})) if bypass_proxy else None
+        self.max_output_tokens = max_output_tokens
 
     def generate(
         self, prompt: str, *, system: str, format_json: bool = False
     ) -> Generation:
+        options = {"temperature": 0, "seed": 42}
+        if self.max_output_tokens is not None:
+            options["num_predict"] = self.max_output_tokens
         body = {
             "model": self.model,
             "system": system,
             "prompt": prompt,
             "stream": False,
-            "options": {"temperature": 0, "seed": 42},
+            "options": options,
         }
         if format_json:
             body["format"] = "json"
@@ -58,8 +68,9 @@ class OllamaClient:
             method="POST",
         )
         started = time.perf_counter()
+        open_request = self._direct_opener.open if self._direct_opener else urlopen
         try:
-            with urlopen(request, timeout=self.timeout_seconds) as response:
+            with open_request(request, timeout=self.timeout_seconds) as response:
                 body = json.loads(response.read().decode("utf-8"))
         except (URLError, TimeoutError, json.JSONDecodeError) as error:
             raise RuntimeError(
@@ -73,7 +84,7 @@ class OllamaClient:
             )
         return Generation(
             text=text.strip(),
-            prompt_tokens=int(body.get("prompt_eval_count", 0)),
-            output_tokens=int(body.get("eval_count", 0)),
+            prompt_tokens=int(body.get("prompt_eval_count", 0) or 0),
+            output_tokens=int(body.get("eval_count", 0) or 0),
             elapsed_seconds=elapsed,
         )
