@@ -15,6 +15,7 @@ FIELDS = [
     "System action",
     "Detected conflicts",
     "Expected-route proxy (0/1)",
+    "Agent calls",
     "Prompt tokens",
     "Output tokens",
     "Latency seconds",
@@ -40,6 +41,7 @@ def _row(system: str, action: str, **overrides: str) -> dict[str, str]:
         "System action": action,
         "Detected conflicts": "[]",
         "Expected-route proxy (0/1)": "1",
+        "Agent calls": "2",
         "Prompt tokens": "10",
         "Output tokens": "5",
         "Latency seconds": "1.5",
@@ -128,6 +130,43 @@ class Phase4AnalysisTests(unittest.TestCase):
             self.assertEqual(test["paired_n"], 1)
             self.assertEqual(test["exact_mcnemar_p"], 1.0)
             self.assertGreaterEqual(test["holm_adjusted_p"], test["exact_mcnemar_p"])
+
+    def test_reads_locale_formatted_decimal_and_percentage_values(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "annotations.csv"
+            row = _row(
+                "Ours_dual_conditioned_mas",
+                "RECOMMEND",
+                **{
+                    "Latency seconds": "1,5",
+                    "Factual claims total": "9",
+                    "Evidence-supported factual claims": "8",
+                    "Unsupported/contradicted factual claims": "1",
+                    "UCR: any unsupported claim (0/1)": "1",
+                    "EGP": "88,89%",
+                },
+            )
+            with path.open("w", encoding="utf-8", newline="") as destination:
+                writer = csv.DictWriter(destination, fieldnames=FIELDS)
+                writer.writeheader()
+                writer.writerow(row)
+
+            result = analyze_annotations(path)
+            group = next(
+                item
+                for item in result["by_system_and_stratum"]
+                if item["system"] == "Ours_dual_conditioned_mas"
+                and item["stratum"] == "S4"
+            )
+            self.assertEqual(group["mean_latency_seconds"], 1.5)
+            self.assertEqual(group["agent_calls_n"], 1)
+            self.assertEqual(group["mean_agent_calls_per_case"], 2.0)
+            self.assertEqual(group["egp_macro"], 0.8889)
+            self.assertEqual(group["egp_micro"], 8 / 9)
+            self.assertEqual(
+                result["annotation_audit"]["violations"]["egp_mismatch"]["count"],
+                0,
+            )
 
 
 if __name__ == "__main__":

@@ -26,6 +26,9 @@ class AdaptiveOrchestrator:
         ambiguity_threshold: float = 0.5,
         minimum_clarification_coverage: float = 0.5,
         minimum_catalog_entropy: float = 0.3,
+        use_catalog_gate: bool = True,
+        enable_early_exit: bool = True,
+        enable_conflict_evaluation: bool = True,
     ) -> None:
         if not 0 <= ambiguity_threshold <= 1:
             raise ValueError("ambiguity_threshold must be between zero and one")
@@ -42,6 +45,9 @@ class AdaptiveOrchestrator:
         self.ambiguity_threshold = ambiguity_threshold
         self.minimum_clarification_coverage = minimum_clarification_coverage
         self.minimum_catalog_entropy = minimum_catalog_entropy
+        self.use_catalog_gate = use_catalog_gate
+        self.enable_early_exit = enable_early_exit
+        self.enable_conflict_evaluation = enable_conflict_evaluation
 
     def run(self, text: str) -> RunTrace:
         query_state = self.query_analyzer.analyze(text)
@@ -58,10 +64,15 @@ class AdaptiveOrchestrator:
             for attribute in query_state.target_attributes
             if attribute in SUPPORTED_ATTRIBUTES
             and query_state.uncertainty.get(attribute, 0) >= self.ambiguity_threshold
-            and catalog_state.completeness.get(attribute, 0)
-            >= self.minimum_clarification_coverage
-            and catalog_state.entropy.get(attribute, 0)
-            >= self.minimum_catalog_entropy
+            and (
+                not self.use_catalog_gate
+                or (
+                    catalog_state.completeness.get(attribute, 0)
+                    >= self.minimum_clarification_coverage
+                    and catalog_state.entropy.get(attribute, 0)
+                    >= self.minimum_catalog_entropy
+                )
+            )
         ]
         unresolved_attributes = [
             attribute
@@ -103,20 +114,28 @@ class AdaptiveOrchestrator:
         spec_calls = 0
         review_calls = 0
         scanned = 0
-        if missing:
+        if missing or not self.enable_early_exit:
+            spec_targets = missing or requested or SUPPORTED_ATTRIBUTES
             actions.append("ACTIVATE_EVIDENCE_AGENTS")
             spec_calls = 1
             for candidate in catalog_state.candidates:
-                evidence.extend(self.spec_agent.extract(candidate, missing))
-        if (missing or experiential_intent) and self.review_agent is not None:
+                evidence.extend(self.spec_agent.extract(candidate, spec_targets))
+        if (
+            missing or experiential_intent or not self.enable_early_exit
+        ) and self.review_agent is not None:
             review_calls = 1
+            review_targets = requested or missing or SUPPORTED_ATTRIBUTES
             review_rows, scanned = self.review_agent.collect(
-                catalog_state.candidates, requested or missing
+                catalog_state.candidates, review_targets
             )
             evidence.extend(review_rows)
             actions.append("ACTIVATE_REVIEW_ABSA_AGENT")
 
-        conflicts = self.conflict_evaluator.evaluate(catalog_state.candidates, evidence)
+        conflicts = (
+            self.conflict_evaluator.evaluate(catalog_state.candidates, evidence)
+            if self.enable_conflict_evaluation
+            else []
+        )
         if conflicts:
             actions.append("DISCLOSE_CONFLICT")
         else:

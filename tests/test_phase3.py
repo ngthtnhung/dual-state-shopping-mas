@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import unittest
 from pathlib import Path
@@ -8,16 +9,21 @@ from unittest.mock import patch
 from scripts.phase2.query_analyzer import QueryAnalyzer
 from scripts.phase2.types import CandidateProfile, CatalogState
 from scripts.phase3.benchmark import (
+    ABLATIONS,
+    ALL_SYSTEMS,
     BASELINES,
     IndexedReviewAgent,
     BaselineRun,
+    _build_generation_client,
     _ensure_absa_dependencies,
     _expected_behavior,
     _prepare_cases,
     _plan_retrieval_tools,
+    _resolve_systems,
     _route_baseline,
 )
 from scripts.phase3.ollama_client import Generation, OllamaClient
+from scripts.phase3.openai_compatible_client import OpenAICompatibleClient
 from scripts.phase3.simulated_users import ReviewGroundedUserSimulator
 
 
@@ -187,6 +193,225 @@ class Phase3Tests(unittest.TestCase):
         )
         self.assertIsNotNone(run.decision)
         self.assertEqual(run.decision.action, "ASK_CLARIFICATION")
+
+    def test_matched_ablation_variants_toggle_single_components(self) -> None:
+        self.assertEqual(len(ABLATIONS), 3)
+        # 1. Ours_wo_catalog_gate asks clarification even when catalog coverage/entropy is 0 (S4)
+        vague_query = QueryAnalyzer().analyze("good battery laptop")
+        candidate_missing = CandidateProfile(
+            product={"parent_asin": "P1", "title": "Laptop", "details": {}},
+            specs={},
+            spec_evidence=[],
+            retrieval_score=1.0,
+        )
+        low_coverage_catalog = CatalogState(
+            [candidate_missing], 1, {"battery": 0.0}, {"battery": 0.0}
+        )
+        empty_reviews = IndexedReviewAgent([], 0)
+        ours_s4 = _route_baseline(
+            "Ours_dual_conditioned_mas", vague_query, low_coverage_catalog, empty_reviews
+        )
+        wo_gate_s4 = _route_baseline(
+            "Ours_wo_catalog_gate", vague_query, low_coverage_catalog, empty_reviews
+        )
+        self.assertEqual(ours_s4.decision.action, "ABSTAIN_DISCLOSE")
+        self.assertEqual(wo_gate_s4.decision.action, "ASK_CLARIFICATION")
+
+        # 2. Ours_wo_early_exit activates spec + review agents even when S1 metadata is complete
+        clear_query = QueryAnalyzer().analyze("laptop with 16 GB RAM under $1000")
+        candidate_full = CandidateProfile(
+            product={
+                "parent_asin": "P2",
+                "title": "Laptop 16GB",
+                "details": {"RAM": "16 GB", "Battery Life": "10 hours"},
+                "price": 899.0,
+            },
+            specs={"ram": 16.0, "price": 899.0, "battery": 10.0},
+            spec_evidence=[
+                {
+                    "kind": "specification",
+                    "attribute": "ram",
+                    "source": "metadata.details.RAM",
+                    "quote": "16 GB",
+                    "parent_asin": "P2",
+                },
+                {
+                    "kind": "specification",
+                    "attribute": "price",
+                    "source": "metadata.price",
+                    "quote": "$899.00",
+                    "parent_asin": "P2",
+                },
+            ],
+            retrieval_score=1.0,
+        )
+        full_catalog = CatalogState(
+            [candidate_full], 1, {"ram": 1.0, "price": 1.0}, {"ram": 0.0, "price": 0.0}
+        )
+        ours_s1 = _route_baseline(
+            "Ours_dual_conditioned_mas", clear_query, full_catalog, empty_reviews
+        )
+        wo_early_s1 = _route_baseline(
+            "Ours_wo_early_exit", clear_query, full_catalog, empty_reviews
+        )
+        self.assertEqual((ours_s1.spec_calls, ours_s1.review_calls), (0, 0))
+        self.assertEqual((wo_early_s1.spec_calls, wo_early_s1.review_calls), (1, 1))
+
+        # 3. Ours_wo_review_conflict skips review agent and conflict evaluation
+        exp_query = QueryAnalyzer().analyze("laptop with reliable battery")
+        neg_reviews = IndexedReviewAgent(
+            [
+                {
+                    "kind": "review_absa",
+                    "aspect_category": "battery",
+                    "sentiment": "negative",
+                    "sentence_text": "Battery dies in two hours.",
+                    "parent_asin": "P2",
+                    "asin": "V1",
+                    "source": "amazon_reviews_2023",
+                },
+                {
+                    "kind": "review_absa",
+                    "aspect_category": "battery",
+                    "sentiment": "negative",
+                    "sentence_text": "Terrible battery endurance.",
+                    "parent_asin": "P2",
+                    "asin": "V2",
+                    "source": "amazon_reviews_2023",
+                },
+                {
+                    "kind": "review_absa",
+                    "aspect_category": "battery",
+                    "sentiment": "negative",
+                    "sentence_text": "Battery drains much faster than advertised.",
+                    "parent_asin": "P2",
+                    "asin": "V3",
+                    "source": "amazon_reviews_2023",
+                },
+            ],
+            3,
+        )
+        battery_catalog = CatalogState(
+            [candidate_full], 1, {"battery": 1.0}, {"battery": 0.0}
+        )
+        ours_conflict = _route_baseline(
+            "Ours_dual_conditioned_mas", exp_query, battery_catalog, neg_reviews
+        )
+        wo_rev_conflict = _route_baseline(
+            "Ours_wo_review_conflict", exp_query, battery_catalog, neg_reviews
+        )
+        self.assertEqual(ours_conflict.review_calls, 1)
+        self.assertTrue(ours_conflict.decision.conflicts)
+        self.assertEqual(wo_rev_conflict.review_calls, 0)
+        self.assertEqual(wo_rev_conflict.decision.conflicts, [])
+
+    def test_resolve_systems_supports_ablations_and_custom_subset(self) -> None:
+        self.assertEqual(
+            _resolve_systems(argparse.Namespace(include_ablations=False, systems=None)),
+            list(BASELINES),
+        )
+        self.assertEqual(
+            _resolve_systems(argparse.Namespace(include_ablations=True, systems=None)),
+            list(ALL_SYSTEMS),
+        )
+        self.assertEqual(
+            _resolve_systems(
+                argparse.Namespace(
+                    include_ablations=False,
+                    systems="Ours_dual_conditioned_mas,Ours_wo_catalog_gate",
+                )
+            ),
+            ["Ours_dual_conditioned_mas", "Ours_wo_catalog_gate"],
+        )
+        with self.assertRaisesRegex(ValueError, "Unknown system"):
+            _resolve_systems(
+                argparse.Namespace(include_ablations=False, systems="Invalid_System")
+            )
+
+    def test_openai_compatible_client_validates_key_and_parses_chat_completion(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "API key is required"):
+                OpenAICompatibleClient(
+                    model="gpt-4o-mini", base_url="https://api.openai.com/v1"
+                )
+            # Local loopback endpoints (e.g. LM Studio / vLLM) do not require an API key
+            local_client = OpenAICompatibleClient(
+                model="local-model", base_url="http://localhost:8000/v1"
+            )
+            self.assertEqual(
+                local_client.endpoint, "http://localhost:8000/v1/chat/completions"
+            )
+
+        captured_request: dict[str, object] = {}
+        response_body = json.dumps(
+            {
+                "choices": [{"message": {"content": '{"tools":["catalog_search"],"reason":"ok"}'}}],
+                "usage": {"prompt_tokens": 25, "completion_tokens": 11},
+            }
+        ).encode("utf-8")
+
+        class FakeResponse:
+            def __enter__(self) -> FakeResponse:
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+            def read(self) -> bytes:
+                return response_body
+
+        def fake_urlopen(req: object, timeout: float) -> FakeResponse:
+            captured_request["url"] = getattr(req, "full_url")
+            captured_request["headers"] = dict(getattr(req, "headers"))
+            captured_request["body"] = json.loads(getattr(req, "data").decode("utf-8"))
+            return FakeResponse()
+
+        client = OpenAICompatibleClient(
+            model="gpt-4o-mini",
+            base_url="https://openrouter.ai/api/v1",
+            api_key="test-key-123",
+        )
+        with patch(
+            "scripts.phase3.openai_compatible_client.urlopen", side_effect=fake_urlopen
+        ):
+            result = client.generate("hello", system="sys", format_json=True)
+
+        self.assertEqual(
+            captured_request["url"], "https://openrouter.ai/api/v1/chat/completions"
+        )
+        self.assertEqual(
+            captured_request["body"]["response_format"], {"type": "json_object"}
+        )
+        self.assertEqual(result.text, '{"tools":["catalog_search"],"reason":"ok"}')
+        self.assertEqual(result.prompt_tokens, 25)
+        self.assertEqual(result.output_tokens, 11)
+
+    def test_build_generation_client_supports_ollama_and_openai_compatible(self) -> None:
+        ollama_client, ollama_meta = _build_generation_client(
+            argparse.Namespace(
+                provider="ollama",
+                model="llama3:latest",
+                ollama_host="http://localhost:11434",
+                timeout=60.0,
+            )
+        )
+        self.assertIsInstance(ollama_client, OllamaClient)
+        self.assertEqual(ollama_meta["provider"], "ollama")
+
+        oai_client, oai_meta = _build_generation_client(
+            argparse.Namespace(
+                provider="openai_compatible",
+                model="gpt-4o-mini",
+                api_base_url="https://api.openai.com/v1",
+                api_key="sk-test",
+                timeout=60.0,
+                seed=42,
+            )
+        )
+        self.assertIsInstance(oai_client, OpenAICompatibleClient)
+        self.assertEqual(oai_meta["provider"], "openai_compatible")
+        self.assertEqual(oai_meta["api_base_url"], "https://api.openai.com/v1")
+        self.assertNotIn("api_key", oai_meta)
 
 
 if __name__ == "__main__":

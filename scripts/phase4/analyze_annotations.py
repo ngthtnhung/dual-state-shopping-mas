@@ -39,10 +39,16 @@ def _number(row: dict[str, str], column: str) -> float | None:
     value = row.get(column, "").strip()
     if not value:
         return None
+    is_percentage = value.endswith("%")
+    if is_percentage:
+        value = value[:-1].strip()
+    if "," in value and "." not in value:
+        value = value.replace(",", ".")
     try:
-        return float(value)
+        number = float(value)
     except ValueError as error:
         raise ValueError(f"Invalid numeric value in {column}: {value!r}") from error
+    return number / 100 if is_percentage else number
 
 
 def _is_present(value: str | None) -> bool:
@@ -132,8 +138,15 @@ def _summarize_group(
         (_number(row, "Prompt tokens") or 0) + (_number(row, "Output tokens") or 0)
         for row in rows
     ]
+    agent_call_counts = [
+        value
+        for row in rows
+        if (value := _number(row, "Agent calls")) is not None
+    ]
     latencies = [_number(row, "Latency seconds") for row in rows]
     summary["mean_tokens_per_case"] = _mean(token_counts)
+    summary["agent_calls_n"] = len(agent_call_counts)
+    summary["mean_agent_calls_per_case"] = _mean(agent_call_counts)
     summary["mean_latency_seconds"] = _mean(
         [value for value in latencies if value is not None]
     )
@@ -197,7 +210,7 @@ def _audit_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
 
         egp = _number(row, "EGP")
         if total and supported is not None and egp is not None:
-            if abs(egp - supported / total) > 1e-8:
+            if abs(egp - supported / total) > 0.000050001:
                 violations["egp_mismatch"].append(
                     {**identity, "egp": egp, "expected": supported / total}
                 )
@@ -318,6 +331,7 @@ def analyze_annotations(input_path: Path) -> dict[str, Any]:
             "System action",
             "Detected conflicts",
             "Expected-route proxy (0/1)",
+            "Agent calls",
             "Prompt tokens",
             "Output tokens",
             "Latency seconds",
@@ -393,6 +407,8 @@ def _write_summary_csv(path: Path, summary: dict[str, Any]) -> None:
         "conflict_label_n",
         "rows_with_structured_detected_conflict",
         "mean_tokens_per_case",
+        "agent_calls_n",
+        "mean_agent_calls_per_case",
         "mean_latency_seconds",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)

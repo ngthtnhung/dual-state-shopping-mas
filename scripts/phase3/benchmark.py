@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import os
 import random
 import statistics
 import sys
@@ -31,7 +32,10 @@ from scripts.phase2.orchestrator import AdaptiveOrchestrator
 from scripts.phase2.query_analyzer import QueryAnalyzer, SUPPORTED_ATTRIBUTES
 from scripts.phase2.types import CandidateProfile, CatalogState, Decision, QueryState
 from scripts.phase3.ollama_client import Generation, OllamaClient
+from scripts.phase3.openai_compatible_client import OpenAICompatibleClient
 from scripts.phase3.simulated_users import ReviewGroundedUserSimulator
+
+GenerationClient = OllamaClient | OpenAICompatibleClient
 
 
 BASELINES = (
@@ -41,6 +45,12 @@ BASELINES = (
     "B4_query_adaptive_mas",
     "Ours_dual_conditioned_mas",
 )
+ABLATIONS = (
+    "Ours_wo_catalog_gate",
+    "Ours_wo_early_exit",
+    "Ours_wo_review_conflict",
+)
+ALL_SYSTEMS = BASELINES + ABLATIONS
 SYSTEM_PROMPT = (
     "You are a laptop shopping assistant. Answer the user's request clearly. "
     "Use only facts in the supplied evidence; do not invent specifications, "
@@ -297,11 +307,24 @@ def _route_baseline(
         decision = synthesizer.synthesize(query, catalog, metadata_evidence, [])
         return BaselineRun(name, decision, 1, 0, 0)
 
-    if name == "Ours_dual_conditioned_mas":
-        orchestrator = AdaptiveOrchestrator(
-            catalog_profiler=_NoOpProfiler(),
-            review_agent=review_agent,
-        )
+    if name in {
+        "Ours_dual_conditioned_mas",
+        "Ours_wo_catalog_gate",
+        "Ours_wo_early_exit",
+        "Ours_wo_review_conflict",
+    }:
+        ablation_kwargs: dict[str, Any] = {
+            "catalog_profiler": _NoOpProfiler(),
+            "review_agent": review_agent,
+        }
+        if name == "Ours_wo_catalog_gate":
+            ablation_kwargs["use_catalog_gate"] = False
+        elif name == "Ours_wo_early_exit":
+            ablation_kwargs["enable_early_exit"] = False
+        elif name == "Ours_wo_review_conflict":
+            ablation_kwargs["review_agent"] = None
+            ablation_kwargs["enable_conflict_evaluation"] = False
+        orchestrator = AdaptiveOrchestrator(**ablation_kwargs)
         trace = orchestrator.run_states(query, catalog)
         return BaselineRun(
             name,
@@ -326,7 +349,7 @@ def _format_decision(decision: Decision | None) -> str:
 
 
 def _generate_response(
-    client: OllamaClient,
+    client: GenerationClient,
     *,
     query: str,
     baseline: BaselineRun,
@@ -360,7 +383,7 @@ def _generate_response(
 
 
 def _plan_retrieval_tools(
-    client: OllamaClient, query: str
+    client: GenerationClient, query: str
 ) -> tuple[dict[str, Any], Generation]:
     generation = client.generate(
         (
@@ -413,6 +436,61 @@ def _expected_behavior(case: EvaluationCase, run: BaselineRun) -> bool | None:
     return False
 
 
+def _build_generation_client(
+    args: argparse.Namespace,
+) -> tuple[GenerationClient, dict[str, Any]]:
+    provider = getattr(args, "provider", "ollama")
+    if provider == "ollama":
+        client = OllamaClient(
+            model=args.model,
+            host=args.ollama_host,
+            timeout_seconds=args.timeout,
+        )
+        return client, {
+            "provider": "ollama",
+            "ollama_host": args.ollama_host,
+            "evaluation_mode": "local_ollama_generation",
+        }
+    if provider == "openai_compatible":
+        base_url = (
+            getattr(args, "api_base_url", None)
+            or os.environ.get("OPENAI_BASE_URL")
+            or "https://api.openai.com/v1"
+        )
+        api_key = getattr(args, "api_key", None)
+        client = OpenAICompatibleClient(
+            model=args.model,
+            base_url=base_url,
+            api_key=api_key,
+            timeout_seconds=args.timeout,
+            seed=getattr(args, "seed", 42),
+        )
+        return client, {
+            "provider": "openai_compatible",
+            "api_base_url": client.base_url,
+            "evaluation_mode": "openai_compatible_generation",
+        }
+    raise ValueError(
+        f"Unknown provider {provider!r}. Supported: ollama, openai_compatible"
+    )
+
+
+def _resolve_systems(args: argparse.Namespace) -> list[str]:
+    raw_systems = getattr(args, "systems", None)
+    if raw_systems:
+        requested = [item.strip() for item in str(raw_systems).split(",") if item.strip()]
+        unknown = [item for item in requested if item not in ALL_SYSTEMS]
+        if unknown:
+            raise ValueError(
+                f"Unknown system(s): {', '.join(unknown)}. "
+                f"Supported: {', '.join(ALL_SYSTEMS)}"
+            )
+        return list(dict.fromkeys(requested))
+    if getattr(args, "include_ablations", False):
+        return list(ALL_SYSTEMS)
+    return list(BASELINES)
+
+
 def _serialize_case(case: EvaluationCase) -> dict[str, Any]:
     return {
         "query_id": case.record_id,
@@ -459,12 +537,9 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
     review_evidence, review_model_tokens = _classify_reviews(raw_reviews, model_dir)
     review_agent = IndexedReviewAgent(review_evidence, review_scan_count)
     simulator = ReviewGroundedUserSimulator(review_evidence, seed=args.seed)
-    client = OllamaClient(
-        model=args.model,
-        host=args.ollama_host,
-        timeout_seconds=args.timeout,
-    )
+    client, provider_meta = _build_generation_client(args)
 
+    selected_systems = _resolve_systems(args)
     query_records = {
         str(row.get("id")): row for row in _read_queries(queries_path)
     }
@@ -476,7 +551,7 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
             case.query_state.target_attributes,
             source.get("vague_annotations", []),
         )
-        for baseline_name in BASELINES:
+        for baseline_name in selected_systems:
             started = time.perf_counter()
             tool_plan: dict[str, Any] | None = None
             planner_generation: Generation | None = None
@@ -562,7 +637,7 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
             )
 
     metrics: dict[str, Any] = {}
-    for baseline_name in BASELINES:
+    for baseline_name in selected_systems:
         baseline_rows = [
             row for row in outputs if row["baseline"] == baseline_name
         ]
@@ -622,8 +697,7 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
     report = {
         "phase": 3,
         "model": args.model,
-        "ollama_host": args.ollama_host,
-        "evaluation_mode": "local_ollama_generation",
+        **provider_meta,
         "seed": args.seed,
         "sample_size": args.sample_size,
         "calibration_queries_not_used_for_routing": len(calibration),
@@ -654,7 +728,7 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
                 "personas, not claims about the review authors."
             ),
         },
-        "baselines": list(BASELINES),
+        "baselines": list(selected_systems),
         "metrics": metrics,
         "limitations": [
             "The held-out VACOS cases are frozen query/catalog conditions; S3 and S4 use controlled metadata masking.",
@@ -690,8 +764,27 @@ def main() -> None:
     parser.add_argument(
         "--model-dir", type=Path, default=Path("models/setfit-absa-laptops")
     )
+    parser.add_argument(
+        "--provider",
+        choices=("ollama", "openai_compatible"),
+        default="ollama",
+        help="LLM generation backend: local Ollama (default) or any OpenAI-compatible API.",
+    )
     parser.add_argument("--model", default="llama3:latest")
     parser.add_argument("--ollama-host", default="http://localhost:11434")
+    parser.add_argument(
+        "--api-base-url",
+        default=None,
+        help=(
+            "Base URL for --provider openai_compatible "
+            "(defaults to OPENAI_BASE_URL or https://api.openai.com/v1)."
+        ),
+    )
+    parser.add_argument(
+        "--api-key",
+        default=None,
+        help="API key for --provider openai_compatible (defaults to OPENAI_API_KEY env var).",
+    )
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--sample-size", type=int, default=160)
     parser.add_argument("--cases-per-stratum", type=int, default=3)
@@ -699,6 +792,19 @@ def main() -> None:
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--review-scan-limit", type=int, default=50_000)
     parser.add_argument("--output-dir", type=Path, default=Path("reports/phase3"))
+    parser.add_argument(
+        "--include-ablations",
+        action="store_true",
+        help="Include matched Ours ablation variants alongside the 5 baselines.",
+    )
+    parser.add_argument(
+        "--systems",
+        default=None,
+        help=(
+            "Optional comma-separated list of systems to run "
+            f"(choices: {', '.join(ALL_SYSTEMS)})."
+        ),
+    )
     args = parser.parse_args()
     if args.sample_size < 4 or args.sample_size > 240 or args.sample_size % 4:
         parser.error("--sample-size must be a multiple of four between 4 and 240")
