@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useLocale } from "../i18n";
+import React, { useEffect, useRef, useState } from "react";
 import type {
   DecisionAction,
   RecommendationDTO,
@@ -9,12 +10,13 @@ import type { DraftModelSelection } from "./HeaderModelBar";
 import { Button } from "./ui/Button";
 
 export interface AdvisoryPaneProps {
+  compact?: boolean;
   session: SessionDTO | null;
   draftModel: DraftModelSelection;
   submitting: boolean;
   switchingModel: boolean;
   advisoryError: string | null;
-  onSubmitQuery: (message: string, clarificationAttribute?: string | null) => Promise<boolean>;
+  onSubmitQuery: (message: string, clarificationAttribute?: string | null, newRequest?: boolean) => Promise<boolean>;
   onResetSession: () => void;
   onSelectProduct: (parentAsin: string) => void;
 }
@@ -109,10 +111,19 @@ function formatSafeValue(value: unknown): string {
   }
 }
 
+function formatClarificationOption(option: string, language: string): string {
+  if (language !== "vi") return option;
+  return option
+    .replace(/^under (\d+) pounds$/, "Dưới $1 lb")
+    .replace(/^under \$(\d+)$/, "Dưới $1 USD")
+    .replace(/^at least (\d+) hours battery life$/, "Pin từ $1 giờ");
+}
+
 const RecommendationCard: React.FC<{
   rec: RecommendationDTO;
   onSelectProduct: (parentAsin: string) => void;
 }> = ({ rec, onSelectProduct }) => {
+  const { t } = useLocale();
   const specEntries = Object.entries(rec.specs ?? {}).slice(0, 6);
 
   return (
@@ -121,10 +132,10 @@ const RecommendationCard: React.FC<{
         <div className="advisory-rec-title-wrap">
           <h4 className="advisory-rec-title">{rec.title}</h4>
           <p className="advisory-rec-meta tabular-nums">
-            {`${rec.store || "Unknown Seller"} | ASIN: ${rec.parent_asin} | Rating: ${formatRating(rec.average_rating)}`}
+            {`${rec.store || t("Unknown Seller")} | ASIN: ${rec.parent_asin} | ${t("Rating")}: ${t(formatRating(rec.average_rating))}`}
           </p>
         </div>
-        <span className="advisory-rec-price tabular-nums">{formatPrice(rec.price)}</span>
+        <span className="advisory-rec-price tabular-nums">{t(formatPrice(rec.price))}</span>
       </div>
 
       {specEntries.length > 0 && (
@@ -140,11 +151,11 @@ const RecommendationCard: React.FC<{
       <div className="advisory-rec-footer">
         <div className="advisory-rec-badges">
           <span className="advisory-citation-count tabular-nums">
-            {`${rec.citations.length} citation(s)`}
+            {`${rec.citations.length} ${t("citation(s)")}`}
           </span>
           {rec.conflict_disclosure_required && (
             <span className="sentiment-pill sentiment-pill--conflict">
-              Conflict disclosure required
+              {t("Conflict disclosure required")}
             </span>
           )}
         </div>
@@ -156,7 +167,7 @@ const RecommendationCard: React.FC<{
             data-testid={`recommend-inspect-${rec.parent_asin}`}
             onClick={() => onSelectProduct(rec.parent_asin)}
           >
-            Inspect Details
+            {t("Inspect Details")}
           </Button>
         </div>
       </div>
@@ -165,6 +176,7 @@ const RecommendationCard: React.FC<{
 };
 
 export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
+  compact = false,
   session,
   draftModel,
   submitting,
@@ -174,25 +186,33 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
   onResetSession,
   onSelectProduct,
 }) => {
+  const { t, language } = useLocale();
   const [draftText, setDraftText] = useState<string>("");
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState(false);
+  const transcript = useRef<HTMLDivElement>(null);
 
   const turns: TurnDTO[] = session?.turns ?? [];
   const busy = submitting || switchingModel;
   const effectiveModel = session ? session.active_model : draftModel;
+  useEffect(() => {
+    const list = transcript.current;
+    if (compact && list) list.scrollTop = list.lastElementChild instanceof HTMLElement
+      ? list.lastElementChild.offsetTop : list.scrollHeight;
+  }, [compact, turns.length]);
 
   const submitMessage = async (
     rawMessage: string,
     clarificationAttribute: string | null = null,
     clearInputOnSuccess = false,
+    newRequest = false,
   ) => {
     const trimmed = rawMessage.trim();
     if (!trimmed) {
-      setValidationError("Please enter a laptop query before sending.");
+      setValidationError(true);
       return;
     }
-    setValidationError(null);
-    const ok = await onSubmitQuery(trimmed, clarificationAttribute);
+    setValidationError(false);
+    const ok = await onSubmitQuery(trimmed, clarificationAttribute, newRequest);
     if (ok && clearInputOnSuccess) {
       setDraftText("");
     }
@@ -217,22 +237,22 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
   const handleResetClick = () => {
     setDraftText("");
-    setValidationError(null);
+    setValidationError(false);
     onResetSession();
   };
 
-  const displayError = validationError || advisoryError;
+  const displayError = validationError ? t("Please enter a laptop query before sending.") : advisoryError;
 
   return (
-    <section id="advisory" className="pane advisory-pane" aria-label="Multi-Agent Advisory Console">
+    <section id="advisory" className="pane advisory-pane" aria-label={t("Multi-Agent Advisory Console")}>
       <div className="pane-header">
         <div className="advisory-header-title-group">
-          <h2 className="pane-title">Multi-Agent Advisory Console</h2>
-          <span className="pane-meta tabular-nums">
+          <h2 className="pane-title">{compact ? t("Shopping assistant") : t("Multi-Agent Advisory Console")}</h2>
+          {!compact && <span className="pane-meta tabular-nums">
             {session
-              ? `Session ${session.session_id.slice(0, 8)} | ${turns.length} turn(s)`
-              : "Pre-session | Ready"}
-          </span>
+              ? `${t("Session")} ${session.session_id.slice(0, 8)} | ${turns.length} ${t("turn(s)")}`
+              : t("Pre-session / Ready")}
+          </span>}
         </div>
         <div className="advisory-header-actions">
           <Button
@@ -243,37 +263,36 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
             disabled={busy}
             onClick={handleResetClick}
           >
-            Reset Session
+            {t("Reset Session")}
           </Button>
         </div>
       </div>
 
-      <div className="advisory-session-card">
+      {!compact && <div className="advisory-session-card">
         <div className="advisory-kv-row">
-          <span className="advisory-kv-label">Active Model</span>
+          <span className="advisory-kv-label">{t("Active Model")}</span>
           <span className="advisory-kv-value">
-            {`${effectiveModel.label || effectiveModel.model || "Pending"} (${effectiveModel.provider || "unassigned"})`}
+            {`${effectiveModel.label || effectiveModel.model || t("Pending")} (${effectiveModel.provider || "unassigned"})`}
           </span>
         </div>
         <div className="advisory-kv-row">
-          <span className="advisory-kv-label">Session Status</span>
+          <span className="advisory-kv-label">{t("Session Status")}</span>
           <span className="advisory-kv-value tabular-nums">
             {session
-              ? `${session.session_id} | ${turns.length} turn(s)`
-              : "Initializes automatically on first query or Switch Model"}
+              ? `${session.session_id} | ${turns.length} ${t("turn(s)")}`
+              : t("Initializes automatically on first query or Switch Model")}
           </span>
         </div>
-      </div>
+      </div>}
 
       {turns.length === 0 && (
         <div className="advisory-starter-card">
-          <h3 className="advisory-starter-title">Quick Showcase Prompts</h3>
+          <h3 className="advisory-starter-title">{compact ? t("How can I help?") : t("Quick Showcase Prompts")}</h3>
           <p className="advisory-starter-copy">
-            Ask a laptop shopping question below or trigger one of the four adaptive routing paths
-            directly:
+            {compact ? t("Tell us what you need or try one of these sample questions.") : t("Try a sample question to explore how the advisor responds.")}
           </p>
           <div className="advisory-starter-grid">
-            {STARTER_PROMPTS.map((sample) => (
+            {(compact ? STARTER_PROMPTS.filter((sample) => sample.id === "clarify" || sample.id === "recommend") : STARTER_PROMPTS).map((sample) => (
               <Button
                 key={sample.id}
                 type="button"
@@ -281,9 +300,9 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                 size="sm"
                 fullWidth
                 disabled={busy}
-                onClick={() => void submitMessage(sample.prompt, null, false)}
+                onClick={() => void submitMessage(sample.prompt, null, false, true)}
               >
-                {sample.label}
+                {t(sample.label)}
               </Button>
             ))}
           </div>
@@ -291,33 +310,38 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
       )}
 
       {turns.length > 0 && (
-        <div className="advisory-turns-list" data-testid="advisory-turns-list">
+        <div ref={transcript} className="advisory-turns-list" data-testid="advisory-turns-list"
+          role="log" aria-label={t("Conversation")}>
           {turns.map((turn, idx) => {
             const isLatest = idx === turns.length - 1;
             const displayTurnNumber = turn.turn_index >= 1 ? turn.turn_index : idx + 1;
             const clarification = turn.decision.clarification;
             const nlg = turn.assistant_response;
+            const isClarification = turn.decision.action === "ASK_CLARIFICATION" && clarification !== null;
 
             return (
               <article key={turn.turn_index} className="advisory-turn-card">
                 <div className="advisory-turn-header">
                   <span className="advisory-turn-index tabular-nums">
-                    {`Turn ${displayTurnNumber}`}
+                    {`${t("Turn")} ${displayTurnNumber}`}
                   </span>
                   <span
                     data-testid={isLatest ? "advisory-decision-badge" : undefined}
                     className={`decision-badge ${formatDecisionToneClass(turn.decision.action)}`}
                   >
-                    {formatDecisionLabel(turn.decision.action)}
+                    {language === "vi"
+                      ? `${t(turn.decision.action)}${compact ? "" : ` (${turn.decision.action})`}`
+                      : compact ? formatDecisionLabel(turn.decision.action).split(" (")[0]
+                        : formatDecisionLabel(turn.decision.action)}
                   </span>
                 </div>
 
                 <div className="advisory-user-bubble">
-                  <div className="advisory-bubble-label">User Query</div>
+                  <div className="advisory-bubble-label">{t("User Query")}</div>
                   <p className="advisory-msg-text">{turn.user_message}</p>
-                  {turn.enriched_query && turn.enriched_query !== turn.user_message && (
+                  {!compact && turn.enriched_query && turn.enriched_query !== turn.user_message && (
                     <p className="advisory-enriched-query">
-                      <strong>Enriched Query: </strong>
+                      <strong>{t("Enriched Query:")} </strong>
                       <span>{turn.enriched_query}</span>
                     </p>
                   )}
@@ -325,48 +349,50 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
                 <div className="advisory-assistant-bubble">
                   <div className="advisory-assistant-meta-row">
-                    <span className="advisory-bubble-label">Assistant Advisory</span>
+                    <span className="advisory-bubble-label">{t("Assistant Advisory")}</span>
                     <span
                       className={`nlg-status-pill ${
                         nlg.generated_by_llm ? "nlg-status-pill--llm" : "nlg-status-pill--fallback"
                       }`}
                     >
                       {nlg.generated_by_llm
-                        ? `LLM Grounded: ${nlg.model}`
-                        : `Deterministic Fallback: ${nlg.model}`}
+                        ? `${t("LLM Grounded")}: ${nlg.model}`
+                        : `${t("Deterministic Fallback")}: ${nlg.model}`}
                     </span>
                   </div>
 
-                  <p className="advisory-telemetry-line tabular-nums">
-                    {`Provider: ${nlg.provider} | Elapsed: ${nlg.elapsed_seconds.toFixed(2)}s | Tokens: ${nlg.prompt_tokens} in / ${nlg.output_tokens} out`}
-                  </p>
+                  {!compact && <p className="advisory-telemetry-line tabular-nums">
+                    {`${t("Provider")}: ${nlg.provider} | ${t("Elapsed")}: ${nlg.elapsed_seconds.toFixed(2)}s | ${t("Tokens")}: ${nlg.prompt_tokens} ${t("in")} / ${nlg.output_tokens} ${t("out")}`}
+                  </p>}
 
-                  {!nlg.generated_by_llm && nlg.fallback_reason && (
+                  {!compact && !nlg.generated_by_llm && nlg.fallback_reason && (
                     <p className="advisory-fallback-note">
-                      {`Fallback notice: ${nlg.fallback_reason}`}
+                      {`${t("Fallback notice")}: ${nlg.fallback_reason}`}
                     </p>
                   )}
 
-                  <div className="advisory-assistant-text">{nlg.text}</div>
+                  {(!compact || !isClarification) && <div className="advisory-assistant-text">{nlg.text}</div>}
                 </div>
 
-                {isLatest &&
-                  turn.decision.action === "ASK_CLARIFICATION" &&
-                  clarification !== null && (
+                {isClarification && (isLatest || compact) && (
                     <div
                       className="clarification-box"
                       data-testid="advisory-clarification-box"
                     >
                       <div className="clarification-box-head">
-                        <h4 className="clarification-title">Clarification Required</h4>
-                        <span className="clarification-meta">
-                          {`Attributes: ${clarification.attributes.join(", ") || "general"} | Probe-waste guard: ${
-                            clarification.probe_waste_prevented ? "Protected" : "Standard"
+                        <h4 className="clarification-title">{t("Clarification Required")}</h4>
+                        {!compact && <span className="clarification-meta">
+                          {`${t("Attributes")}: ${clarification.attributes.join(", ") || t("general")} | ${t("Probe-waste guard")}: ${
+                            t(clarification.probe_waste_prevented ? "Protected" : "Standard")
                           }`}
-                        </span>
+                        </span>}
                       </div>
-                      <p className="clarification-question">{clarification.question}</p>
-                      {clarification.options.length > 0 && (
+                      <p className="clarification-question">
+                        {!turn.response_language && language === "vi" && clarification.attributes.length > 0
+                          ? `${t("What is your preference for")} ${clarification.attributes.map(t).join(", ")}?`
+                          : clarification.question}
+                      </p>
+                      {isLatest && clarification.options.length > 0 && (
                         <div className="clarification-chips">
                           {clarification.options.map((option) => (
                             <Button
@@ -384,7 +410,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                                 )
                               }
                             >
-                              {option}
+                              {formatClarificationOption(option, turn.response_language ?? language)}
                             </Button>
                           ))}
                         </div>
@@ -394,21 +420,20 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
                 {turn.decision.action === "ACTIVATE_EVIDENCE_AGENTS" && (
                   <div className="advisory-action-note advisory-action-note--evidence">
-                    Evidence escalation active: specialized specification and buyer review ABSA
-                    agents inspected candidate details.
+                    {t("Evidence escalation active: specialized specification and buyer review ABSA agents inspected candidate details.")}
                   </div>
                 )}
 
                 {turn.decision.action === "ABSTAIN_DISCLOSE" && (
                   <div className="advisory-action-note advisory-action-note--abstain">
-                    Recommendation withheld. Review the decision rationale and evidence below.
+                    {t("Recommendation withheld. Review the decision rationale and evidence below.")}
                   </div>
                 )}
 
                 {turn.decision.recommendations.length > 0 && (
                   <div className="advisory-recs-section">
                     <h4 className="advisory-sub-heading">
-                      {turn.decision.action === "RECOMMEND" ? "Grounded Recommendations" : "Candidates Examined"}
+                      {turn.decision.action === "RECOMMEND" ? t("Grounded Recommendations") : t("Candidates Examined")}
                       {` (${turn.decision.recommendations.length})`}
                     </h4>
                     <div className="advisory-recs-list">
@@ -423,11 +448,20 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                   </div>
                 )}
 
-                {(turn.decision.rationale.length > 0 || turn.decision.limitations.length > 0) && (
+                {compact && turn.trace.conflicts.length > 0 && (
+                  <details className="chat-conflicts">
+                    <summary>{t("Conflict Evaluator Signals")}</summary>
+                    <ul className="advisory-bullet-list">
+                      {turn.trace.conflicts.map((conflict, index) => <li key={index}>{conflict.summary}</li>)}
+                    </ul>
+                  </details>
+                )}
+
+                {!compact && (turn.decision.rationale.length > 0 || turn.decision.limitations.length > 0) && (
                   <div className="advisory-rationale-grid">
                     {turn.decision.rationale.length > 0 && (
                       <div className="advisory-rationale-block">
-                        <h4 className="advisory-sub-heading">Decision Rationale</h4>
+                        <h4 className="advisory-sub-heading">{t("Decision Rationale")}</h4>
                         <ul className="advisory-bullet-list">
                           {turn.decision.rationale.map((item, rIdx) => (
                             <li key={rIdx}>{item}</li>
@@ -437,7 +471,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                     )}
                     {turn.decision.limitations.length > 0 && (
                       <div className="advisory-rationale-block">
-                        <h4 className="advisory-sub-heading">Disclosed Limitations</h4>
+                        <h4 className="advisory-sub-heading">{t("Disclosed Limitations")}</h4>
                         <ul className="advisory-bullet-list">
                           {turn.decision.limitations.map((item, lIdx) => (
                             <li key={lIdx}>{item}</li>
@@ -461,7 +495,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
       <form className="advisory-composer" onSubmit={handleFormSubmit}>
         <label className="filter-label" htmlFor="advisory-input">
-          Advisory Query
+          {t("Advisory Query")}
         </label>
         <textarea
           id="advisory-input"
@@ -472,17 +506,17 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
           onChange={(e) => {
             setDraftText(e.target.value);
             if (validationError) {
-              setValidationError(null);
+              setValidationError(false);
             }
           }}
           onKeyDown={handleTextareaKeyDown}
-          placeholder="Ask for laptop advice, e.g. 'Recommend a laptop with 16GB RAM under $900' or follow up on a clarification question..."
+          placeholder={t("Describe what you need from a laptop.")}
         />
         <div className="advisory-composer-actions">
           <span className="pane-meta">
             {submitting
-              ? "Running Dual-Conditioned Adaptive Orchestrator..."
-              : "Press Ctrl+Enter or click Send Query"}
+              ? t("Running Dual-Conditioned Adaptive Orchestrator...")
+              : t("Press Ctrl+Enter or click Send Query")}
           </span>
           <Button
             type="submit"
@@ -491,7 +525,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
             data-testid="advisory-send-btn"
             disabled={busy}
           >
-            {submitting ? "Analyzing..." : switchingModel ? "Switching model..." : "Send Query"}
+            {submitting ? t("Analyzing...") : switchingModel ? t("Switching model...") : t("Send Query")}
           </Button>
         </div>
       </form>

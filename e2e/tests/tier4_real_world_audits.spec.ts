@@ -116,7 +116,7 @@ test.describe("Tier 4 — Real-World Journeys, Strict DOM/Geometry Audits & Visu
     expect(models.providers.length).toBeGreaterThan(0);
 
     await page.setViewportSize(VIEWPORT_PROFILES.desktop);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
 
     const turn1 = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.programmingExplicit);
     assertValidAssistantResponse(turn1.assistant_response);
@@ -153,7 +153,7 @@ test.describe("Tier 4 — Real-World Journeys, Strict DOM/Geometry Audits & Visu
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.desktop);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
 
     // Run experiential turn first to inspect evidence, then reset so chosenQuery runs in a clean fresh session
     await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.bothAgentsConstrained);
@@ -296,7 +296,7 @@ test.describe("Tier 4 — Real-World Journeys, Strict DOM/Geometry Audits & Visu
     await page.screenshot({
       path: path.join(getE2EConfig().screenshotsDir, "05b_compact_mobile_390x844.png"),
     });
-    await page.getByRole("link", { name: "Advisory", exact: true }).click();
+    await page.locator("#advisory").scrollIntoViewIfNeeded();
     await expect(page.locator("#advisory")).toBeInViewport();
     await page.screenshot({
       path: path.join(getE2EConfig().screenshotsDir, "06_mobile_advisory.png"),

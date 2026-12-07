@@ -9,6 +9,7 @@ import {
 import { ProductDetailModal } from "./components/ProductDetailModal";
 import { StorefrontPane } from "./components/StorefrontPane";
 import { TraceInspector } from "./components/TraceInspector";
+import { LanguageContext, useLocale, type Language } from "./i18n";
 
 function resolveInitialDraftModel(modelsData: ModelsResponseDTO): DraftModelSelection {
   const defaultProvider =
@@ -50,7 +51,41 @@ function resolveInitialDraftModel(modelsData: ModelsResponseDTO): DraftModelSele
   };
 }
 
-export const App: React.FC = () => {
+const Workspace: React.FC<{ setLanguage: (language: Language) => void }> = ({ setLanguage }) => {
+  const { t, language } = useLocale();
+  const [showcase, setShowcase] = useState(() => window.location.pathname === "/showcase");
+  const [storeVisited, setStoreVisited] = useState(!showcase);
+  const [chatOpen, setChatOpen] = useState(false);
+  const chatLauncher = React.useRef<HTMLButtonElement>(null);
+  const chatClose = React.useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const syncRoute = () => setShowcase(window.location.pathname === "/showcase");
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
+
+  useEffect(() => {
+    if (chatOpen && !showcase) chatClose.current?.focus();
+  }, [chatOpen, showcase]);
+
+  useEffect(() => {
+    if (!showcase) setStoreVisited(true);
+  }, [showcase]);
+
+  const navigate = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const path = event.currentTarget.pathname;
+    if (window.location.pathname !== path) window.history.pushState(null, "", path);
+    setShowcase(path === "/showcase");
+    window.scrollTo(0, 0);
+  };
+
+  const closeChat = () => {
+    setChatOpen(false);
+    requestAnimationFrame(() => chatLauncher.current?.focus());
+  };
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
 
@@ -200,7 +235,7 @@ export const App: React.FC = () => {
   }, [draftModel, session]);
 
   const handleSubmitAdvisoryQuery = useCallback(
-    async (message: string, clarificationAttribute: string | null = null): Promise<boolean> => {
+    async (message: string, clarificationAttribute: string | null = null, newRequest = false): Promise<boolean> => {
       setSubmittingAdvisory(true);
       setAdvisoryError(null);
 
@@ -217,6 +252,8 @@ export const App: React.FC = () => {
         const turn = await apiClient.postTurn(targetSession.session_id, {
           message,
           clarification_attribute: clarificationAttribute,
+          response_language: language,
+          new_request: newRequest,
         });
 
         setSession((prev) => {
@@ -242,7 +279,7 @@ export const App: React.FC = () => {
         setSubmittingAdvisory(false);
       }
     },
-    [draftModel, session],
+    [draftModel, session, language],
   );
 
   const handleResetSession = useCallback(() => {
@@ -253,28 +290,71 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="app-shell">
-      <HeaderModelBar
-        health={health}
-        healthError={healthError}
-        modelsData={modelsData}
-        modelsLoading={modelsLoading}
-        modelsError={modelsError}
-        draftModel={draftModel}
-        session={session}
-        switching={switching}
-        advisoryBusy={submittingAdvisory}
-        switchError={switchError}
-        onChangeProvider={handleChangeProvider}
-        onChangeModel={handleChangeModel}
-        onSwitchModel={handleSwitchModel}
-      />
+    <div className={showcase ? "app-shell" : "app-shell app-shell--store"}>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a className="site-brand" href="/" onClick={navigate}>Laptop Advisory</a>
+          <nav className="site-nav" aria-label={t("Main navigation")}>
+            <a href="/" onClick={navigate} aria-current={!showcase ? "page" : undefined}>{t("Store")}</a>
+            <a href="/showcase" onClick={navigate} aria-current={showcase ? "page" : undefined}>{t("Showcase")}</a>
+          </nav>
+          <select aria-label={t("Language")} className="form-control language-select"
+            value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+            <option value="en" lang="en">English</option>
+            <option value="vi" lang="vi">Tiếng Việt</option>
+          </select>
+        </div>
+      </header>
 
-      <main className="workspace">
-        <StorefrontPane onSelectProduct={setSelectedAsin} />
+      <main className={showcase ? "site-content site-content--showcase" : "site-content"}>
+        {showcase && <div className="showcase-intro">
+          <h1>{t("Laptop Advisory Showcase")}</h1>
+          <p>{t("Browse laptops and inspect the evidence behind each recommendation.")}</p>
+        </div>}
+        <div className="store-page" hidden={showcase}>
+          <div className="store-intro">
+            <h1>{t("Find the right laptop for you")}</h1>
+            <p>{t("Browse laptops by budget and specs, or ask our shopping assistant for help.")}</p>
+          </div>
+          {storeVisited && <StorefrontPane onSelectProduct={setSelectedAsin} />}
+        </div>
 
-        <div className="advisory-column">
+        <div className={showcase ? "showcase-layout" : "shopping-chat"} id="shopping-chat"
+          hidden={!showcase && !chatOpen}
+          onKeyDown={(event) => {
+            if (!showcase && !selectedAsin && event.key === "Escape") {
+              event.stopPropagation();
+              closeChat();
+            }
+          }}>
+          {!showcase && (
+            <div className="chat-toolbar">
+              <a href="/showcase" onClick={navigate}>{t("See how the assistant works")}</a>
+              <button ref={chatClose} type="button" className="ui-btn ui-btn--sm ui-btn--secondary"
+                onClick={closeChat}>{t("Close")}</button>
+            </div>
+          )}
+          <details className="model-disclosure" open={showcase} key={String(showcase)}>
+            <summary>{t("AI settings")}</summary>
+            <HeaderModelBar
+              compact={!showcase}
+              health={health}
+              healthError={healthError}
+              modelsData={modelsData}
+              modelsLoading={modelsLoading}
+              modelsError={modelsError}
+              draftModel={draftModel}
+              session={session}
+              switching={switching}
+              advisoryBusy={submittingAdvisory}
+              switchError={switchError}
+              onChangeProvider={handleChangeProvider}
+              onChangeModel={handleChangeModel}
+              onSwitchModel={handleSwitchModel}
+            />
+          </details>
           <AdvisoryPane
+            compact={!showcase}
             session={session}
             draftModel={draftModel}
             submitting={submittingAdvisory}
@@ -285,20 +365,52 @@ export const App: React.FC = () => {
             onSelectProduct={setSelectedAsin}
           />
 
-          <TraceInspector
+          {showcase && <TraceInspector
             turns={session?.turns ?? []}
             selectedTurnIndex={selectedTurnIndex}
             onSelectTurn={setSelectedTurnIndex}
             onSelectProduct={setSelectedAsin}
-          />
+          />}
         </div>
       </main>
+
+      {!showcase && (
+        <div className="chat-dock">
+          <button
+            ref={chatLauncher}
+            type="button"
+            className="ui-btn ui-btn--md ui-btn--primary chat-launcher"
+            aria-expanded={chatOpen}
+            aria-controls="shopping-chat"
+            onClick={() => chatOpen ? closeChat() : setChatOpen(true)}
+          >
+            {chatOpen ? t("Hide chat") : t("Laptop advice")}
+          </button>
+        </div>
+      )}
 
       <ProductDetailModal
         parentAsin={selectedAsin}
         onClose={() => setSelectedAsin(null)}
       />
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  const [language, setLanguage] = useState<Language>(() =>
+    localStorage.getItem("ecommerce-language") === "vi" ? "vi" : "en",
+  );
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = language === "vi" ? "Laptop Advisory | Tư vấn laptop" : "Laptop Advisory";
+    localStorage.setItem("ecommerce-language", language);
+  }, [language]);
+
+  return (
+    <LanguageContext.Provider value={language}>
+      <Workspace setLanguage={setLanguage} />
+    </LanguageContext.Provider>
   );
 };
 

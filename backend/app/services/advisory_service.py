@@ -7,6 +7,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from backend.app.core.advisory_language import (
+    ResponseLanguage,
+    attribute_vi,
+    contains_vietnamese,
+    decision_text_vi,
+    is_new_laptop_request,
+    normalize_advisory_query,
+)
 from backend.app.core.mas_engine import MasEngine, build_enriched_query
 from backend.app.schemas.advisory import (
     AssistantResponseDTO,
@@ -219,6 +227,8 @@ class AdvisoryService:
         *,
         message: str,
         clarification_attribute: str | None = None,
+        response_language: ResponseLanguage | None = None,
+        new_request: bool = False,
         provider: str | None = None,
         model: str | None = None,
         preset_id: str | None = None,
@@ -238,17 +248,31 @@ class AdvisoryService:
             if provider is not None or model is not None or preset_id is not None:
                 record.active_model = chosen_model
 
-            candidate_inputs = [
-                *record.turn_inputs,
-                {
-                    "user_message": clean_msg,
-                    "clarification_attribute": clarification_attribute,
-                },
-            ]
+            query, is_vietnamese = normalize_advisory_query(clean_msg)
+            previous = record.turns[-1] if record.turns else None
+            awaiting_clarification = previous is not None and previous.decision.action == "ASK_CLARIFICATION"
+            starts_new = new_request or (
+                previous is not None and not awaiting_clarification
+                and clarification_attribute is None and is_new_laptop_request(query)
+            )
+            history = [] if starts_new else record.turn_inputs
+            locale: ResponseLanguage = response_language or (
+                previous.response_language if previous is not None and history else "en"
+            )
+            if is_vietnamese or (
+                clarification_attribute and awaiting_clarification and history
+                and previous is not None and previous.response_language == "vi"
+            ):
+                locale = "vi"
+            turn_input: dict[str, Any] = {
+                "user_message": query,
+                "clarification_attribute": None if starts_new else clarification_attribute,
+            }
+            candidate_inputs = [*history, turn_input]
             enriched_query = build_enriched_query(candidate_inputs)
             trace = self.mas_engine.run_turn(enriched_query, enable_review_agent=True)
             serialized = self.mas_engine.serialize_trace(trace)
-            decision_dto, trace_dto = self._to_dtos(serialized)
+            decision_dto, trace_dto = self._to_dtos(serialized, locale)
 
             assistant_response = self._generate_grounded_nlg(
                 user_message=clean_msg,
@@ -257,7 +281,8 @@ class AdvisoryService:
                 decision_dto=decision_dto,
                 trace_dto=trace_dto,
                 active_model=chosen_model,
-                prior_turns=record.turns,
+                prior_turns=record.turns[-len(history):] if history else [],
+                response_language=locale,
             )
 
             turn_index = len(record.turns) + 1
@@ -265,26 +290,23 @@ class AdvisoryService:
                 turn_index=turn_index,
                 user_message=clean_msg,
                 enriched_query=enriched_query,
+                response_language=locale,
                 active_model=chosen_model,
                 decision=decision_dto,
                 trace=trace_dto,
                 assistant_response=assistant_response,
             )
 
-            stored_input: dict[str, Any] = {
-                "user_message": clean_msg,
-                "clarification_attribute": clarification_attribute,
-            }
             if trace.decision.clarification is not None:
                 clarif_attrs = list(trace.decision.clarification.get("attributes") or [])
                 if clarif_attrs:
-                    stored_input["clarification_attributes"] = clarif_attrs
-            record.turn_inputs.append(stored_input)
+                    turn_input["clarification_attributes"] = clarif_attrs
+            record.turn_inputs = candidate_inputs
             record.turns.append(turn_dto)
             return turn_dto
 
     @staticmethod
-    def _to_dtos(serialized: dict[str, Any]) -> tuple[DecisionDTO, TraceDTO]:
+    def _to_dtos(serialized: dict[str, Any], locale: ResponseLanguage) -> tuple[DecisionDTO, TraceDTO]:
         dec_raw = serialized["decision"]
         trace_raw = serialized["trace"]
 
@@ -299,6 +321,11 @@ class AdvisoryService:
             if clarif_raw is not None
             else None
         )
+        if locale == "vi" and clarification_dto is not None:
+            preferences = ", ".join(map(attribute_vi, clarification_dto.attributes))
+            clarification_dto.question = f"Bạn ưu tiên thế nào về {preferences}?" if preferences else (
+                "Bạn có thể nói rõ hơn về tiêu chí chọn laptop không?"
+            )
 
         rec_dtos: list[RecommendationDTO] = []
         for rec in dec_raw.get("recommendations", []):
@@ -329,6 +356,9 @@ class AdvisoryService:
             clarification=clarification_dto,
             recommendations=rec_dtos,
         )
+        if locale == "vi":
+            decision_dto.rationale = list(map(decision_text_vi, decision_dto.rationale))
+            decision_dto.limitations = list(map(decision_text_vi, decision_dto.limitations))
 
         qs_raw = trace_raw["query_state"]
         query_state_dto = QueryStateDTO(
@@ -428,6 +458,7 @@ class AdvisoryService:
         trace_dto: TraceDTO,
         active_model: ActiveModelDTO,
         prior_turns: list[TurnDTO],
+        response_language: ResponseLanguage,
     ) -> AssistantResponseDTO:
         prompt = self._build_nlg_prompt(
             user_message=user_message,
@@ -436,9 +467,15 @@ class AdvisoryService:
             prior_turns=prior_turns,
         )
         started = time.perf_counter()
+        generation = None
         try:
             client = self.model_registry.create_client(active_model)
-            generation = client.generate(prompt, system=SYSTEM_PROMPT)
+            system = SYSTEM_PROMPT
+            if response_language == "vi":
+                system += " Respond in Vietnamese. Preserve product names, evidence identifiers, and verbatim quotes."
+            generation = client.generate(prompt, system=system)
+            if response_language == "vi" and not contains_vietnamese(generation.text):
+                raise ValueError("Mô hình chưa trả lời bằng tiếng Việt.")
             return AssistantResponseDTO(
                 text=generation.text,
                 generated_by_llm=True,
@@ -452,13 +489,18 @@ class AdvisoryService:
         except Exception as exc:
             elapsed = max(0.0, time.perf_counter() - started)
             reason = self.model_registry.scrub_diagnostic(str(exc)) or type(exc).__name__
-            return self._build_fallback_response(
+            result = self._build_fallback_response(
                 decision_dto=decision_dto,
                 trace_dto=trace_dto,
                 active_model=active_model,
                 elapsed_seconds=elapsed,
                 fallback_reason=reason,
+                response_language=response_language,
             )
+            if generation is not None:
+                result.prompt_tokens = max(0, generation.prompt_tokens)
+                result.output_tokens = max(0, generation.output_tokens)
+            return result
 
     @staticmethod
     def _build_fallback_response(
@@ -468,11 +510,28 @@ class AdvisoryService:
         active_model: ActiveModelDTO,
         elapsed_seconds: float,
         fallback_reason: str,
+        response_language: ResponseLanguage,
     ) -> AssistantResponseDTO:
         lines: list[str] = []
         action = decision_dto.action
 
-        if action == "ASK_CLARIFICATION" and decision_dto.clarification is not None:
+        if response_language == "vi":
+            if decision_dto.clarification is not None:
+                lines.append(decision_dto.clarification.question)
+            elif action == "RECOMMEND" and decision_dto.recommendations:
+                lines.append("Dựa trên thông số và bằng chứng có sẵn, đây là các laptop phù hợp:")
+                for rec in decision_dto.recommendations[:3]:
+                    price = f"${rec.price:,.2f}" if rec.price is not None else "chưa có giá"
+                    lines.append(f"- [{rec.parent_asin}] {rec.title} ({price})")
+            elif action == "ACTIVATE_EVIDENCE_AGENTS":
+                lines.append("Hệ thống đã kiểm tra thông số và đánh giá của người mua. Bạn có thể xem các trích dẫn trong phần bằng chứng.")
+            else:
+                lines.append("Chưa đủ căn cứ để đề xuất laptop theo các tiêu chí hiện tại.")
+            lines.extend(decision_dto.rationale[:2])
+            lines.extend(decision_dto.limitations[:2])
+            if trace_dto.conflicts:
+                lines.append("Bạn có thể xem các bằng chứng trái chiều trong phần xung đột.")
+        elif action == "ASK_CLARIFICATION" and decision_dto.clarification is not None:
             lines.append(decision_dto.clarification.question)
             if decision_dto.clarification.options:
                 opts = ", ".join(decision_dto.clarification.options)
@@ -507,15 +566,15 @@ class AdvisoryService:
         else:
             lines.append("I cannot make a confident recommendation with the current constraints and evidence.")
 
-        if trace_dto.conflicts:
+        if response_language == "en" and trace_dto.conflicts:
             lines.append("Conflict notices:")
             for cf in trace_dto.conflicts[:3]:
                 tag = f"[{cf.parent_asin}] " if cf.parent_asin else ""
                 lines.append(f"- {tag}{cf.attribute}: {cf.summary}")
 
-        if decision_dto.rationale:
+        if response_language == "en" and decision_dto.rationale:
             lines.append("Decision rationale: " + " ".join(decision_dto.rationale[:3]))
-        if decision_dto.limitations:
+        if response_language == "en" and decision_dto.limitations:
             lines.append("Limitations: " + " ".join(decision_dto.limitations[:3]))
 
         text = "\n".join(line for line in lines if line.strip()).strip()

@@ -6,6 +6,7 @@ import threading
 import time
 from collections.abc import Mapping
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 
@@ -380,6 +381,16 @@ class ModelRegistry:
             )
         resolved_key = preset.resolve_api_key(env=self._env)
         bypass_proxy = self.settings.ollama_bypass_proxy and _is_local_url(preset.base_url)
+        host = urlparse(preset.base_url).hostname
+        gemini = host == "generativelanguage.googleapis.com" and resolved.model.startswith(
+            ("gemini-3", "gemini-4", "gemini-2.5")
+        )
+        openai_reasoning = host == "api.openai.com" and resolved.model.startswith(("gpt-5", "gpt-6"))
+        claude = host == "api.anthropic.com"
+        omit_sampling = gemini or openai_reasoning or claude
+        reasoning_effort = "low" if gemini else None
+        if openai_reasoning and resolved.model == "gpt-6-luna":
+            reasoning_effort = "none"
         return OpenAICompatibleClient(
             model=resolved.model,
             base_url=preset.base_url,
@@ -388,5 +399,9 @@ class ModelRegistry:
             max_retries=1,
             bypass_proxy=bypass_proxy,
             allow_empty_key=not preset.requires_key,
-            max_output_tokens=_ADVISORY_OUTPUT_TOKEN_LIMIT,
+            temperature=None if omit_sampling else 0.0,
+            seed=None if omit_sampling else 42,
+            max_output_tokens=1024 if gemini else _ADVISORY_OUTPUT_TOKEN_LIMIT,
+            use_max_completion_tokens=openai_reasoning,
+            reasoning_effort=reasoning_effort,
         )

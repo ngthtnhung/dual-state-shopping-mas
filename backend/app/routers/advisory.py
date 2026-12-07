@@ -70,6 +70,8 @@ async def post_turn(
             session_id,
             message=body.message,
             clarification_attribute=body.clarification_attribute,
+            response_language=body.response_language,
+            new_request=body.new_request,
             provider=body.provider,
             model=body.model,
             preset_id=body.preset_id,

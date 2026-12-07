@@ -199,6 +199,8 @@ export interface SessionCreateRequest {
 export interface TurnCreateRequest {
   message: string;
   clarification_attribute?: string | null;
+  response_language?: "en" | "vi";
+  new_request?: boolean;
   provider?: string | null;
   model?: string | null;
   preset_id?: string | null;
@@ -331,6 +333,7 @@ export interface TurnDTO {
   turn_index: number;
   user_message: string;
   enriched_query: string;
+  response_language?: "en" | "vi";
   active_model: ActiveModelDTO;
   decision: DecisionDTO;
   trace: TraceDTO;

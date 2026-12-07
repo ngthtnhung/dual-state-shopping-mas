@@ -17,7 +17,7 @@ The showcase application uses a decoupled **FastAPI (Python)** backend and **Vit
   - `ReviewService` implements the indexed read and shared SetFit cache for `ReviewEvidenceAgent`. Product details and advisory turns reuse the same loaded model.
 - **Phase 3 Generation Clients (`scripts/phase3/`)**:
   - `OllamaClient` (discovers local models from `/api/tags`, normalizing `OLLAMA_HOST=0.0.0.0:11434` to `http://localhost:11434`)
-  - `OpenAICompatibleClient` (env-driven presets including built-in Gemini OpenAI-compatible preset and custom `OPENAI_COMPAT_PRESETS` without exposing raw API keys)
+  - `OpenAICompatibleClient` with built-in Google Gemini, OpenAI and Anthropic presets and optional custom `OPENAI_COMPAT_PRESETS`
   - Deterministic grounded fallback when an LLM backend is unreachable (`generated_by_llm: false` with `fallback_reason`).
 - **Backend (`backend/app/`)**:
   - `GET /api/health` — catalog, review index, SetFit ABSA, and Ollama readiness
@@ -78,8 +78,18 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 Key environment variables:
 - **Ollama**: `LLM_PROVIDER=ollama`, `OLLAMA_HOST=http://localhost:11434`, `OLLAMA_MODEL=llama3:latest`, `OLLAMA_TIMEOUT_SECONDS=180`, `OLLAMA_BYPASS_PROXY=true`.
-- **OpenAI-Compatible / Gemini**: Set `GEMINI_API_KEY` for the built-in Gemini preset, or set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` / `OPENAI_MODELS`, or `OPENAI_COMPAT_PRESETS` (JSON list/object).
+- **Cloud providers**: Add the key for the desired provider to the root `.env`, then restart FastAPI and refresh the browser. The selector shows **Key required** when a key is missing. **Ready** means the key is configured. A completed turn marked **LLM Grounded** confirms that live generation succeeded.
 - **Frontend**: `VITE_API_PROXY_TARGET=http://127.0.0.1:8000` (used by Vite dev server to proxy `/api/*`), or `VITE_API_BASE_URL` if serving static assets against a separate backend origin (`CORS_ORIGINS`).
+
+| Preset | Built-in model IDs | Key from `.env` |
+| --- | --- | --- |
+| Google Gemini | `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen` | `GEMINI_API_KEY` |
+| OpenAI | `gpt-6-luna` | `OPENAI_API_KEY` |
+| Anthropic | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` (workspace-scoped) |
+
+The listed Gemini models have a Free Tier subject to project quota. The Google endpoints for Gemini 2.5 Flash and 2.5 Pro started routing to 3.5 Flash-Lite and 3.8 Flash respectively on December 1, 2026. OpenAI and Anthropic API use requires billing. [Google pricing](https://aistudio.google.com/docs/pricing) · [Google deprecations](https://aistudio.google.com/docs/deprecations) · [OpenAI model](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Claude model](https://platform.claude.com/docs/en/models/sonnet-5-5/overview)
+
+To override a built-in preset, set its ID (`gemini`, `openai` or `anthropic`) in the single-line `OPENAI_COMPAT_PRESETS` JSON. An older custom `gemini` entry in `.env` still takes precedence. Remove it to use the defaults or update its `models` list. `OPENAI_BASE_URL` with `OPENAI_MODEL` or `OPENAI_MODELS` remains available for an explicitly configured endpoint.
 
 ---
 
@@ -104,7 +114,34 @@ npm run dev
 
 Open `http://127.0.0.1:5173` in a browser. `Invoke-RestMethod http://127.0.0.1:5173/api/health` checks the Vite proxy and API together. Wait for `catalog_ready` and `reviews_ready` to become true before running E2E. `absa_loaded` becomes true after the first review analysis when `PRELOAD_ABSA=false`.
 
-If port `8000` is already occupied, launch `uvicorn` on an alternate port (e.g. `--port 8010`) and start Vite with `$env:VITE_API_PROXY_TARGET = "http://127.0.0.1:8010"`.
+### Alternate ports when 8000 is occupied
+
+If Uvicorn reports `WinError 10048` on port `8000`, run FastAPI on `8010` and Vite on `5174`. If `curl.exe -fsS http://127.0.0.1:5174/api/health` already returns `"status":"ok"`, open the existing demo at `http://127.0.0.1:5174/`.
+
+Run these commands in two separate **Command Prompt** windows from the repository root.
+
+**Terminal 1 — FastAPI**
+
+```cmd
+.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
+```
+
+**Terminal 2 — Vite**
+
+```cmd
+set "VITE_API_PROXY_TARGET=http://127.0.0.1:8010"
+npm.cmd --prefix frontend run dev -- --port 5174 --strictPort
+```
+
+Open `http://127.0.0.1:5174/` after the health check succeeds. In PowerShell, set the proxy with `$env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8010'` before running the same `npm.cmd` command.
+
+If the Windows temp drive is low on space, set a temporary directory on the project drive before starting FastAPI. Run these lines in the backend **Command Prompt** before the Uvicorn command:
+
+```cmd
+if not exist "D:\ecommerce\outputs\showcase-runtime" mkdir "D:\ecommerce\outputs\showcase-runtime"
+set "TEMP=D:\ecommerce\outputs\showcase-runtime"
+set "TMP=%TEMP%"
+```
 
 To demonstrate both Phase 3 clients with a locally installed model, add a preset like this to the root `.env` and restart FastAPI. Replace `llama3:latest` with an installed text model if needed. The two providers use different API protocols against the same local weights.
 
@@ -114,15 +151,23 @@ OLLAMA_MODEL=llama3:latest
 OPENAI_COMPAT_PRESETS=[{"id":"ollama-openai","label":"Ollama OpenAI API","base_url":"http://127.0.0.1:11434/v1","models":["llama3:latest"],"requires_key":false}]
 ```
 
-Before sending the first query, select a provider and model. During an existing conversation, select the new option and click **Switch Model**. Earlier turns retain their provider, model, and preset. The advisory pane shows whether the answer came from the LLM or the grounded fallback.
+Open **AI settings** in the chatbot or on the Showcase page. Select a provider and model, then click **Switch Model** before or during a conversation. Earlier turns retain their provider, model, and preset.
 
-The showcase requests up to 384 output tokens per LLM call. The decision trace carries the complete structured recommendations, evidence, and conflict disclosures.
+The showcase requests up to 384 output tokens per call for Ollama, OpenAI and Anthropic, and up to 1,024 for Gemini to allow for thinking tokens. The decision trace carries the complete structured recommendations, evidence, and conflict disclosures.
+
+### Navigation and interface language
+
+- **Store** (`/`) opens the catalog by default. Use **Filters** to reveal advanced criteria and **Laptop advice** to open the shopping chatbot in the bottom corner.
+- **Showcase** (`/showcase`) displays the full advisory console beside the trace. The **See how the assistant works** link opens this page with the live conversation from the shopping chatbot. The session is shared while navigating within the app.
+- Select **Tiếng Việt** or **English** in the top bar. The browser remembers the setting and sends it with each turn. A Vietnamese shopping query also requests a Vietnamese answer from the model and the deterministic fallback. The API adapts common Vietnamese shopping phrases and specifications to the existing laptop analyzer. Catalog titles, evidence identifiers, and original buyer quotes stay in their source language.
+- A full shopping request after an answered turn starts another search in the current chat. Clarification answers such as `dưới 5 pound` refine the current search. A sample prompt starts a new search and **Reset Session** clears the conversation. See the enriched query in Showcase to verify which criteria were applied.
+- When deploying the frontend build, configure SPA fallback so direct requests to `/showcase` serve `index.html`. Vite dev and preview servers handle this by default.
 
 ### Demo journeys
 
-1. Search for `Lenovo`, set a maximum price of `900`, and use **View Details** to inspect specifications, customer reviews, and aspect sentiment. The dataset is an Amazon Reviews 2023 snapshot and prices are in USD.
-2. Start a fresh advisory session with `good student laptop ram`. Reply with `at least 16 GB RAM and 512 GB SSD under $1000` to inspect how the answer resolves the ambiguity and produces cited recommendations.
-3. Reset the session and ask `Apple MacBook Pro MXK62LL battery experience`. Open **Decision trace** to inspect the discrepancy between the catalog battery claim and customer reviews. **Previous Evidence** and **Next Evidence** browse the supporting records in groups of eight.
+1. Search for `Lenovo`, open **Filters**, set a maximum price of `900`, and use **View Details** to inspect specifications, customer reviews, and aspect sentiment. The dataset is an Amazon Reviews 2023 snapshot and prices are in USD.
+2. Start a fresh advisory session with `Tìm giúp tôi một chiếc laptop tốt, nhẹ để đi học`. Reply with `dưới 5 pound` or select a quick reply. Then type `Find me a good lightweight laptop` and verify that the old 5-pound limit does not carry into the new search.
+3. Reset the session and ask `Apple MacBook Pro MXK62LL battery experience`. Open **See how the assistant works** to inspect the discrepancy between the catalog battery claim and customer reviews. **Previous Evidence** and **Next Evidence** browse the supporting records in groups of eight.
 
 ---
 
@@ -140,6 +185,16 @@ Run from `d:\ecommerce`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -v
+```
+
+If the Windows temp drive is low on space, use a fresh directory on the workspace drive for both the SQLite catalog index and review fixtures:
+
+```powershell
+$testTemp = Join-Path $PWD ('.pytest_cache/showcase-' + [Guid]::NewGuid())
+New-Item -ItemType Directory -Path $testTemp | Out-Null
+$env:TEMP = $testTemp
+$env:TMP = $testTemp
+.\.venv\Scripts\python.exe -m pytest -q tests backend/tests --basetemp "$testTemp/fixtures"
 ```
 
 ### Frontend Typecheck & Production Build
@@ -167,4 +222,12 @@ To run the 14 acceptance checks for the storefront, advisory, providers, and res
 npm run test:e2e -- -g 'Tier 4|T1-F3-04|T1-F4-0[35]|T1-F8|T2-F8-05' --timeout=120000
 ```
 
-Playwright writes the browser report to `e2e/playwright-report/`. The full user journeys save screenshots to `e2e/screenshots/`. To rerun these journeys on their own, run `npm run test:e2e -- tests/tier4_real_world_audits.spec.ts` from `e2e`.
+To verify the bilingual storefront and the shared chat on ports 8010 and 5174, run from the repository root:
+
+```powershell
+$env:E2E_API_URL = 'http://127.0.0.1:8010'
+$env:E2E_BASE_URL = 'http://127.0.0.1:5174'
+npm.cmd --prefix e2e run test:e2e -- storefront_experience
+```
+
+Playwright writes the browser report to `e2e/playwright-report/`. The storefront experience tests save desktop and mobile screenshots to `e2e/test-results/`. The full user journeys save screenshots to `e2e/screenshots/`. To rerun the full journeys, run `npm run test:e2e -- tests/tier4_real_world_audits.spec.ts` from `e2e`.

@@ -84,12 +84,15 @@ def test_config_normalization_and_presets(tmp_path: Path) -> None:
         "OPENAI_MODEL": "gpt-4o-mini",
         "OPENAI_API_KEY": secret_val,
         "GEMINI_API_KEY": secret_val,
+        "ANTHROPIC_API_KEY": secret_val,
     }
     presets = parse_openai_compat_presets(env)
     ids = [p.id for p in presets]
     assert "custom-gw" in ids
     assert "openai-env" in ids
     assert "gemini" in ids
+    assert "openai" in ids
+    assert "anthropic" in ids
 
     for preset in presets:
         assert preset.is_configured(env=env) is True

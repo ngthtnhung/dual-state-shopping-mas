@@ -191,17 +191,29 @@ def parse_openai_compat_presets(
             seen_ids.add("openai-env")
             seen_urls.add(openai_base_url.casefold())
 
-    if "gemini" not in seen_ids:
-        presets.append(
-            OpenAICompatPreset(
-                id="gemini",
-                label="Google Gemini (OpenAI-Compatible)",
-                base_url="https://generativelanguage.googleapis.com/v1beta/openai",
-                models=("gemini-2.5-flash", "gemini-2.5-pro"),
-                api_key_env="GEMINI_API_KEY",
-                requires_key=True,
-            )
-        )
+    defaults = (
+        OpenAICompatPreset(
+            id="gemini",
+            label="Google Gemini",
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            models=("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"),
+            api_key_env="GEMINI_API_KEY",
+        ),
+        OpenAICompatPreset(
+            id="openai",
+            label="OpenAI",
+            base_url="https://api.openai.com/v1",
+            models=("gpt-6-luna",),
+        ),
+        OpenAICompatPreset(
+            id="anthropic",
+            label="Anthropic",
+            base_url="https://api.anthropic.com/v1",
+            models=("claude-sonnet-5-5",),
+            api_key_env="ANTHROPIC_API_KEY",
+        ),
+    )
+    presets.extend(preset for preset in defaults if preset.id not in seen_ids)
 
     return tuple(presets)
 

@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n";
 import React from "react";
 import type {
   ActiveModelDTO,
@@ -16,6 +17,7 @@ export interface DraftModelSelection {
 }
 
 export interface HeaderModelBarProps {
+  compact?: boolean;
   health: HealthResponse | null;
   healthError: string | null;
   modelsData: ModelsResponseDTO | null;
@@ -35,21 +37,25 @@ export function encodeModelOptionValue(model: Pick<ModelDescriptorDTO, "id" | "p
   return model.preset_id ? `${model.preset_id}::${model.id}` : model.id;
 }
 
-function buildHealthSummary(health: HealthResponse | null, healthError: string | null): {
+function buildHealthSummary(
+  health: HealthResponse | null,
+  healthError: string | null,
+  t: (label: string) => string,
+): {
   text: string;
   tone: "ok" | "degraded";
 } {
   if (healthError) {
-    return { text: "Backend Offline", tone: "degraded" };
+    return { text: t("Backend Offline"), tone: "degraded" };
   }
   if (!health) {
-    return { text: "Checking Backend...", tone: "degraded" };
+    return { text: t("Checking Backend..."), tone: "degraded" };
   }
   const catalogLabel = health.catalog_ready
-    ? `Catalog: ${health.catalog_count.toLocaleString()}`
-    : "Catalog: Loading";
-  const reviewsLabel = health.reviews_ready ? "Reviews Ready" : "Reviews Loading";
-  const ollamaLabel = health.ollama_reachable ? "Ollama Online" : "Ollama Offline";
+    ? `${t("Catalog")}: ${health.catalog_count.toLocaleString()}`
+    : t("Catalog: Loading");
+  const reviewsLabel = t(health.reviews_ready ? "Reviews Ready" : "Reviews Loading");
+  const ollamaLabel = t(health.ollama_reachable ? "Ollama Online" : "Ollama Offline");
   const tone = health.status === "ok" && health.catalog_ready && health.reviews_ready ? "ok" : "degraded";
   return {
     text: `${catalogLabel} | ${reviewsLabel} | ${ollamaLabel}`,
@@ -69,6 +75,7 @@ function isSameModel(
 }
 
 export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
+  compact = false,
   health,
   healthError,
   modelsData,
@@ -83,6 +90,7 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
   onChangeModel,
   onSwitchModel,
 }) => {
+  const { t } = useLocale();
   const providers = modelsData?.providers ?? [];
   const activeProviderObj =
     providers.find((p) => p.id === draftModel.provider) ?? providers[0] ?? null;
@@ -105,10 +113,10 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
         : draftModel.model
       : "";
 
-  const healthBadge = buildHealthSummary(health, healthError);
+  const healthBadge = buildHealthSummary(health, healthError, t);
 
   const displayedModel = session ? session.active_model : draftModel;
-  const displayedName = displayedModel.label || displayedModel.model || "No model selected";
+  const displayedName = displayedModel.label || displayedModel.model || t("No model selected");
   const hasPendingDraftChange = session ? !isSameModel(session.active_model, draftModel) : false;
 
   const selectedReady = selectedDescriptor ? selectedDescriptor.configured : Boolean(draftModel.model);
@@ -117,15 +125,15 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
     (selectedDescriptor && !selectedDescriptor.configured);
 
   let statusText = session
-    ? `Active: ${displayedName} (${displayedModel.provider}) | Session ${session.session_id.slice(0, 8)}`
-    : `Selected: ${displayedName} (${displayedModel.provider || "unassigned"}) | Pre-session`;
+    ? `${t("Active")}: ${displayedName} (${displayedModel.provider}) | ${t("Session")} ${session.session_id.slice(0, 8)}`
+    : `${t("Selected")}: ${displayedName} (${displayedModel.provider || t("unassigned")}) | ${t("Pre-session")}`;
 
   if (hasPendingDraftChange) {
-    statusText += ` | Staged: ${draftModel.model}`;
+    statusText += ` | ${t("Staged")}: ${draftModel.model}`;
   } else if (selectedDescriptor && !selectedDescriptor.configured) {
-    statusText += selectedDescriptor.requires_key ? " | Key required" : " | Unavailable";
+    statusText += ` | ${t(selectedDescriptor.requires_key ? "Key required" : "Unavailable")}`;
   } else if (selectedReady) {
-    statusText += " | Ready";
+    statusText += ` | ${t("Ready")}`;
   }
 
   const handleModelSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -148,14 +156,8 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
   return (
     <header className="header-bar">
       <div className="header-bar-top">
-        <div className="header-brand">
-          <h1 className="header-title">
-            Laptop Advisory Showcase
-          </h1>
+        {!compact && <div className="header-brand">
           <div className="header-subtitle-row">
-            <p className="header-subtitle">
-              Browse laptops and inspect the evidence behind each recommendation.
-            </p>
             <span
               className={`health-pill ${
                 healthBadge.tone === "ok" ? "health-pill--ok" : "health-pill--degraded"
@@ -165,12 +167,12 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
               {healthBadge.text}
             </span>
           </div>
-        </div>
+        </div>}
 
         <div className="header-controls">
           <div className="header-field">
             <label className="header-field-label" htmlFor="model-provider-select">
-              AI Provider
+              {t("AI Provider")}
             </label>
             <select
               id="model-provider-select"
@@ -181,12 +183,12 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
               onChange={(e) => onChangeProvider(e.target.value)}
             >
               {providers.length === 0 ? (
-                <option value="">Loading providers...</option>
+                <option value="">{t("Loading providers...")}</option>
               ) : (
                 providers.map((prov) => (
                   <option key={prov.id} value={prov.id}>
                     {prov.label}
-                    {prov.available ? "" : " (Unavailable)"}
+                    {prov.available ? "" : ` (${t("Unavailable")})`}
                   </option>
                 ))
               )}
@@ -195,7 +197,7 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
 
           <div className="header-field">
             <label className="header-field-label" htmlFor="model-id-select">
-              AI Model
+              {t("AI Model")}
             </label>
             <select
               id="model-id-select"
@@ -206,15 +208,15 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
               onChange={handleModelSelectChange}
             >
               {providerModels.length === 0 ? (
-                <option value="">No models available</option>
+                <option value="">{t("No models available")}</option>
               ) : (
                 providerModels.map((m) => {
                   const optVal = encodeModelOptionValue(m);
                   const stateLabel = m.configured
-                    ? "Ready"
+                    ? t("Ready")
                     : m.requires_key
-                      ? "Key required"
-                      : "Unavailable";
+                      ? t("Key required")
+                      : t("Unavailable");
                   const idSuffix = m.label.includes(m.id) ? "" : ` (${m.id})`;
                   return (
                     <option key={optVal} value={optVal}>
@@ -235,7 +237,7 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
               disabled={!canSwitch}
               onClick={onSwitchModel}
             >
-              {switching ? "Switching..." : "Switch Model"}
+              {switching ? t("Switching...") : t("Switch Model")}
             </Button>
           </div>
         </div>
@@ -254,11 +256,6 @@ export const HeaderModelBar: React.FC<HeaderModelBarProps> = ({
           </p>
         )}
       </div>
-      <nav className="compact-workspace-nav" aria-label="Showcase sections">
-        <a href="#storefront">Storefront</a>
-        <a href="#advisory">Advisory</a>
-        <a href="#decision-trace">Decision trace</a>
-      </nav>
     </header>
   );
 };

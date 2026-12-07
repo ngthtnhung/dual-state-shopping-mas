@@ -37,7 +37,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await expect(page.getByTestId("model-provider-select")).toBeVisible();
     await expect(page.getByTestId("model-id-select")).toBeVisible();
     await expect(page.getByTestId("model-switch-btn")).toBeVisible();
@@ -56,7 +56,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
       model: models.default_model,
     });
 
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await selectHeaderModel(page, target);
 
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.studentExplicit);
@@ -92,7 +92,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     const api = new ApiClient();
     const models = await api.getModels();
 
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn1 = await sendAdvisoryAndWait(page, QUERY_FIXTURES.ASK_CLARIFICATION.ram);
     expect(turn1.turn_index).toBeGreaterThanOrEqual(0);
 
@@ -160,7 +160,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.acerModel);
     assertValidAssistantResponse(turn.assistant_response);
 
@@ -187,7 +187,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
 
   test("T1-F5-05: advisory-reset-btn clears active conversation state cleanly", async ({ page }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.studentExplicit);
     expect(await page.getByTestId("advisory-turns-list").innerText()).toContain(
       QUERY_FIXTURES.RECOMMEND_DIRECT.studentExplicit
@@ -218,7 +218,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.ASK_CLARIFICATION.schoolLightweight);
     expect(turn.decision.action).toBe("ASK_CLARIFICATION");
     expect(turn.decision.clarification).not.toBeNull();
@@ -235,7 +235,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn1 = await sendAdvisoryAndWait(page, QUERY_FIXTURES.ASK_CLARIFICATION.ram);
     expect(turn1.decision.action).toBe("ASK_CLARIFICATION");
     expect(turn1.decision.clarification).not.toBeNull();
@@ -322,7 +322,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.bothAgentsConstrained);
     const tracePanel = page.getByTestId("advisory-trace-panel");
     await expect(tracePanel).toBeVisible();
@@ -336,7 +336,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.studentExplicit);
     expect(turn.trace.catalog_state.preliminary_candidate_count).toBeGreaterThanOrEqual(
       turn.trace.catalog_state.candidate_count
@@ -354,7 +354,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.bothAgentsConstrained);
     const evidencePanel = page.getByTestId("advisory-evidence-panel");
     await expect(evidencePanel).toBeVisible();
@@ -404,7 +404,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
       }
     }
 
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, chosenQuery);
     const conflictsPanel = page.getByTestId("advisory-conflicts-panel");
     await expect(conflictsPanel).toBeVisible();
@@ -425,7 +425,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const recTurn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.strictExplicit);
     expect(recTurn.decision.rationale.length).toBeGreaterThan(0);
     const turnsText1 = await page.getByTestId("advisory-turns-list").innerText();
@@ -445,7 +445,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.strictExplicit);
     expect(turn.decision.recommendations.length).toBeGreaterThan(0);
     const firstRec = turn.decision.recommendations[0];

@@ -731,12 +731,30 @@ export async function auditGeometry(
         'button, [role="button"], a[href], input, select, textarea, [data-testid^="product-card-"]'
       ).filter(isVisible);
 
-      const rects = interactiveEls.map((el) => ({
-        el,
-        rect: el.getBoundingClientRect(),
-        selector: buildSelector(el),
-        isCard: (el.getAttribute("data-testid") || "").startsWith("product-card-"),
-      }));
+      const rects = interactiveEls.map((el) => {
+        const rect = el.getBoundingClientRect();
+        const visibleRect = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+        // A scrollport can hide a card's bounding box underneath another layout region.
+        for (let ancestor = el.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+          const style = window.getComputedStyle(ancestor);
+          const bounds = ancestor.getBoundingClientRect();
+          if (style.overflowY === "auto" || style.overflowY === "scroll") {
+            const top = bounds.top + ancestor.clientTop;
+            visibleRect.top = Math.max(visibleRect.top, top);
+            visibleRect.bottom = Math.min(visibleRect.bottom, top + ancestor.clientHeight);
+          }
+          if (style.overflowX === "auto" || style.overflowX === "scroll") {
+            const left = bounds.left + ancestor.clientLeft;
+            visibleRect.left = Math.max(visibleRect.left, left);
+            visibleRect.right = Math.min(visibleRect.right, left + ancestor.clientWidth);
+          }
+        }
+        return {
+          el, rect, visibleRect,
+          selector: buildSelector(el),
+          isCard: (el.getAttribute("data-testid") || "").startsWith("product-card-"),
+        };
+      });
 
       for (let i = 0; i < rects.length; i += 1) {
         for (let j = i + 1; j < rects.length; j += 1) {
@@ -767,8 +785,8 @@ export async function auditGeometry(
             continue;
           }
 
-          const iw = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
-          const ih = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+          const iw = Math.min(a.visibleRect.right, b.visibleRect.right) - Math.max(a.visibleRect.left, b.visibleRect.left);
+          const ih = Math.min(a.visibleRect.bottom, b.visibleRect.bottom) - Math.max(a.visibleRect.top, b.visibleRect.top);
           if (iw > overlapTol && ih > overlapTol) {
             violations.push({
               code: "CONTROL_OVERLAP",

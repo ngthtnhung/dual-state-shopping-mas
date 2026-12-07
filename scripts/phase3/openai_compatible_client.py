@@ -24,12 +24,14 @@ class OpenAICompatibleClient:
         api_key: str | None = None,
         timeout_seconds: float = 180.0,
         *,
-        temperature: float = 0.0,
+        temperature: float | None = 0.0,
         seed: int | None = 42,
         max_retries: int = 3,
         bypass_proxy: bool = False,
         allow_empty_key: bool = False,
         max_output_tokens: int | None = None,
+        use_max_completion_tokens: bool = False,
+        reasoning_effort: str | None = None,
     ) -> None:
         parsed = urlparse(base_url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -68,6 +70,8 @@ class OpenAICompatibleClient:
         self._bypass_proxy = bypass_proxy
         self._direct_opener = build_opener(ProxyHandler({})) if bypass_proxy else None
         self.max_output_tokens = max_output_tokens
+        self.use_max_completion_tokens = use_max_completion_tokens
+        self.reasoning_effort = reasoning_effort
 
     @staticmethod
     def _extract_text(body: dict[str, Any]) -> str:
@@ -101,12 +105,16 @@ class OpenAICompatibleClient:
                 {"role": "system", "content": system},
                 {"role": "user", "content": prompt},
             ],
-            "temperature": self.temperature,
         }
+        if self.temperature is not None:
+            payload_dict["temperature"] = self.temperature
         if self.seed is not None:
             payload_dict["seed"] = self.seed
         if self.max_output_tokens is not None:
-            payload_dict["max_tokens"] = self.max_output_tokens
+            limit_key = "max_completion_tokens" if self.use_max_completion_tokens else "max_tokens"
+            payload_dict[limit_key] = self.max_output_tokens
+        if self.reasoning_effort is not None:
+            payload_dict["reasoning_effort"] = self.reasoning_effort
         if format_json:
             payload_dict["response_format"] = {"type": "json_object"}
 

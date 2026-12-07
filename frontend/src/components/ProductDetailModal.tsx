@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n";
 import React, { useEffect, useMemo, useState } from "react";
 import { ApiError, apiClient } from "../api/client";
 import type { ProductDetailResponseDTO, ReviewItemDTO } from "../api/types";
@@ -85,6 +86,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   parentAsin,
   onClose,
 }) => {
+  const { t } = useLocale();
   const [detail, setDetail] = useState<ProductDetailResponseDTO | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -216,18 +218,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="modal-header">
           <div className="modal-header-main">
             <h2 id="modal-product-title" className="modal-title">
-              {product ? product.title : `Product Details (${parentAsin})`}
+              {product ? product.title : `${t("Product Details")} (${parentAsin})`}
             </h2>
             <div className="modal-meta-row">
               <span className="modal-price">
-                {product ? formatPrice(product.price) : "Loading price..."}
+                {product ? t(formatPrice(product.price)) : t("Loading price...")}
               </span>
               {product?.store && <span>{`Brand: ${product.store}`}</span>}
               {product && (
                 <span>
                   {product.rating_number > 0
                     ? `Rating: ${product.average_rating.toFixed(1)} (${product.rating_number.toLocaleString()} reviews)`
-                    : "No catalog ratings yet"}
+                    : t("No catalog ratings yet")}
                 </span>
               )}
               <span>{`ASIN: ${parentAsin}`}</span>
@@ -241,14 +243,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             data-testid="product-detail-close-btn"
             onClick={onClose}
           >
-            Close
+            {t("Close")}
           </Button>
         </div>
 
         {loading && (
           <div className="empty-state">
-            <p className="empty-state-title">Loading product details and reviews...</p>
-            <p className="empty-state-desc">{`Inspecting ${parentAsin}`}</p>
+            <p className="empty-state-title">{t("Loading product details and reviews...")}</p>
+            <p className="empty-state-desc">{`${t("Product")}: ${parentAsin}`}</p>
           </div>
         )}
 
@@ -272,7 +274,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       }
                     />
                   ) : (
-                    <span className="product-thumb-fallback">No image available</span>
+                    <span className="product-thumb-fallback">{t("No image available")}</span>
                   )}
                 </div>
 
@@ -285,7 +287,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       disabled={photoIndex <= 0}
                       onClick={() => setPhotoIndex((idx) => Math.max(0, idx - 1))}
                     >
-                      Prev Photo
+                      {t("Prev Photo")}
                     </Button>
                     <span className="modal-gallery-count">
                       {`Photo ${photoIndex + 1} of ${galleryImages.length}`}
@@ -299,14 +301,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         setPhotoIndex((idx) => Math.min(galleryImages.length - 1, idx + 1))
                       }
                     >
-                      Next Photo
+                      {t("Next Photo")}
                     </Button>
                   </div>
                 )}
               </div>
 
               <div className="modal-section">
-                <h3 className="modal-section-title">Key Specifications</h3>
+                <h3 className="modal-section-title">{t("Key Specifications")}</h3>
                 {specEntries.length > 0 ? (
                   <dl className="detail-kv-list">
                     {specEntries.map(([key, value]) => (
@@ -318,7 +320,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </dl>
                 ) : (
                   <p className="empty-state-desc">
-                    No structured summary specifications recorded for this item.
+                    {t("No structured summary specifications recorded for this item.")}
                   </p>
                 )}
               </div>
@@ -326,7 +328,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {product.features.length > 0 && (
               <section className="modal-section">
-                <h3 className="modal-section-title">Highlights &amp; Features</h3>
+                <h3 className="modal-section-title">{t("Highlights & Features")}</h3>
                 <ul className="modal-list">
                   {product.features.map((feature, idx) => (
                     <li key={`${idx}-${feature.slice(0, 20)}`}>{safeDisplayText(feature)}</li>
@@ -337,7 +339,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {product.description.length > 0 && (
               <section className="modal-section">
-                <h3 className="modal-section-title">Product Description</h3>
+                <h3 className="modal-section-title">{t("Product Description")}</h3>
                 <ul className="modal-list">
                   {product.description.map((paragraph, idx) => (
                     <li key={`${idx}-${paragraph.slice(0, 20)}`}>{safeDisplayText(paragraph)}</li>
@@ -348,7 +350,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {detailEntries.length > 0 && (
               <section className="modal-section">
-                <h3 className="modal-section-title">Technical Details</h3>
+                <h3 className="modal-section-title">{t("Technical Details")}</h3>
                 <dl className="detail-kv-list">
                   {detailEntries.map(([key, value]) => (
                     <div key={key} className="detail-kv-item">
@@ -362,12 +364,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             <section className="modal-section">
               <h3 className="modal-section-title">
-                {`Customer Reviews & Aspect Sentiment (${detail?.reviews_total.toLocaleString() ?? 0} total)`}
+                {`${t("Customer Reviews & Aspect Sentiment")} (${detail?.reviews_total.toLocaleString() ?? 0})`}
               </h3>
 
               {absaStatus && (
                 <p className="pane-meta" role="status">
-                  {absaStatus === "loading" ? "Analyzing review aspects..." : "Review aspect analysis unavailable."}
+                  {absaStatus === "loading" ? t("Analyzing review aspects...") : t("Review aspect analysis unavailable.")}
                 </p>
               )}
 
@@ -378,16 +380,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       <div className="absa-aspect-name">{formatAspectLabel(summary.aspect)}</div>
                       <div className="absa-counts-row">
                         <span className="sentiment-pill sentiment-pill--positive">
-                          {`Positive: ${summary.positive}`}
+                          {`${t("Positive")}: ${summary.positive}`}
                         </span>
                         <span className="sentiment-pill sentiment-pill--negative">
-                          {`Negative: ${summary.negative}`}
+                          {`${t("Negative")}: ${summary.negative}`}
                         </span>
                         <span className="sentiment-pill">
-                          {`Neutral: ${summary.neutral}`}
+                          {`${t("Neutral")}: ${summary.neutral}`}
                         </span>
                         <span className="sentiment-pill sentiment-pill--conflict">
-                          {`Conflict: ${summary.conflict}`}
+                          {`${t("Conflict")}: ${summary.conflict}`}
                         </span>
                       </div>
                     </div>
@@ -397,10 +399,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
               {(detail?.reviews ?? []).length === 0 ? (
                 <div className="empty-state">
-                  <p className="empty-state-title">No customer reviews available for this product.</p>
-                  <p className="empty-state-desc">
-                    Aspect-based sentiment tags will appear here once buyer reviews are present.
-                  </p>
+                  <p className="empty-state-title">{t("No customer reviews available for this product.")}</p>
                 </div>
               ) : (
                 <div className="reviews-list">
@@ -410,16 +409,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       <article key={review.review_id} className="review-card">
                         <div className="review-card-head">
                           <span className="review-card-title">
-                            {review.title ? safeDisplayText(review.title) : "Buyer Review"}
+                            {review.title ? safeDisplayText(review.title) : t("Buyer Review")}
                           </span>
                           <span className="review-card-meta">
                             {[
                               review.rating !== null && Number.isFinite(review.rating)
                                 ? `${review.rating.toFixed(1)} / 5`
                                 : null,
-                              review.verified_purchase ? "Verified Purchase" : null,
+                              review.verified_purchase ? t("Verified Purchase") : null,
                               review.helpful_vote > 0
-                                ? `${review.helpful_vote} helpful`
+                                ? `${review.helpful_vote} ${t("helpful")}`
                                 : null,
                               reviewDate,
                             ]
@@ -435,7 +434,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                 key={`${review.review_id}-${tag.aspect}-${idx}`}
                                 className={`sentiment-pill ${formatSentimentTone(tag.sentiment)}`}
                               >
-                                {`${formatAspectLabel(tag.aspect)}: ${formatSentimentLabel(tag.sentiment)}`}
+                                {`${formatAspectLabel(tag.aspect)}: ${t(formatSentimentLabel(tag.sentiment))}`}
                               </span>
                             ))}
                           </div>

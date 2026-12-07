@@ -425,7 +425,7 @@ test.describe("Tier 2 — Boundary Value Analysis & Corner/Error Cases (44 Tests
     expect([200, 400, 422]).toContain(raw.status);
 
     await page.setViewportSize(VIEWPORT_PROFILES.desktop);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     if (raw.status === 200) {
       await sendAdvisoryAndWait(page, longMsg);
       await assertCleanDomAndGeometry(page, "T2-F5-05 long query wrap");
@@ -589,7 +589,7 @@ test.describe("Tier 2 — Boundary Value Analysis & Corner/Error Cases (44 Tests
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.mobile);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const unbroken = `laptop_${"x".repeat(90)}_16gb`;
     await sendAdvisoryAndWait(page, unbroken);
     await assertCleanDomAndGeometry(page, "T2-F8-01 unbroken token 390x844");
@@ -601,7 +601,7 @@ test.describe("Tier 2 — Boundary Value Analysis & Corner/Error Cases (44 Tests
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.tablet);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await assertCleanDomAndGeometry(page, "T2-F8-02 tablet header bar");
     monitor.assertZeroErrors("T2-F8-02");
   });
@@ -629,7 +629,7 @@ test.describe("Tier 2 — Boundary Value Analysis & Corner/Error Cases (44 Tests
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.desktop);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await sendAdvisoryAndWait(page, QUERY_FIXTURES.ASK_CLARIFICATION.ram);
 
     const clarBox = page.getByTestId("advisory-clarification-box");
@@ -647,7 +647,7 @@ test.describe("Tier 2 — Boundary Value Analysis & Corner/Error Cases (44 Tests
     await page.setViewportSize(VIEWPORT_PROFILES.desktop);
     await gotoApp(page);
 
-    const applyBox = await page.getByTestId("storefront-filter-apply-btn").boundingBox();
+    const applyBox = await page.getByTestId("storefront-advanced-apply-btn").boundingBox();
     const resetBox = await page.getByTestId("storefront-filter-reset-btn").boundingBox();
     expect(applyBox).not.toBeNull();
     expect(resetBox).not.toBeNull();

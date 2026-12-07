@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n";
 import React, { useState } from "react";
 import type { CitationDTO, EvidenceDTO, TurnDTO } from "../api/types";
 import { Button } from "./ui/Button";
@@ -141,19 +142,18 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
   onSelectTurn,
   onSelectProduct,
 }) => {
+  const { t } = useLocale();
   const [evidenceCursor, setEvidenceCursor] = useState<{ turn: TurnDTO; page: number } | null>(null);
 
   if (turns.length === 0) {
     return (
-      <section id="decision-trace" className="pane trace-pane trace-pane--empty" aria-label="Agent Trace and Evidence Inspector">
+      <section id="decision-trace" className="pane trace-pane trace-pane--empty" aria-label={t("Agent Trace and Evidence Inspector")}>
         <div className="pane-header">
-          <h2 className="pane-title">Agent Trace and Evidence Inspector</h2>
-          <span className="pane-meta">Awaiting Turn 1</span>
+          <h2 className="pane-title">{t("Agent Trace and Evidence Inspector")}</h2>
+          <span className="pane-meta">{t("Awaiting Turn 1")}</span>
         </div>
         <p className="trace-empty-copy">
-          Submit an advisory query above to inspect the live AdaptiveOrchestrator execution
-          timeline, query uncertainty, catalog completeness and entropy, conflicts, and grounded
-          spec/ABSA review citations.
+          {t("Submit an advisory query to inspect the execution timeline, query uncertainty, catalog completeness, conflicts, and cited evidence.")}
         </p>
       </section>
     );
@@ -175,18 +175,18 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
   const conflicts = trace.conflicts ?? [];
 
   return (
-    <section id="decision-trace" className="pane trace-pane" aria-label="Agent Trace and Evidence Inspector">
+    <section id="decision-trace" className="pane trace-pane" aria-label={t("Agent Trace and Evidence Inspector")}>
       <div className="pane-header">
         <div className="advisory-header-title-group">
-          <h2 className="pane-title">Agent Trace and Evidence Inspector</h2>
+          <h2 className="pane-title">{t("Agent Trace and Evidence Inspector")}</h2>
           <span className="pane-meta tabular-nums">
-            {`Inspecting Turn ${activeTurnNumber} | ${decision.action}`}
+            {`${t("Inspecting Turn")} ${activeTurnNumber} | ${decision.action}`}
           </span>
         </div>
       </div>
 
       {turns.length > 1 && (
-        <div className="trace-turn-tabs" role="group" aria-label="Select turn trace">
+        <div className="trace-turn-tabs" role="group" aria-label={t("Select turn trace")}>
           {turns.map((turn, idx) => {
             const turnNumber = turn.turn_index >= 1 ? turn.turn_index : idx + 1;
             return (
@@ -201,7 +201,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                   onSelectTurn(turn.turn_index);
                 }}
               >
-                {`Turn ${turnNumber}`}
+                {`${t("Turn")} ${turnNumber}`}
               </Button>
             );
           })}
@@ -210,9 +210,9 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
 
       <div className="trace-section" data-testid="advisory-trace-panel">
         <div className="trace-section-header">
-          <h3 className="trace-section-title">Execution Timeline and Dual State</h3>
+          <h3 className="trace-section-title">{t("Execution Timeline and Dual State")}</h3>
           <span className="trace-count-pill tabular-nums">
-            {`${trace.actions_taken.length} step(s)`}
+            {`${trace.actions_taken.length} ${t("step(s)")}`}
           </span>
         </div>
 
@@ -227,38 +227,38 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
 
         <div className="trace-metrics-grid tabular-nums">
           <div className="trace-metric-card">
-            <span className="trace-metric-label">Spec Agent Calls</span>
+            <span className="trace-metric-label">{t("Spec Agent Calls")}</span>
             <span className="trace-metric-value">{trace.spec_agent_calls}</span>
           </div>
           <div className="trace-metric-card">
-            <span className="trace-metric-label">Review Agent Calls</span>
+            <span className="trace-metric-label">{t("Review Agent Calls")}</span>
             <span className="trace-metric-value">{trace.review_agent_calls}</span>
           </div>
           <div className="trace-metric-card">
-            <span className="trace-metric-label">Reviews Scanned</span>
+            <span className="trace-metric-label">{t("Reviews Scanned")}</span>
             <span className="trace-metric-value">{trace.review_source_records_scanned}</span>
           </div>
           <div className="trace-metric-card">
-            <span className="trace-metric-label">Preliminary Candidates</span>
+            <span className="trace-metric-label">{t("Preliminary Candidates")}</span>
             <span className="trace-metric-value">
               {trace.catalog_state.preliminary_candidate_count}
             </span>
           </div>
           <div className="trace-metric-card">
-            <span className="trace-metric-label">Filtered Candidates</span>
+            <span className="trace-metric-label">{t("Filtered Candidates")}</span>
             <span className="trace-metric-value">{trace.catalog_state.candidate_count}</span>
           </div>
         </div>
 
         <div className="trace-dual-state-grid">
           <div className="trace-state-box">
-            <h4 className="trace-state-heading">Query State (S_Q)</h4>
+            <h4 className="trace-state-heading">{t("Query State (S_Q)")}</h4>
             <p className="trace-state-text">
-              <strong>Evaluated Text: </strong>
+              <strong>{t("Evaluated Text:")} </strong>
               <span>{trace.query_state.text}</span>
             </p>
             <p className="trace-state-text">
-              <strong>Hard Constraints: </strong>
+              <strong>{t("Hard Constraints:")} </strong>
               <span>
                 {trace.query_state.hard_constraints.length > 0
                   ? trace.query_state.hard_constraints
@@ -267,27 +267,27 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                           `${c.attribute} ${c.operator} ${c.value}${c.unit ? ` ${c.unit}` : ""}`,
                       )
                       .join(", ")
-                  : "None"}
+                  : t("None")}
               </span>
             </p>
             <p className="trace-state-text">
-              <strong>Target Attributes: </strong>
+              <strong>{t("Target Attributes:")} </strong>
               <span>
                 {trace.query_state.target_attributes.length > 0
                   ? trace.query_state.target_attributes.join(", ")
-                  : "None"}
+                  : t("None")}
               </span>
             </p>
             <p className="trace-state-text">
-              <strong>Vague Terms: </strong>
+              <strong>{t("Vague Terms:")} </strong>
               <span>
                 {trace.query_state.vague_terms.length > 0
                   ? trace.query_state.vague_terms.join(", ")
-                  : "None"}
+                  : t("None")}
               </span>
             </p>
             <div className="trace-kv-block">
-              <span className="trace-kv-heading">Uncertainty (U_Q):</span>
+              <span className="trace-kv-heading">{t("Uncertainty (U_Q):")}</span>
               {uncertaintyEntries.length > 0 ? (
                 <div className="trace-kv-chips tabular-nums">
                   {uncertaintyEntries.map(([attr, val]) => (
@@ -297,15 +297,15 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                   ))}
                 </div>
               ) : (
-                <span className="trace-empty-inline">None</span>
+                <span className="trace-empty-inline">{t("None")}</span>
               )}
             </div>
           </div>
 
           <div className="trace-state-box">
-            <h4 className="trace-state-heading">Catalog and Evidence State (S_E)</h4>
+            <h4 className="trace-state-heading">{t("Catalog and Evidence State (S_E)")}</h4>
             <div className="trace-kv-block">
-              <span className="trace-kv-heading">Completeness (Comp_meta):</span>
+              <span className="trace-kv-heading">{t("Completeness (Comp_meta):")}</span>
               {completenessEntries.length > 0 ? (
                 <div className="trace-kv-chips tabular-nums">
                   {completenessEntries.map(([attr, val]) => (
@@ -315,12 +315,12 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                   ))}
                 </div>
               ) : (
-                <span className="trace-empty-inline">No target attribute coverage</span>
+                <span className="trace-empty-inline">{t("No target attribute coverage")}</span>
               )}
             </div>
 
             <div className="trace-kv-block">
-              <span className="trace-kv-heading">Normalized Entropy:</span>
+              <span className="trace-kv-heading">{t("Normalized Entropy:")}</span>
               {entropyEntries.length > 0 ? (
                 <div className="trace-kv-chips tabular-nums">
                   {entropyEntries.map(([attr, val]) => (
@@ -330,7 +330,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                   ))}
                 </div>
               ) : (
-                <span className="trace-empty-inline">No entropy values computed</span>
+                <span className="trace-empty-inline">{t("No entropy values computed")}</span>
               )}
             </div>
           </div>
@@ -338,7 +338,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
 
         {(decision.rationale.length > 0 || decision.limitations.length > 0) && (
           <div className="trace-state-box">
-            <h4 className="trace-state-heading">Decision Rationale and Limitations</h4>
+            <h4 className="trace-state-heading">{t("Decision Rationale and Limitations")}</h4>
             {decision.rationale.length > 0 && (
               <ul className="advisory-bullet-list">
                 {decision.rationale.map((item, idx) => (
@@ -359,15 +359,15 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
 
       <div className="trace-section" data-testid="advisory-conflicts-panel">
         <div className="trace-section-header">
-          <h3 className="trace-section-title">Conflict Evaluator Signals</h3>
+          <h3 className="trace-section-title">{t("Conflict Evaluator Signals")}</h3>
           <span className="trace-count-pill tabular-nums">
-            {`${conflicts.length} conflict(s)`}
+            {`${conflicts.length} ${t("conflict(s)")}`}
           </span>
         </div>
 
         {conflicts.length === 0 ? (
           <p className="trace-empty-copy">
-            No conflicts detected between catalog specifications and buyer review evidence.
+            {t("No conflicts detected between catalog specifications and buyer review evidence.")}
           </p>
         ) : (
           <div className="trace-cards-list">
@@ -378,13 +378,13 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                     {`${conflict.kind} | ${conflict.attribute}`}
                   </span>
                   <span className="trace-meta-small tabular-nums">
-                    {`Confidence: ${(conflict.confidence * 100).toFixed(0)}%`}
+                    {`${t("Confidence")}: ${(conflict.confidence * 100).toFixed(0)}%`}
                   </span>
                 </div>
                 <p className="conflict-summary">{conflict.summary}</p>
                 {conflict.parent_asin && (
                   <div className="conflict-card-footer">
-                    <span className="trace-meta-small">{`Product: ${conflict.parent_asin}`}</span>
+                    <span className="trace-meta-small">{`${t("Product")}: ${conflict.parent_asin}`}</span>
                     <div className="conflict-card-actions">
                       <Button
                         type="button"
@@ -392,7 +392,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                         size="sm"
                         onClick={() => onSelectProduct(conflict.parent_asin!)}
                       >
-                        Inspect Product
+                        {t("Inspect Product")}
                       </Button>
                     </div>
                   </div>
@@ -405,15 +405,15 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
 
       <div className="trace-section" data-testid="advisory-evidence-panel">
         <div className="trace-section-header">
-          <h3 className="trace-section-title">Grounded Evidence and Citations</h3>
+          <h3 className="trace-section-title">{t("Grounded Evidence and Citations")}</h3>
           <span className="trace-count-pill tabular-nums">
-            {`${evidenceItems.length} record(s)`}
+            {`${evidenceItems.length} ${t("record(s)")}`}
           </span>
         </div>
 
         {evidenceItems.length === 0 ? (
           <p className="trace-empty-copy">
-            No specification quotes or ABSA review evidence records were emitted for this turn.
+            {t("No specification quotes or ABSA review evidence records were emitted for this turn.")}
           </p>
         ) : (
           <div className="trace-cards-list">
@@ -426,7 +426,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                   <div className="evidence-pills">
                     {item.sentiment && (
                       <span className={`sentiment-pill ${sentimentToneClass(item.sentiment)}`}>
-                        {item.sentiment}
+                        {t(item.sentiment)}
                       </span>
                     )}
                     <span className="trace-meta-small">{item.source}</span>
@@ -444,7 +444,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                       item.rating !== null ? `Rating: ${item.rating}` : null,
                     ]
                       .filter(Boolean)
-                      .join(" | ") || "Catalog evidence record"}
+                      .join(" | ") || t("Catalog evidence record")}
                   </span>
                   {item.parentAsin && (
                     <div className="evidence-card-actions">
@@ -454,7 +454,7 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
                         size="sm"
                         onClick={() => onSelectProduct(item.parentAsin!)}
                       >
-                        Inspect Product
+                        {t("Inspect Product")}
                       </Button>
                     </div>
                   )}
@@ -464,17 +464,17 @@ export const TraceInspector: React.FC<TraceInspectorProps> = ({
           </div>
         )}
         {evidenceItems.length > EVIDENCE_PAGE_SIZE && (
-          <div className="evidence-pagination" role="group" aria-label="Evidence pages">
+          <div className="evidence-pagination" role="group" aria-label={t("Evidence pages")}>
             <span className="pane-meta" aria-live="polite">
-              {`Evidence ${evidenceStart + 1}–${evidenceEnd} of ${evidenceItems.length}`}
+              {`${t("Evidence")} ${evidenceStart + 1}–${evidenceEnd} / ${evidenceItems.length}`}
             </span>
             <Button type="button" size="sm" variant="secondary" disabled={evidencePage === 0}
               onClick={() => setEvidenceCursor({ turn: activeTurn, page: evidencePage - 1 })}>
-              Previous Evidence
+              {t("Previous Evidence")}
             </Button>
             <Button type="button" size="sm" variant="secondary" disabled={evidenceEnd === evidenceItems.length}
               onClick={() => setEvidenceCursor({ turn: activeTurn, page: evidencePage + 1 })}>
-              Next Evidence
+              {t("Next Evidence")}
             </Button>
           </div>
         )}

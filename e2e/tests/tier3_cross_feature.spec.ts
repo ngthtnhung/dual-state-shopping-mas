@@ -160,7 +160,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
       model: models.default_model,
     });
 
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     await selectHeaderModel(page, target);
 
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.acerModel);
@@ -177,7 +177,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     const api = new ApiClient();
     const models = await api.getModels();
 
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn1 = await sendAdvisoryAndWait(
       page,
       QUERY_FIXTURES.MULTI_TURN_CLARIFICATION.studentRam.initial
@@ -208,7 +208,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.reliableBatteryReviews);
     const actionsStr = turn.trace.actions_taken.join(" ");
     expect(
@@ -226,7 +226,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.gamingExplicit);
     expect(turn.decision.action).toBe("RECOMMEND");
     expect(turn.decision.recommendations.length).toBeGreaterThan(0);
@@ -370,7 +370,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.mobile);
-    await gotoApp(page);
+    await gotoApp(page, "showcase");
 
     await expect(page.getByTestId("model-status-badge")).toBeVisible();
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.reviewOnly);

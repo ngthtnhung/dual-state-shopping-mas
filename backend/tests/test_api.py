@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -10,11 +11,12 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.request import Request
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app.config import OpenAICompatPreset, Settings, load_settings
+from backend.app.config import OpenAICompatPreset, Settings, load_settings, parse_openai_compat_presets
 from backend.app.main import create_app
 from backend.app.schemas.models import ActiveModelDTO
 from backend.app.services.model_registry import ModelRegistry, scrub_secrets
@@ -29,6 +31,55 @@ ABSA_MODEL_DIR = PROJECT_ROOT / "models" / "setfit-absa-laptops"
 
 TEST_SECRET_KEY = "sk-test-secret-do-not-expose-987654321"
 _ASIN_RE = re.compile(r"\bB0[A-Z0-9]{8}\b")
+
+
+def test_custom_legacy_model_does_not_hide_current_provider_preset() -> None:
+    presets = parse_openai_compat_presets({
+        "OPENAI_COMPAT_PRESETS": json.dumps([
+            {"id": "openai-gpt41", "base_url": "https://api.openai.com/v1", "model": "gpt-4.1"},
+        ]),
+    })
+    models_by_preset = {preset.id: preset.models for preset in presets}
+    assert models_by_preset["openai-gpt41"] == ("gpt-4.1",)
+    assert models_by_preset["openai"] == ("gpt-6-luna",)
+
+
+@pytest.mark.parametrize(
+    ("preset_id", "model", "host", "limit_key", "limit", "effort"),
+    [
+        ("gemini", "gemini-3.8-flash", "generativelanguage.googleapis.com", "max_tokens", 1024, "low"),
+        ("gemini", "gemini-2.5-flash", "generativelanguage.googleapis.com", "max_tokens", 1024, "low"),
+        ("openai", "gpt-6-luna", "api.openai.com", "max_completion_tokens", 384, "none"),
+        ("anthropic", "claude-sonnet-5-5", "api.anthropic.com", "max_tokens", 384, None),
+    ],
+)
+def test_cloud_presets_send_chat_completions_payload(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, preset_id: str, model: str,
+    host: str, limit_key: str, limit: int, effort: str | None,
+) -> None:
+    env = dict.fromkeys(("GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"), "mock-test-key")
+    registry = ModelRegistry(load_settings(tmp_path, env=env), env=env)
+
+    def receive(request: Request, *, timeout: float) -> io.BytesIO:
+        assert request.host == host
+        assert request.full_url.endswith("/chat/completions")
+        assert request.get_header("Authorization") == "Bearer mock-test-key"
+        assert request.data is not None
+        payload = json.loads(request.data)
+        assert payload.pop("messages") == [
+            {"role": "system", "content": "Use the catalog."},
+            {"role": "user", "content": "Find a laptop."},
+        ]
+        expected: dict[str, Any] = {"model": model, limit_key: limit}
+        if effort:
+            expected["reasoning_effort"] = effort
+        assert payload == expected
+        return io.BytesIO(b'{"choices":[{"message":{"content":"A grounded response"}}]}')
+
+    monkeypatch.setattr("scripts.phase3.openai_compatible_client.urlopen", receive)
+    selection, _ = registry.resolve_selection("openai_compatible", model, preset_id)
+    generated = registry.create_client(selection).generate("Find a laptop.", system="Use the catalog.")
+    assert generated.text == "A grounded response"
 
 
 class _MockLLMServer:
@@ -104,6 +155,12 @@ class _MockLLMServer:
                     user_prompt = str(messages[-1].get("content") or "") if messages else ""
                     asins = _ASIN_RE.findall(user_prompt)
                     cite = f"[{asins[0]}] " if asins else ""
+                    reply = f"OpenAI-compatible grounded advisory {cite}from retrieved catalog evidence."
+                    if (
+                        body.get("model") == "gpt-test-1"
+                        and messages and "Respond in Vietnamese." in messages[0].get("content", "")
+                    ):
+                        reply = f"Tư vấn dựa trên bằng chứng từ danh mục. {cite}"
                     self._send_json(
                         200,
                         {
@@ -114,7 +171,7 @@ class _MockLLMServer:
                                     "index": 0,
                                     "message": {
                                         "role": "assistant",
-                                        "content": f"OpenAI-compatible grounded advisory {cite}from retrieved catalog evidence.",
+                                        "content": reply,
                                     },
                                 }
                             ],
@@ -567,6 +624,66 @@ def test_advisory_ask_clarification_and_multiturn_recommend(
     assert persisted["turns"][1]["turn_index"] > persisted["turns"][0]["turn_index"]
 
 
+def test_vietnamese_request_and_typed_new_search_have_independent_clarification(client: TestClient) -> None:
+    session_id = client.post("/api/sessions", json={
+        "provider": "openai_compatible",
+        "preset_id": "unconfigured-gemini",
+        "model": "gemini-2.5-flash",
+    }).json()["session_id"]
+    endpoint = f"/api/sessions/{session_id}/turns"
+
+    first = client.post(endpoint, json={
+        "message": "Tìm giúp tôi một chiếc laptop tốt, nhẹ để đi học",
+        "response_language": "vi",
+    }).json()
+    assert first["decision"]["action"] == "ASK_CLARIFICATION"
+    assert first["decision"]["clarification"]["attributes"] == ["weight_portability"]
+    assert first["decision"]["clarification"]["question"] == "Bạn ưu tiên thế nào về trọng lượng?"
+    assert first["assistant_response"]["generated_by_llm"] is False
+    assert "trọng lượng" in first["assistant_response"]["text"]
+
+    reply = client.post(endpoint, json={"message": "dưới 5 pound"}).json()
+    assert reply["decision"]["action"] == "RECOMMEND"
+    assert "under 5 pounds" in reply["enriched_query"]
+    assert "Dựa trên" in reply["assistant_response"]["text"]
+
+    typed = client.post(endpoint, json={
+        "message": "Find me a good lightweight laptop",
+        "response_language": "vi",
+    }).json()
+    assert typed["decision"]["action"] == "ASK_CLARIFICATION"
+    assert typed["enriched_query"] == "Find me a good lightweight laptop"
+    assert typed["turn_index"] == 3
+
+
+def test_vietnamese_locale_is_forwarded_to_generation(client: TestClient, llm_server: _MockLLMServer) -> None:
+    session_id = client.post("/api/sessions", json={
+        "provider": "openai_compatible", "model": "gpt-test-1", "preset_id": "local-oa",
+    }).json()["session_id"]
+    response = client.post(f"/api/sessions/{session_id}/turns", json={
+        "message": "Find me a good lightweight laptop for school",
+        "response_language": "vi",
+    })
+    assert response.status_code == 200
+    assert response.json()["assistant_response"]["generated_by_llm"] is True
+    assert "Vietnamese" in llm_server.openai_calls[-1]["body"]["messages"][0]["content"]
+
+
+def test_english_model_output_uses_vietnamese_fallback(client: TestClient) -> None:
+    session_id = client.post("/api/sessions", json={
+        "provider": "openai_compatible", "model": "gpt-test-2", "preset_id": "local-oa",
+    }).json()["session_id"]
+    response = client.post(f"/api/sessions/{session_id}/turns", json={
+        "message": "Find me a good lightweight laptop for school",
+        "response_language": "vi",
+    })
+    assert response.status_code == 200
+    assistant = response.json()["assistant_response"]
+    assert assistant["generated_by_llm"] is False
+    assert assistant["text"].startswith("Bạn ưu tiên thế nào về trọng lượng?")
+    assert assistant["prompt_tokens"] == 115
+
+
 def test_advisory_direct_recommend_and_score_citations(client: TestClient) -> None:
     sid = client.post("/api/sessions", json={}).json()["session_id"]
     res = client.post(
@@ -910,7 +1027,7 @@ def test_dotenv_loading_precedence_and_env_isolation(
         ),
         encoding="utf-8",
     )
-    with _temp_environ(GEMINI_API_KEY=None, OPENAI_API_KEY=None):
+    with _temp_environ(GEMINI_API_KEY=None, OPENAI_API_KEY=None, ANTHROPIC_API_KEY=None):
         # env=None loads .env via ModelRegistry and create_app
         loaded_settings = load_settings(PROJECT_ROOT, env_file=tmp_env, env=None)
         registry_from_dotenv = ModelRegistry(loaded_settings, env=None, env_file=tmp_env)
@@ -920,7 +1037,12 @@ def test_dotenv_loading_precedence_and_env_isolation(
             if p.id == "openai_compatible"
             for m in p.models
         }
-        assert oa_models[("gemini", "gemini-2.5-flash")].configured is True
+        assert {
+            model_id for (preset_id, model_id), model in oa_models.items()
+            if preset_id == "gemini" and model.configured
+        } == {"gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"}
+        assert not oa_models[("openai", "gpt-6-luna")].configured
+        assert not oa_models[("anthropic", "claude-sonnet-5-5")].configured
 
         app = create_app(env=None, env_file=tmp_env)
         with TestClient(app) as tc:

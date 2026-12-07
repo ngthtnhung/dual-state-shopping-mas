@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n";
 import React, { useEffect, useMemo, useState } from "react";
 import { ApiError, apiClient } from "../api/client";
 import type {
@@ -126,6 +127,8 @@ function toCatalogQueryParams(filters: FilterFormState, page: number): CatalogQu
 }
 
 export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct }) => {
+  const { t, number, language } = useLocale();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [draft, setDraft] = useState<FilterFormState>(DEFAULT_FILTERS);
   const [applied, setApplied] = useState<FilterFormState>(DEFAULT_FILTERS);
   const [page, setPage] = useState<number>(1);
@@ -215,13 +218,15 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
   };
 
   return (
-    <section id="storefront" className="pane" aria-label="Laptop Storefront Catalog">
+    <section id="storefront" className="pane" aria-label={t("Laptop Storefront Catalog")}>
       <div className="pane-header">
-        <h2 className="pane-title">Laptop Storefront</h2>
+        <h2 className="pane-title">{t("Laptop Storefront")}</h2>
         <span className="pane-meta">
           {facets
-            ? `${facets.total_products.toLocaleString()} indexed laptops (${facets.priced_count.toLocaleString()} priced)`
-            : "Loading catalog summary..."}
+            ? language === "vi"
+              ? `${number(facets.total_products)} laptop (${number(facets.priced_count)} có giá)`
+              : `${number(facets.total_products)} indexed laptops (${number(facets.priced_count)} priced)`
+            : t("Loading catalog summary...")}
         </span>
       </div>
 
@@ -231,38 +236,35 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
             <input
               type="search"
               data-testid="storefront-search-input"
-              aria-label="Search laptops"
+              aria-label={t("Search laptops")}
               className="form-control"
-              placeholder="Search laptops, brand, specs, or ASIN..."
+              placeholder={t("Search laptops, brand, specs, or ASIN...")}
               value={draft.q}
               onChange={(e) => setDraft((prev) => ({ ...prev, q: e.target.value }))}
             />
           </div>
           <div className="filter-actions-group">
+            <Button type="button" size="md" variant="secondary" aria-expanded={filtersOpen}
+              aria-controls="catalog-advanced-filters" data-testid="storefront-filter-toggle"
+              onClick={() => setFiltersOpen((open) => !open)}>
+              {t("Filters")}
+            </Button>
             <Button
               type="submit"
               variant="primary"
               size="md"
               data-testid="storefront-filter-apply-btn"
             >
-              Apply Filters
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="md"
-              data-testid="storefront-filter-reset-btn"
-              onClick={handleResetFilters}
-            >
-              Reset Filters
+              {t("Search")}
             </Button>
           </div>
         </div>
 
+        <div id="catalog-advanced-filters" hidden={!filtersOpen}>
         <div className="filter-grid">
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-store-select">
-              Brand / Store
+              {t("Brand / Store")}
             </label>
             <select
               id="storefront-store-select"
@@ -271,7 +273,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.store}
               onChange={(e) => setDraft((prev) => ({ ...prev, store: e.target.value }))}
             >
-              <option value="">All Stores</option>
+              <option value="">{t("All Stores")}</option>
               {(facets?.stores ?? []).map((entry) => (
                 <option key={entry.value} value={entry.value}>
                   {`${entry.value} (${entry.count.toLocaleString()})`}
@@ -282,7 +284,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-category-select">
-              Category
+              {t("Category")}
             </label>
             <select
               id="storefront-category-select"
@@ -291,7 +293,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.category}
               onChange={(e) => setDraft((prev) => ({ ...prev, category: e.target.value }))}
             >
-              <option value="">All Categories</option>
+              <option value="">{t("All Categories")}</option>
               {(facets?.categories ?? []).map((entry) => (
                 <option key={entry.value} value={entry.value}>
                   {`${entry.value} (${entry.count.toLocaleString()})`}
@@ -302,7 +304,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-min-price-input">
-              Min Price ($)
+              {t("Min Price ($)")}
             </label>
             <input
               id="storefront-min-price-input"
@@ -319,7 +321,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-max-price-input">
-              Max Price ($)
+              {t("Max Price ($)")}
             </label>
             <input
               id="storefront-max-price-input"
@@ -328,7 +330,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               min={0}
               step="any"
               className="form-control"
-              placeholder="Any"
+              placeholder={t("Any")}
               value={draft.maxPrice}
               onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}
             />
@@ -336,7 +338,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-min-rating-select">
-              Min Rating
+              {t("Min Rating")}
             </label>
             <select
               id="storefront-min-rating-select"
@@ -345,17 +347,17 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.minRating}
               onChange={(e) => setDraft((prev) => ({ ...prev, minRating: e.target.value }))}
             >
-              <option value="">Any Rating</option>
-              <option value="4.5">4.5+ stars</option>
-              <option value="4">4.0+ stars</option>
-              <option value="3.5">3.5+ stars</option>
-              <option value="3">3.0+ stars</option>
+              <option value="">{t("Any Rating")}</option>
+              <option value="4.5">{t("4.5+ stars")}</option>
+              <option value="4">{t("4.0+ stars")}</option>
+              <option value="3.5">{t("3.5+ stars")}</option>
+              <option value="3">{t("3.0+ stars")}</option>
             </select>
           </div>
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-ram-select">
-              Min RAM (GB)
+              {t("Min RAM (GB)")}
             </label>
             <select
               id="storefront-ram-select"
@@ -364,7 +366,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.minRamGb}
               onChange={(e) => setDraft((prev) => ({ ...prev, minRamGb: e.target.value }))}
             >
-              <option value="">Any RAM</option>
+              <option value="">{t("Any RAM")}</option>
               {ramOptions.map((ram) => (
                 <option key={ram} value={String(ram)}>
                   {`${ram} GB+`}
@@ -375,7 +377,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-storage-select">
-              Min Storage (GB)
+              {t("Min Storage (GB)")}
             </label>
             <select
               id="storefront-storage-select"
@@ -384,7 +386,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.minStorageGb}
               onChange={(e) => setDraft((prev) => ({ ...prev, minStorageGb: e.target.value }))}
             >
-              <option value="">Any Storage</option>
+              <option value="">{t("Any Storage")}</option>
               {storageOptions.map((storage) => (
                 <option key={storage} value={String(storage)}>
                   {storage >= 1024 ? `${(storage / 1024).toFixed(storage % 1024 === 0 ? 0 : 1)} TB+ (${storage} GB)` : `${storage} GB+`}
@@ -395,7 +397,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-display-select">
-              Min Display (in)
+              {t("Min Display (in)")}
             </label>
             <select
               id="storefront-display-select"
@@ -404,7 +406,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               value={draft.minDisplayIn}
               onChange={(e) => setDraft((prev) => ({ ...prev, minDisplayIn: e.target.value }))}
             >
-              <option value="">Any Size</option>
+              <option value="">{t("Any Size")}</option>
               {displayOptions.map((disp) => (
                 <option key={disp} value={String(disp)}>
                   {`${disp} in+`}
@@ -415,7 +417,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
 
           <div className="filter-field">
             <label className="filter-label" htmlFor="storefront-sort-select">
-              Sort By
+              {t("Sort By")}
             </label>
             <select
               id="storefront-sort-select"
@@ -426,10 +428,10 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                 setDraft((prev) => ({ ...prev, sortBy: e.target.value as CatalogSortBy }))
               }
             >
-              <option value="rating">Top Rated</option>
-              <option value="reviews">Most Reviewed</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">{t("Top Rated")}</option>
+              <option value="reviews">{t("Most Reviewed")}</option>
+              <option value="price_asc">{t("Price: Low to High")}</option>
+              <option value="price_desc">{t("Price: High to Low")}</option>
             </select>
           </div>
         </div>
@@ -445,18 +447,30 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                 setDraft((prev) => ({ ...prev, includeUnpriced: e.target.checked }))
               }
             />
-            <span>Include unpriced products</span>
+            <span>{t("Include unpriced products")}</span>
           </label>
+          <div className="filter-actions-group">
+            <Button type="button" variant="secondary" size="md"
+              data-testid="storefront-filter-reset-btn" onClick={handleResetFilters}>
+              {t("Reset Filters")}
+            </Button>
+            <Button type="submit" variant="primary" size="md" data-testid="storefront-advanced-apply-btn">
+              {t("Apply Filters")}
+            </Button>
+          </div>
+        </div>
         </div>
       </form>
 
       <div className="storefront-status-bar">
         <span>
           {loading
-            ? "Loading matching laptops..."
-            : `Showing ${rangeStart.toLocaleString()}-${rangeEnd.toLocaleString()} of ${total.toLocaleString()} laptops`}
+            ? t("Loading matching laptops...")
+            : language === "vi"
+              ? `${number(rangeStart)}–${number(rangeEnd)} trên ${number(total)} laptop`
+              : `Showing ${number(rangeStart)}-${number(rangeEnd)} of ${number(total)} laptops`}
         </span>
-        <span>{`Page ${page.toLocaleString()} of ${totalPages.toLocaleString()}`}</span>
+        <span>{`${t("Page")} ${number(page)} / ${number(totalPages)}`}</span>
       </div>
 
       {error && (
@@ -468,16 +482,16 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
       <div data-testid="storefront-grid" className={items.length > 0 ? "storefront-grid" : ""}>
         {!loading && !error && items.length === 0 ? (
           <div className="empty-state">
-            <p className="empty-state-title">No laptops match your current filters.</p>
+            <p className="empty-state-title">{t("No laptops match your current filters.")}</p>
             <p className="empty-state-desc">
-              Try broadening your search terms, raising Max Price, or including unpriced products.
+              {t("Try broadening your search terms, raising Max Price, or including unpriced products.")}
             </p>
           </div>
         ) : (
           items.map((item) => {
             const imgSrc = item.primary_image || item.image;
             const showFallback = !imgSrc || Boolean(brokenImages[item.parent_asin]);
-            const priceLabel = formatCardPrice(item.price);
+            const priceLabel = t(formatCardPrice(item.price));
             const isUnpriced = item.price === null || !Number.isFinite(item.price);
 
             return (
@@ -490,7 +504,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                 <div className="product-card-top">
                   <div className="product-thumb">
                     {showFallback ? (
-                      <span className="product-thumb-fallback">No image available</span>
+                      <span className="product-thumb-fallback">{t("No image available")}</span>
                     ) : (
                       <img
                         src={imgSrc!}
@@ -502,9 +516,9 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                   </div>
 
                   <div className="product-card-meta">
-                    <span className="product-card-store">{item.store || "Unknown Brand"}</span>
+                    <span className="product-card-store">{item.store || t("Unknown Brand")}</span>
                     <span className="product-card-rating">
-                      {formatCardRating(item.average_rating, item.rating_number)}
+                      {t(formatCardRating(item.average_rating, item.rating_number))}
                     </span>
                   </div>
 
@@ -512,7 +526,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                     {item.title}
                   </div>
 
-                  <div className="product-card-specs">{formatCardSpecs(item)}</div>
+                  <div className="product-card-specs">{t(formatCardSpecs(item))}</div>
                 </div>
 
                 <div className="product-card-footer">
@@ -532,7 +546,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                       onSelectProduct(item.parent_asin);
                     }}
                   >
-                    View Details
+                    {t("View Details")}
                   </Button>
                 </div>
               </article>
@@ -550,11 +564,11 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
           disabled={loading || page <= 1}
           onClick={handlePrevPage}
         >
-          Previous
+          {t("Previous")}
         </Button>
 
         <span className="pagination-info">
-          {`Page ${page.toLocaleString()} of ${totalPages.toLocaleString()}`}
+          {`${t("Page")} ${number(page)} / ${number(totalPages)}`}
         </span>
 
         <Button
@@ -565,7 +579,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
           disabled={loading || page >= totalPages || total === 0}
           onClick={handleNextPage}
         >
-          Next
+          {t("Next")}
         </Button>
       </div>
     </section>

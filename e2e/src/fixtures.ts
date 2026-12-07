@@ -566,12 +566,24 @@ export function waitForCatalogResponse(
   );
 }
 
-export async function gotoApp(page: Page): Promise<void> {
+export async function openShowcase(page: Page): Promise<void> {
+  if (new URL(page.url()).pathname !== "/showcase") {
+    await page.getByRole("link", { name: "Showcase", exact: true }).click();
+  }
+  await expect(page.getByTestId("advisory-input")).toBeVisible();
+}
+
+export async function gotoApp(page: Page, view: "store" | "showcase" = "store"): Promise<void> {
+  if (view === "showcase") {
+    await page.goto(new URL("/showcase", getE2EConfig().baseUrl).href, { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("advisory-input")).toBeVisible();
+    return;
+  }
   const initialCatalogPromise = waitForCatalogResponse(page).catch(() => null);
   await page.goto(getE2EConfig().baseUrl, { waitUntil: "domcontentloaded" });
   await initialCatalogPromise;
   await expect(page.getByTestId("storefront-grid")).toBeVisible();
-  await expect(page.getByTestId("advisory-input")).toBeVisible();
+  await page.getByTestId("storefront-filter-toggle").click();
 }
 
 export async function enableIncludeUnpricedIfPresent(page: Page): Promise<void> {
@@ -621,6 +633,7 @@ export async function getAdvisoryTurnChildCount(page: Page): Promise<number> {
 }
 
 export async function sendAdvisoryMessage(page: Page, message: string): Promise<void> {
+  await openShowcase(page);
   const input = page.getByTestId("advisory-input");
   const sendBtn = page.getByTestId("advisory-send-btn");
   await expect(input).toBeVisible();
@@ -740,6 +753,7 @@ export async function selectHeaderModel(
   page: Page,
   target: { provider: string; model: string; preset_id?: string | null }
 ): Promise<void> {
+  await openShowcase(page);
   const providerSelect = page.getByTestId("model-provider-select");
   const modelSelect = page.getByTestId("model-id-select");
   await expect(providerSelect).toBeVisible();

@@ -31,6 +31,8 @@ class SessionCreateRequest(BaseModel):
 class TurnCreateRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
     clarification_attribute: str | None = None
+    response_language: Literal["en", "vi"] | None = None
+    new_request: bool = False
     provider: str | None = None
     model: str | None = None
     preset_id: str | None = None
@@ -168,6 +170,7 @@ class TurnDTO(BaseModel):
     turn_index: int = Field(ge=0)
     user_message: str
     enriched_query: str
+    response_language: Literal["en", "vi"] = "en"
     active_model: ActiveModelDTO
     decision: DecisionDTO
     trace: TraceDTO
