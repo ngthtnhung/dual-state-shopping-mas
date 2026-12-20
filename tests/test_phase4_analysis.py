@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import csv
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.phase4.analyze_annotations import analyze_annotations
+from scripts.phase4.analyze_annotations import analyze_annotations, verify_snapshot
 
 
 FIELDS = [
@@ -62,6 +63,30 @@ def _row(system: str, action: str, **overrides: str) -> dict[str, str]:
 
 
 class Phase4AnalysisTests(unittest.TestCase):
+    def test_reports_missing_required_labels_but_accepts_optional_blanks(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotations.csv"
+            with path.open("w", encoding="utf-8", newline="") as destination:
+                writer = csv.DictWriter(destination, fieldnames=FIELDS)
+                writer.writeheader()
+                writer.writerow(_row("B1_single_llm", "RECOMMEND"))
+                writer.writerow(_row("B1_single_llm", "RECOMMEND", **{"UCR: any unsupported claim (0/1)": ""}))
+            audit = analyze_annotations(path)["annotation_audit"]
+            self.assertEqual(audit["complete_rows"], 1)
+            self.assertEqual(audit["incomplete_rows"], [3])
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                verify_snapshot(path)
+
+    @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "requires Phase 4 plotting dependencies")
+    def test_figure_denominators_and_missing_rows(self) -> None:
+        from scripts.phase4.generate_charts import _rate, _validate
+
+        self.assertEqual(_rate(None, 0), (None, "N/A", ""))
+        self.assertEqual(_rate(0.0, 20), (0.0, "0.0%", "0 / 20"))
+        self.assertEqual(_rate(0.25, 20)[2], "5 / 20")
+        with self.assertRaisesRegex(ValueError, "400 labels"):
+            _validate({"annotation_audit": {"complete_rows": 398}}, {"case_count": 80})
+
     def test_summarizes_pwr_only_over_formal_clarification_actions(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             path = Path(temporary_directory) / "annotations.csv"

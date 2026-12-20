@@ -25,7 +25,7 @@ By conditioning orchestration on both states simultaneously, the system chooses 
   - [Phase 1: Data Preparation & SetFit ABSA Training](#phase-1-data-preparation--setfit-absa-training)
   - [Phase 2: Dual-Conditioned MAS Pipeline & Routing Calibration](#phase-2-dual-conditioned-mas-pipeline--routing-calibration)
   - [Phase 3: Multi-System Benchmark with Local LLM & Simulated Users](#phase-3-multi-system-benchmark-with-local-llm--simulated-users)
-  - [Phase 4: Human Annotation Workbook & Statistical Analysis Tooling](#phase-4-human-annotation-workbook--statistical-analysis-tooling)
+  - [Phase 4: Response Annotation Workbook & Statistical Analysis Tooling](#phase-4-response-annotation-workbook--statistical-analysis-tooling)
 - [Testing](#testing)
 - [Data Sources & Citations](#data-sources--citations)
 - [License](#license)
@@ -41,7 +41,7 @@ This repository implements a 4-phase experimental framework:
 - **[Phase 1](#phase-1-data-preparation--setfit-absa-training)** prepares Amazon laptop and VACOS data and trains the SetFit sentiment model.
 - **[Phase 2](#phase-2-dual-conditioned-mas-pipeline--routing-calibration)** implements adaptive routing and threshold calibration across four query-catalog strata.
 - **[Phase 3](#phase-3-multi-system-benchmark-with-local-llm--simulated-users)** compares five architectures using Ollama or an OpenAI-compatible provider and review-grounded simulated users.
-- **[Phase 4](./scripts/phase4/README.md)** validates the completed human annotations, computes paired exact McNemar tests, and reproduces the matched ablation figures.
+- **[Phase 4](./scripts/phase4/README.md)** validates the completed response annotations, computes paired exact McNemar tests, and reproduces the matched ablation figures.
 
 ---
 
@@ -148,7 +148,7 @@ flowchart LR
 | **Decision Synthesizer** | [`scripts/phase2/decision_synthesizer.py`](./scripts/phase2/decision_synthesizer.py) | Produces final grounded decisions (`ASK_CLARIFICATION`, `RECOMMEND`, `ABSTAIN_DISCLOSE`) and records audit traces (`RunTrace`). |
 | **Phase 2 Evaluator** | [`scripts/phase2/evaluate.py`](./scripts/phase2/evaluate.py) | Calibrates routing thresholds using precision-weighted `F0.5` and evaluates routing behavior across strata `S1`–`S4`. |
 | **Phase 3 Benchmark** | [`scripts/phase3/benchmark.py`](./scripts/phase3/benchmark.py) | Evaluates 5 systems (`B1`–`B4`, `Ours`) with local Ollama generation ([`ollama_client.py`](./scripts/phase3/ollama_client.py)) and review-grounded [`simulated_users.py`](./scripts/phase3/simulated_users.py). |
-| **Phase 4 Annotation Tools** | [`scripts/phase4/prepare_annotation_workbook.py`](./scripts/phase4/prepare_annotation_workbook.py) | Exports Phase 3 benchmark outputs to an Excel annotation workbook and analyzes completed human labels ([`analyze_annotations.py`](./scripts/phase4/analyze_annotations.py)). |
+| **Phase 4 Annotation Tools** | [`scripts/phase4/prepare_annotation_workbook.py`](./scripts/phase4/prepare_annotation_workbook.py) | Exports Phase 3 benchmark outputs to an Excel annotation workbook and analyzes completed labels ([`analyze_annotations.py`](./scripts/phase4/analyze_annotations.py)). |
 
 ---
 
@@ -182,7 +182,7 @@ dual-state-shopping-mas/
 │   │   ├── ollama_client.py                       # Loopback-only HTTP client for local Ollama LLM
 │   │   ├── simulated_users.py                     # Review-grounded synthetic user personas
 │   │   └── benchmark.py                           # 5-system comparative benchmark over frozen S1-S4 cases
-│   └── phase4/                                    # Phase 4: Expert annotation & statistical analysis tooling
+│   └── phase4/                                    # Phase 4: Response annotation & statistical analysis tooling
 │       ├── README.md                              # Phase 4 detailed guide
 │       ├── prepare_annotation_workbook.py         # Excel workbook & rubric generator (400 response rows)
 │       └── analyze_annotations.py                 # Annotation QA validator & paired exact McNemar tests
@@ -309,7 +309,9 @@ See the [matched ablation and provider commands](./scripts/phase4/README.md#reru
 
 ---
 
-### Phase 4: Human Annotation Workbook & Statistical Analysis Tooling
+### Phase 4: Response Annotation Workbook & Statistical Analysis Tooling
+
+With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, run `python -m scripts.phase4.generate_charts --recompute` to verify the CSV and ablation inputs, recompute the paired tests and export six figures in PDF and PNG.
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
@@ -319,7 +321,7 @@ The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen in
    ```
    The new template contains 400 system-case rows (80 cases × 5 systems), an **Annotation Rubric** sheet, and automatic summary formulas.
 
-2. **Analyze completed human annotations and run paired statistical tests**:
+2. **Analyze completed response annotations and run paired statistical tests**:
    ```powershell
    python -m scripts.phase4.analyze_annotations --input reports/phase4/phase4_annotation_completed.csv --output-json outputs/phase4-reproduced/phase4_annotation_analysis.json --output-csv outputs/phase4-reproduced/phase4_annotation_summary.csv
    ```

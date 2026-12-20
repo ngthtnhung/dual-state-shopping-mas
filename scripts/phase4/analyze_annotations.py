@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import statistics
@@ -345,6 +346,14 @@ def analyze_annotations(input_path: Path) -> dict[str, Any]:
         rows = list(reader)
     if not rows:
         raise ValueError("Annotation CSV contains no annotation rows")
+    required_labels = (
+        METRIC_COLUMNS["recommendation_coverage"], METRIC_COLUMNS["ucr"],
+        METRIC_COLUMNS["abstain_quality"], *COUNT_COLUMNS,
+    )
+    incomplete = [
+        index for index, row in enumerate(rows, start=2)
+        if any(not _is_present(row.get(column)) for column in required_labels)
+    ]
     groups = [
         _summarize_group(
             [
@@ -366,7 +375,11 @@ def analyze_annotations(input_path: Path) -> dict[str, Any]:
     ]
     return {
         "source_file": input_path.name,
-        "annotation_audit": _audit_rows(rows),
+        "annotation_audit": {
+            **_audit_rows(rows),
+            "complete_rows": len(rows) - len(incomplete),
+            "incomplete_rows": incomplete,
+        },
         "all_systems": all_systems,
         "by_system_and_stratum": groups,
         "paired_tests": _paired_tests(rows),
@@ -421,14 +434,42 @@ def _write_summary_csv(path: Path, summary: dict[str, Any]) -> None:
         )
 
 
+DEFAULT_INPUT = Path("reports/phase4/phase4_annotation_completed.csv")
+
+
+def verify_snapshot(path: Path, key: str = DEFAULT_INPUT.as_posix()) -> None:
+    """Guard the published evaluation against a different export at the same path."""
+    manifest = Path(__file__).with_name("inputs.sha256")
+    digests = {}
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            digest, name = line.split(maxsplit=1)
+            digests[name] = digest
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual != digests[key]:
+        raise ValueError(f"Phase 4 checksum mismatch for {path}. Restore {key} from the input bundle.")
+
+
+def write_analysis(source: Path, output_json: Path, output_csv: Path) -> dict[str, Any]:
+    """Calculate and persist a single set of statistics for both report formats."""
+    summary = analyze_annotations(source)
+    output_json.parent.mkdir(parents=True, exist_ok=True)
+    output_json.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    _write_summary_csv(output_csv, summary)
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Summarize and quality-check Phase 4 expert annotations."
+        description="Summarize and quality-check Phase 4 response annotations."
     )
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path("reports/phase4/phase4_annotation_completed.csv"),
+        default=DEFAULT_INPUT,
     )
     parser.add_argument(
         "--output-json",
@@ -441,17 +482,14 @@ def main() -> None:
         default=Path("reports/phase4/phase4_annotation_summary.csv"),
     )
     args = parser.parse_args()
-    summary = analyze_annotations(args.input)
-    args.output_json.parent.mkdir(parents=True, exist_ok=True)
-    args.output_json.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
-    _write_summary_csv(args.output_csv, summary)
+    if args.input.resolve() == DEFAULT_INPUT.resolve():
+        verify_snapshot(args.input)
+    summary = write_analysis(args.input, args.output_json, args.output_csv)
     print(
         json.dumps(
             {
                 "rows": summary["annotation_audit"]["row_count"],
+                "complete_rows": summary["annotation_audit"]["complete_rows"],
                 "systems": summary["annotation_audit"]["system_counts"],
                 "strata": summary["annotation_audit"]["stratum_counts"],
                 "json": str(args.output_json),

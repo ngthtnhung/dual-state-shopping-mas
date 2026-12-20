@@ -2,6 +2,19 @@
 
 Run these commands from the repository root. Use CPython 3.12.12 on Windows x64 to reproduce the verified environment.
 
+## Generate the figures from the completed annotations
+
+With the dependencies and input files below in place, run `python -m scripts.phase4.generate_charts --recompute` from the repository root. This verifies the label CSV and ablation JSON against the manifest, rebuilds the analysis JSON and summary CSV, and writes the following figures to `reports/figures/`. No language model calls are needed.
+
+| Figure | Filename prefix | Question |
+|---|---|---|
+| 5.1 | fig4 | Which route changes when a component is removed? |
+| 5.2 | fig5 | How do calls, tokens and elapsed time change? |
+| 5.3 | fig1 | How many responses or claims meet each criterion? |
+| 5.4 | fig2 | What does each system cost per scenario? |
+| 5.5 | fig3 | Which strata have unsupported claims? |
+| Supplement | fig6 | Which paired differences survive Holm adjustment? |
+
 ## Reproduce the saved evaluation
 
 Place the following files from the original run at their repository-relative paths. They are kept with the research artifacts outside Git. Supply the bundle separately when sharing the code, subject to the source data terms. The checksums identify the exact snapshots.
@@ -39,7 +52,7 @@ $out = 'outputs/phase4-reproduced'
 & $phase4Python -m scripts.phase4.generate_charts --phase4-analysis "$out/phase4_annotation_analysis.json" --ablation-results reports/phase3-ablation/phase3_baseline_results.json --output-dir "$out/figures"
 ```
 
-Expect 400 labels, 80 rows per system, 100 rows per stratum, and five figures. Use the new analysis JSON and summary CSV when citing this label snapshot. The older summary in `reports/phase4/` was produced from a different export. The analysis distinguishes structural violations from review flags that require human interpretation.
+Expect 400 labels, 80 rows per system, 100 rows per stratum, and six figures in PNG and PDF. Use the new analysis JSON and summary CSV when citing this label snapshot. The default analysis checks the input digest against `inputs.sha256` and requires a label for each response. When supplying a separate export for exploration, use a different input and output path. The analysis distinguishes structural violations from review flags that require human interpretation.
 
 To rebuild a blank workbook with the rubric, use a separate output path. For independent labeling, export only the **Annotation** sheet as UTF-8 CSV, with the cached EGP values and all headers. Keep the original workbook to retain formulas and notes. Inspect the Phase 3 JSON when Excel truncates evidence in column R.
 
@@ -58,7 +71,7 @@ $ablations = 'Ours_dual_conditioned_mas,Ours_wo_catalog_gate,Ours_wo_early_exit,
 & $researchPython -m scripts.phase3.benchmark --provider ollama --model llama3:latest --sample-size 160 --cases-per-stratum 20 --seed 42 --systems $ablations --output-dir outputs/phase3-ablation-rerun
 ```
 
-Each full run uses 80 scenarios across S1–S4. The matched ablation contains 320 system-case results. Compare `frozen_data.case_manifest_sha256` between the runs before comparing their metrics. The saved reports share `d783f152c3e6b31c37c165c8ecdf51fd1f3952e8b3990c7597014fb793a69258`. S3 and S4 use controlled metadata masking. The ablation figures report automatic routing and cost metrics. The human labels and paired tests describe the five baseline systems.
+Each full run uses 80 scenarios across S1–S4. The matched ablation contains 320 system-case results. Compare `frozen_data.case_manifest_sha256` between the runs before comparing their metrics. The saved reports share `d783f152c3e6b31c37c165c8ecdf51fd1f3952e8b3990c7597014fb793a69258`. S3 and S4 use controlled metadata masking. The ablation figures report automatic routing and cost metrics. The response labels and paired tests describe the five baseline systems.
 
 For an OpenAI-compatible run, set `OPENAI_API_KEY` in the environment when your provider requires it. Pass the endpoint and a model served there. This example uses Ollama's local `/v1` endpoint and writes to a separate directory. The benchmark profiles the full 160-query sample before limiting generation to one case per stratum, so catalog profiling can take several minutes even for this smoke test.
 
@@ -70,7 +83,7 @@ Use the saved baseline JSON and its matching completed CSV to reproduce the anno
 
 ## Results from the saved inputs
 
-The current CSV passed the structural audit on all 400 rows. The audit flagged 27 rows with probe labels outside the formal clarification action and 111 rows with conflict labels but no structured conflict. Treat these as review flags when interpreting the corresponding metrics.
+The labels were prepared with AI assistance. The current CSV passed the structural audit on all 400 rows. The audit flagged 27 rows with probe labels outside the formal clarification action and 111 rows with conflict labels but no structured conflict. Treat these as review flags when interpreting the corresponding metrics.
 
 | System | Constraint satisfaction | Recommendation coverage | Responses with unsupported claims | Evidence grounding precision, micro |
 |---|---:|---:|---:|---:|
@@ -89,4 +102,10 @@ Constraint satisfaction uses 33 applicable rows per system. Recommendation cover
 | Without early exit | 75% | 120 | 2,004.69 | 4.66 s |
 | Without review and conflict evaluation | 100% | 40 | 2,021.79 | 4.78 s |
 
-Each ablation row uses the same 80 scenarios. Removing either gate lowered the expected-route rate by 25 percentage points. The full system and the variant without review and conflict evaluation tied on this routing metric. Use the human audit separately when discussing answer quality.
+Each ablation row uses the same 80 scenarios. Removing either gate lowered the expected-route rate by 25 percentage points. The full system and the variant without review and conflict evaluation tied on this routing metric. Use the response audit separately when discussing answer quality.
+
+## Interpreting the paired tests
+
+The proposed policy wasted 5 of 20 formal questions. B4 wasted 26 of 40. The corresponding rates across all annotated questions are 6/22 and 26/41. Figure 1 uses formal questions. Systems without a formal question have no rate.
+
+Of 32 paired tests, only S4 recommendation coverage differed at the 5% level after Holm adjustment (4/20 for the proposed policy and 20/20 for B1, adjusted p = 0.000977). Coverage measures whether an answer identifies a laptop. It does not establish that the evidence supports the answer.
