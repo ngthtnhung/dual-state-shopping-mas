@@ -21,7 +21,13 @@ def matched(row):
 
 
 def index(data):
-    return {(r['baseline'],r['scenario'],r['query_id']):r for r in data['results']}
+    records = {}
+    for row in data['results']:
+        key = (row['baseline'], row['scenario'], row['query_id'])
+        if key in records:
+            raise ValueError(f'Duplicate benchmark record {key}')
+        records[key] = row
+    return records
 
 
 before, after = index(original), index(new)

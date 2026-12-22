@@ -10,7 +10,7 @@ pairs=[r for r in summary if r[7]]
 fig,ax=plt.subplots(figsize=(7.15,2.18))
 ax.set_axisbelow(True)
 ax.xaxis.grid(True,color='#dbe2ea',lw=.65)
-for i, (col,color,label) in enumerate([(8,'#71849a','Original run'),(9,'#00766c','Revised run')]):
+for i, (col,color,label) in enumerate([(8,'#71849a','Llama 3'),(9,'#00766c','GPT-6.2 Sol')]):
     y=[j+(i-.5)*.36 for j in range(len(pairs))]
     values=[r[col]/r[7] for r in pairs]
     ax.barh(y,values,height=.31,color=color,label=label)

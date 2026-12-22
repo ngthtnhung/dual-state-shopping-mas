@@ -50,17 +50,23 @@ This repository implements a 4-phase experimental framework:
 
 All five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20 per stratum) under two model configurations: **Llama 3** (`llama3:latest` via local Ollama) and **GPT-6.2 Sol** (via OpenAI API), yielding **400 manually annotated records per configuration**:
 
-| System | Routing Compliance | Specialist / Tool Calls | Named Laptops (L3 / Sol) | UCR (L3 / Sol) | EGP (L3 / Sol) | Probe Waste (L3) |
+| System | Routing Compliance (L3 / Sol) | Specialist / Tool Calls (L3) | Named Laptops (L3 / Sol) | UCR (L3 / Sol) | EGP (L3 / Sol) | Probe Waste (L3) |
 |---|---:|---:|---:|---:|---:|---:|
 | **B1 · Single LLM** | N/A | 0 / 0 | 75 / 0 | 80/80 · 2/80 | 0.0% / 0.0% | N/A |
-| **B2 · ReAct** | 46.25% (37/80) | 33 / 113 | 41 / 51 | 51/80 · 3/80 | 85.6% / 98.5% | N/A |
-| **B3 · Fixed MAS** | 30.00% (24/80) | 160 / 320 | 42 / 71 | 52/80 · 5/80 | 83.2% / 97.7% | N/A |
-| **B4 · Query Router** | 47.50% (38/80) | 44 / 124 | 43 / 26 | 50/80 · 1/80 | 47.9% / 99.0% | 65.0% (26/40) |
-| **Proposed (Dual-State)** | **100.0%** (79/80 Sol) | **80 / 80** | 41 / 36 | 54/80 · 2/80 | **68.4% / 98.4%** | **25.0%** (5/20; **0% S4**) |
+| **B2 · ReAct** | 46.25% / 40.00% | 33 / 113 | 41 / 51 | 51/80 · 3/80 | 85.6% / 98.5% | N/A |
+| **B3 · Fixed MAS** | 30.00% / 30.00% | 160 / 320 | 42 / 71 | 52/80 · 5/80 | 83.2% / 97.7% | N/A |
+| **B4 · Query Router** | 47.50% / 47.50% | 44 / 124 | 43 / 26 | 50/80 · 1/80 | 47.9% / 99.0% | 65.0% (26/40) |
+| **Proposed (Dual-State)** | **100.00% / 98.75%** | **80 / 80** | 41 / 36 | 54/80 · 2/80 | **68.4% / 98.4%** | **25.0%** (5/20; **0% S4**) |
 
-- **Routing & Efficiency:** Calibrated thresholds (`U_Q >= 0.5`, `Comp_meta >= 0.5`, `H_norm >= 0.3`; `F0.5 = 0.9009`) achieved **100%** routing compliance on Llama 3 (`79/80` on Sol), cut specialist agent calls by **50%** (`80` vs. `160`) and tool calls by **75%** (`80` vs. `320`) relative to B3, and eliminated Probe Waste in `S4` (`0/20` vs. `20/20` for B4).
+[Aggregate results for all five systems](docs/model_comparison.json) include paired coverage counts. The proposed system named a laptop in both configurations in 22 cases, only with Llama 3 in 19, only with Sol in 14 and in neither in 25. Sol supported 123 of 125 claims, compared with 644 of 941 for Llama 3. Retrieval, masking and prompts also changed, so the difference cannot be attributed to the model alone.
+
+![Share of paired recommendation actions containing a matching candidate identifier](docs/figures/paired_ids.png)
+
+The figure uses only scenarios with a recommendation action in both configurations. Coverage in the table also counts identifiable model names and follow-up answers.
+
+- **Routing & Efficiency:** Calibrated thresholds (`U_Q >= 0.5`, `Comp_meta >= 0.5`, `H_norm >= 0.3`; `F0.5 = 0.9009`) achieved **100%** routing compliance on Llama 3 (`79/80` on Sol), cut specialist agent calls by **50%** (`80` vs. `160`) and tool calls by **75%** (`80` vs. `320`) relative to B3, and asked no clarification questions in `S4`, where B4 asked 20 unhelpful questions.
 - **Matched Ablation (80 scenarios):** Removing the catalog gate caused `100%` (`20/20`) Probe Waste in `S4`; removing early exit increased specialist calls by `50%` (`80 → 120`).
-- **Query-Aware Evidence Selection:** Prioritizing requested attributes in the citation window increased S1 attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)**, and achieved **35/35** matched candidate IDs on GPT-6.2 Sol (`0/35` on Llama 3).
+- **Query-Aware Evidence Selection:** Prioritizing requested attributes in the citation window increased S1 attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)**, while the paired identifier check found **35/35** matched candidate IDs on GPT-6.2 Sol (`0/35` on Llama 3).
 - **Component Validation:** SetFit ABSA achieved **78.1% accuracy** and **0.640 macro-F1** on 488 held-out SemEval-2014 laptop validation pairs (grouped by sentence, seed 42).
 
 ---
@@ -281,13 +287,24 @@ ollama pull llama3:latest
 python -m scripts.phase3.benchmark --sample-size 160 --cases-per-stratum 20 --seed 42
 ```
 
-2. **OpenAI API (`GPT-6.2 Sol`):** Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and run the guarded benchmark & ablation runner:
+2. **GPT-6.2 Sol.** Run from the repository root after the local benchmark. Keep the original dataset files, review index and trained SetFit model available. Prepare a fresh study directory once. Skip preparation if `outputs/sol-study/local.json` already exists.
 
 ```powershell
-python -m scripts.phase3.sol_study
+python -m scripts.phase3.prepare_sol
+python -m scripts.phase3.sol_study --check
 ```
 
-Writes frozen case manifests and benchmark outputs to `reports/phase3/` (`phase3_frozen_cases.jsonl`, `phase3_baseline_results.json`, and `phase3_baseline_summary.csv`) and `outputs/sol-study/`.
+Only a new paid run needs `OPENAI_API_KEY` in the local `.env`. Check current pricing before using `python -m scripts.phase3.sol_study --run`. The ledger estimates costs with fixed rates. Preserve `requests.sqlite` to prevent duplicate requests. Skip this step for an existing `complete.json`.
+
+3. **Offline export.** Install the Phase 4 dependencies and run these commands with the original Phase 3 results and the completed Sol study. Export regenerates the unscored workbook. Keep completed judgments in separate files.
+
+```powershell
+python -m scripts.phase3.export_sol
+python -m scripts.phase4.sol_summary
+python -m scripts.phase4.sol_plot
+```
+
+The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from completed CSV exports, run `python -m scripts.phase4.compare_models`. It reads `reports/phase4/phase4_annotation_completed.csv` and `outputs/sol-study/review/Annotation_Sol_scored.csv`. These local files are excluded from Git. The script checks the pairing and claim counts before printing the comparison. A fresh clone contains the aggregate results only.
 
 See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
