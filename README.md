@@ -77,58 +77,6 @@ An interactive full-stack showcase web application (**FastAPI** backend in `back
 
 ![Dual-Conditioned Adaptive MAS Architecture](./docs/figures/fig0_dual_state_architecture.png)
 
-```mermaid
-flowchart LR
-    subgraph Profiling["1. Dual-State Profiling (Analyze & Retrieve)"]
-        Q["User Query (q_t)"]
-        META[("Offline Store\n32,945 Laptops (FTS5)\n464,185 Reviews")]
-        QA["QueryAnalyzer\n(C_hard, A_target, U_Q)"]
-        CP["CatalogProfiler\n(Top-K, Comp_meta, H_norm)"]
-        SQ["Query State (S_Q)"]
-        SE["Evidence State (S_E)"]
-    end
-
-    subgraph Orch["2. Dual-Conditioned Orchestrator"]
-        QG{"2A. Clarification Gate\nU_Q >= 0.5 & Comp >= 0.5\n& H_norm >= 0.3"}
-        EG{"2B. Evidence Gate\nA_missing != empty\nor I_exp(q)"}
-        SPEC["SpecAgent\n(Metadata Quotes)"]
-        REVA["ReviewAgent\n(+ SetFit ABSA)"]
-    end
-
-    subgraph Synthesis["3. Conflict Check & Decision Synthesis"]
-        CONF["ConflictEvaluator\n(Experiential Drift /\nVariant Conflict)"]
-        SYN["DecisionSynthesizer\n(Query-Aware Citations +\nLlama 3 / GPT-6.2 Sol)"]
-        CLAR["Action 1:\nASK_CLARIFICATION"]
-        REC["Action 3:\nRECOMMEND"]
-        ABST["Action 4:\nABSTAIN_DISCLOSE"]
-        TRACE[("RunTrace Audit JSON")]
-    end
-
-    Q --> QA --> SQ
-    Q --> CP
-    META --> CP --> SE
-    SQ --> QG
-    SE --> QG
-
-    QG -->|"A_clar != empty"| CLAR
-    CLAR -.->|"Multi-Turn Reply"| Q
-    QG -->|"A_clar == empty"| EG
-
-    EG -->|"Early Exit (S1)"| SYN
-    EG -->|"Escalate (Action 2)"| SPEC
-    EG -->|"Escalate (Action 2)"| REVA
-
-    SPEC --> CONF
-    REVA --> CONF
-    CONF --> SYN
-
-    SYN --> REC
-    SYN --> ABST
-    CLAR --> TRACE
-    REC --> TRACE
-    ABST --> TRACE
-```
-
 ### Execution Loop & Routing Gates
 
 1. **Query-State Gate (`QueryAnalyzer` + `CatalogProfiler` → `AdaptiveOrchestrator`)**:
