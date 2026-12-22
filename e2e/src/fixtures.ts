@@ -753,7 +753,9 @@ export async function selectHeaderModel(
   page: Page,
   target: { provider: string; model: string; preset_id?: string | null }
 ): Promise<void> {
-  await openShowcase(page);
+  if (new URL(page.url()).pathname === "/showcase") await page.locator(".site-nav a").first().click();
+  if (await page.locator(".chat-launcher").isVisible()) await page.locator(".chat-launcher").click();
+  if (!(await page.locator(".model-disclosure[open]").count())) await page.locator(".model-disclosure summary").click();
   const providerSelect = page.getByTestId("model-provider-select");
   const modelSelect = page.getByTestId("model-id-select");
   await expect(providerSelect).toBeVisible();
@@ -763,4 +765,5 @@ export async function selectHeaderModel(
 
   const value = target.preset_id ? `${target.preset_id}::${target.model}` : target.model;
   await modelSelect.selectOption(value);
+  await page.locator(".chat-toolbar a").click();
 }

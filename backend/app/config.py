@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import tempfile
 from collections.abc import Mapping
@@ -261,6 +262,42 @@ def _parse_optional_bool(raw: Any, default: bool) -> bool:
     return default
 
 
+def _parse_positive_float(raw: str | None, default: float, *, name: str) -> float:
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw.strip())
+    except ValueError as error:
+        raise ValueError(f"{name} must be a positive finite number, got {raw!r}") from error
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be a positive finite number, got {raw!r}")
+    return value
+
+
+def _parse_non_negative_float(raw: str | None, default: float, *, name: str) -> float:
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw.strip())
+    except ValueError as error:
+        raise ValueError(f"{name} must be a non-negative finite number, got {raw!r}") from error
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be a non-negative finite number, got {raw!r}")
+    return value
+
+
+def _parse_positive_int(raw: str | None, default: int, *, name: str) -> int:
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw.strip())
+    except ValueError as error:
+        raise ValueError(f"{name} must be a positive integer, got {raw!r}") from error
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer, got {raw!r}")
+    return value
+
+
 @dataclass(frozen=True)
 class Settings:
     project_root: Path
@@ -277,6 +314,12 @@ class Settings:
     max_candidates: int = 40
     preload_absa: bool = False
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    catalog_index_path: Path | None = None
+    session_ttl_seconds: float = 3600.0
+    max_sessions: int = 200
+    turn_rate_limit_per_minute: float = 60.0
+    turn_rate_limit_burst: int = 30
+    absa_max_concurrency: int = 1
 
 
 def load_settings(
@@ -297,6 +340,12 @@ def load_settings(
         Path(review_index_raw)
         if review_index_raw
         else (default_cache_dir / "reviews_index.sqlite")
+    )
+    catalog_index_raw = merged_env.get("CATALOG_INDEX_PATH", "").strip()
+    catalog_index_path = (
+        Path(catalog_index_raw)
+        if catalog_index_raw
+        else (default_cache_dir / "catalog_index.sqlite")
     )
 
     catalog_raw = merged_env.get("CATALOG_PATH", "").strip()
@@ -327,11 +376,41 @@ def load_settings(
         else ("http://localhost:5173", "http://127.0.0.1:5173")
     )
 
-    timeout_raw = merged_env.get("OLLAMA_TIMEOUT_SECONDS", "").strip()
-    timeout_seconds = float(timeout_raw) if timeout_raw else 180.0
-
-    max_cand_raw = merged_env.get("MAS_MAX_CANDIDATES", "").strip()
-    max_candidates = int(max_cand_raw) if max_cand_raw else 40
+    timeout_seconds = _parse_positive_float(
+        merged_env.get("OLLAMA_TIMEOUT_SECONDS"),
+        180.0,
+        name="OLLAMA_TIMEOUT_SECONDS",
+    )
+    max_candidates = _parse_positive_int(
+        merged_env.get("MAS_MAX_CANDIDATES"),
+        40,
+        name="MAS_MAX_CANDIDATES",
+    )
+    session_ttl_seconds = _parse_positive_float(
+        merged_env.get("SESSION_TTL_SECONDS"),
+        3600.0,
+        name="SESSION_TTL_SECONDS",
+    )
+    max_sessions = _parse_positive_int(
+        merged_env.get("MAX_SESSIONS"),
+        200,
+        name="MAX_SESSIONS",
+    )
+    turn_rate_limit_per_minute = _parse_non_negative_float(
+        merged_env.get("TURN_RATE_LIMIT_PER_MINUTE"),
+        60.0,
+        name="TURN_RATE_LIMIT_PER_MINUTE",
+    )
+    turn_rate_limit_burst = _parse_positive_int(
+        merged_env.get("TURN_RATE_LIMIT_BURST"),
+        30,
+        name="TURN_RATE_LIMIT_BURST",
+    )
+    absa_max_concurrency = _parse_positive_int(
+        merged_env.get("ABSA_MAX_CONCURRENCY"),
+        1,
+        name="ABSA_MAX_CONCURRENCY",
+    )
 
     return Settings(
         project_root=root,
@@ -348,4 +427,10 @@ def load_settings(
         max_candidates=max_candidates,
         preload_absa=_parse_bool(merged_env.get("PRELOAD_ABSA"), False),
         cors_origins=cors_origins,
+        catalog_index_path=catalog_index_path,
+        session_ttl_seconds=session_ttl_seconds,
+        max_sessions=max_sessions,
+        turn_rate_limit_per_minute=turn_rate_limit_per_minute,
+        turn_rate_limit_burst=turn_rate_limit_burst,
+        absa_max_concurrency=absa_max_concurrency,
     )

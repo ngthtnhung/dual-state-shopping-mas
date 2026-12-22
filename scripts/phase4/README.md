@@ -62,7 +62,7 @@ To rebuild a blank workbook with the rubric, use a separate output path. For ind
 
 ## Rerun model generation
 
-Install the [research environment](../../README.md#installation) and restore the [processed inputs and SetFit weights](../../docs/phase1-artifacts.sha256). For the original model family, start Ollama and use `llama3:latest`. Keep the same saved model and inputs for comparable inference. Record the model tag and digest, provider, seed, sampling arguments, and case-manifest hash with each new run. A model tag can resolve to different weights over time, and latency depends on hardware and runtime.
+Install the [research environment](../../README.md#installation) and restore the [processed inputs and SetFit weights](../../docs/phase1-artifacts.sha256). Note that loading the frozen SetFit classification head (`models/setfit-absa-laptops/model_head.pkl`, serialized with `scikit-learn 1.7.2`) under the pinned `scikit-learn 1.9.1` environment emits an expected `InconsistentVersionWarning`; do not overwrite `model_head.pkl` if you need to preserve the verified `docs/phase1-artifacts.sha256` checksums. For the original model family, start Ollama and use `llama3:latest`. Keep the same saved model and inputs for comparable inference. Record the model tag and digest, provider, seed, sampling arguments, and case-manifest hash with each new run. A model tag can resolve to different weights over time, and latency depends on hardware and runtime.
 
 ```powershell
 $researchPython = '.\.venv\Scripts\python.exe'

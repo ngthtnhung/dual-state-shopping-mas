@@ -8,7 +8,7 @@ test("Vietnamese storefront opens a compact filter and shares a live chat with S
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("combobox", { name: "Language" }).selectOption("vi");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
-  await expect(page.getByRole("heading", { name: "Tìm laptop phù hợp với bạn" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chọn laptop đúng nhu cầu" })).toBeVisible();
   await expect(page.getByTestId("storefront-store-select")).toBeHidden();
   await page.getByRole("button", { name: "Bộ lọc", exact: true }).click();
   await expect(page.getByTestId("storefront-store-select")).toBeVisible();
@@ -53,9 +53,8 @@ test("desktop storefront filters real catalog, opens a product and lists current
   const results = waitForCatalogResponse(page, (url) =>
     url.searchParams.get("q") === "Lenovo" && url.searchParams.get("max_price") === "900",
   );
-  await page.getByTestId("storefront-advanced-apply-btn").click();
+  await page.getByTestId("storefront-filter-apply-btn").click();
   await results;
-  await page.getByTestId("storefront-filter-toggle").click();
   const products = page.locator('[data-testid^="product-card-"]');
   await expect(products.first()).toBeVisible();
   await assertCleanDomAndGeometry(page, "desktop storefront");
@@ -64,7 +63,8 @@ test("desktop storefront filters real catalog, opens a product and lists current
   await expect(page.getByRole("heading", { name: "Key Specifications" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Customer Reviews/ })).toBeVisible();
   await page.getByTestId("product-detail-close-btn").click();
-  await page.getByRole("link", { name: "Showcase", exact: true }).click();
+  await page.locator(".chat-launcher").click();
+  await page.locator(".model-disclosure summary").click();
   await page.getByTestId("model-provider-select").selectOption("openai_compatible");
   const options = page.getByTestId("model-id-select");
   await expect(options).toContainText("gemini-3.8-flash");
@@ -73,8 +73,9 @@ test("desktop storefront filters real catalog, opens a product and lists current
   await expect(options).toContainText("gpt-6-luna");
   await expect(options).toContainText("claude-sonnet-5-5");
   await options.selectOption("gemini::gemini-3.8-flash");
-  await page.getByTestId("model-switch-btn").click();
-  await expect(page.getByTestId("model-status-badge")).toContainText("Active: gemini-3.8-flash");
+  await expect(options).toBeEnabled();
+  await expect(options).toHaveValue("gemini::gemini-3.8-flash");
+  await page.locator(".chat-toolbar a").click();
   await assertCleanDomAndGeometry(page, "desktop showcase");
   await page.screenshot({ path: testInfo.outputPath("desktop-showcase.png") });
   monitor.assertZeroErrors("desktop catalog and model settings");

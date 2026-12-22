@@ -182,7 +182,16 @@ def _annotation_rows(report: dict[str, Any]) -> list[list[Any]]:
         if case is None:
             raise ValueError(f"No frozen case found for result {case_key}")
         decision = result.get("decision")
-        evidence = _citation_evidence(decision)
+        # Compact runs log exactly what reached the generator, including follow-up evidence.
+        evidence = (result["prompt_evidence"] if "prompt_evidence" in result
+                    else _citation_evidence(decision))
+        recommendations = decision.get("recommendations") if decision else None
+        if "prompt_evidence" in result and recommendations:
+            recommendations = [
+                {"parent_asin": r["parent_asin"],
+                 "citations": [e for e in evidence if e["parent_asin"] == r["parent_asin"]]}
+                for r in recommendations
+            ]
         row = [
             result["baseline"],
             result["query_id"],
@@ -198,7 +207,7 @@ def _annotation_rows(report: dict[str, Any]) -> list[list[Any]]:
             int(bool(case.get("synthetic_catalog_mask"))),
             result["system_action"],
             _json_cell(decision.get("rationale") if decision else None),
-            _json_cell(decision.get("recommendations") if decision else None),
+            _json_cell(recommendations),
             _json_cell(decision.get("conflicts") if decision else None),
             _json_cell(decision.get("limitations") if decision else None),
             _json_cell(evidence),

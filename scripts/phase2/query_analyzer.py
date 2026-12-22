@@ -73,7 +73,7 @@ _STOP_WORDS = {
     "i", "in", "is", "it", "laptop", "laptops", "least", "less", "maximum", "max",
     "me", "minimum", "min", "more", "my", "no", "of", "on", "or", "please",
     "the", "than", "that", "to", "under", "up", "want", "with", "would",
-    "gb", "tb", "inch", "inches",
+    "gb", "tb", "inch", "inches", "usd", "dollar", "dollars",
 }
 _NON_RETRIEVAL_TERMS = set(_VAGUE_TERMS) | {
     "experience", "experiences", "review", "reviews", "want", "looking",
@@ -117,7 +117,11 @@ def _extract_constraints(text: str) -> list[HardConstraint]:
         ),
         (
             "price",
-            re.compile(r"\$\s*(?P<number>\d+(?:,\d{3})*(?:\.\d{1,2})?)", re.I),
+            re.compile(
+                r"(?:\$\s*(?P<number>\d+(?:,\d{3})*(?:\.\d{1,2})?))"
+                r"|(?P<number_post>\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:\$|usd\b|dollars?\b)",
+                re.I,
+            ),
         ),
         (
             "battery",
@@ -138,9 +142,13 @@ def _extract_constraints(text: str) -> list[HardConstraint]:
     )
     for attribute, pattern in patterns:
         for match in pattern.finditer(text):
-            number = float(match.group("number").replace(",", ""))
+            raw_number = match.groupdict().get("number") or match.groupdict().get("number_post")
+            assert raw_number is not None
+            number = float(raw_number.replace(",", ""))
             unit = match.groupdict().get("unit")
-            if unit:
+            if attribute == "price":
+                unit = "USD"
+            elif unit:
                 folded_unit = unit.casefold()
                 if folded_unit == "tb":
                     number *= 1024
@@ -171,7 +179,7 @@ def _extract_constraints(text: str) -> list[HardConstraint]:
                     source_text=match.group(0),
                 )
             )
-    return constraints
+    return list(dict.fromkeys(constraints))
 
 
 def _find_terms(text: str, terms: Iterable[str]) -> list[str]:
@@ -182,14 +190,21 @@ def _find_terms(text: str, terms: Iterable[str]) -> list[str]:
     ]
 
 
+_STERLING_BUDGET = re.compile(
+    r"(?:£|\bGBP\s*)\s*\d[\d,]*(?:\.\d+)?(?:\s*pounds?\b)?", re.I
+)
+
+
 class QueryAnalyzer:
     """Extract explicit product criteria and estimate attribute-level vagueness."""
 
     def analyze(self, text: str) -> QueryState:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("query must be a non-empty string")
-        constraints = _extract_constraints(text)
-        lower = text.casefold()
+        # The catalog stores USD. Never convert a sterling amount to grams or USD.
+        criteria = _STERLING_BUDGET.sub(" price ", text)
+        constraints = _extract_constraints(criteria)
+        lower = criteria.casefold()
         targets = [
             attribute
             for attribute, aliases in ATTRIBUTE_ALIASES.items()

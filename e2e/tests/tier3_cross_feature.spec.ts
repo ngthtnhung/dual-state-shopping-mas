@@ -185,12 +185,10 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     expect(turn1.decision.action).toBe("ASK_CLARIFICATION");
 
     const target = await requireAlternateModel(models, turn1.active_model);
-    await selectHeaderModel(page, target);
-
     const patchPromise = page.waitForResponse(
       (res) => res.url().includes("/model") && res.request().method() === "PATCH"
     );
-    await page.getByTestId("model-switch-btn").click();
+    await selectHeaderModel(page, target);
     expect((await patchPromise).status()).toBe(200);
 
     const turn2 = await sendAdvisoryAndWait(
@@ -312,50 +310,7 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     });
     await selectHeaderModel(page, target);
 
-    const switchBtn = page.getByTestId("model-switch-btn");
-    await expect(switchBtn).toBeVisible();
-    await expect(switchBtn).toBeEnabled();
-
-    const maybeSessionResPromise = page
-      .waitForResponse(
-        (res) => {
-          const method = res.request().method();
-          if (method !== "PATCH" && method !== "POST") {
-            return false;
-          }
-          try {
-            const p = new URL(res.url()).pathname;
-            return /^\/api\/sessions(?:\/[^/]+\/model)?$/.test(p);
-          } catch {
-            return false;
-          }
-        },
-        { timeout: 3_000 }
-      )
-      .catch(() => null);
-
-    await switchBtn.click();
-
-    const statusBadge = page.getByTestId("model-status-badge");
-    await expect(statusBadge).toBeVisible();
-
-    const maybeSessionRes = await maybeSessionResPromise;
-    if (maybeSessionRes) {
-      expect(maybeSessionRes.status()).toBeLessThan(400);
-      await expect
-        .poll(async () => (await statusBadge.innerText()).trim().length)
-        .toBeGreaterThan(0);
-    } else {
-      await expect
-        .poll(async () => {
-          const badgeText = (await statusBadge.innerText()).trim();
-          return (
-            badgeText.includes(target.model) ||
-            (target.label ? badgeText.includes(target.label) : false)
-          );
-        })
-        .toBe(true);
-    }
+    await expect(page.locator(".model-disclosure")).toHaveCount(0);
 
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.RECOMMEND_DIRECT.studentExplicit);
     expect(turn.active_model.provider).toBe(target.provider);
@@ -365,19 +320,19 @@ test.describe("Tier 3 — Cross-Feature Pairwise Integration Tests (10 Tests)", 
     monitor.assertZeroErrors("T3-09");
   });
 
-  test("T3-10 (F4 x F7 x F8): Model status badge + TraceInspector at 390x844 passes DOM/geometry audit", async ({
+  test("T3-10 (F4 x F7 x F8): Model settings + TraceInspector at 390x844 passes DOM/geometry audit", async ({
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
     await page.setViewportSize(VIEWPORT_PROFILES.mobile);
     await gotoApp(page, "showcase");
 
-    await expect(page.getByTestId("model-status-badge")).toBeVisible();
+    await expect(page.locator(".model-disclosure")).toHaveCount(0);
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.reviewOnly);
     assertValidAssistantResponse(turn.assistant_response);
     await expect(page.getByTestId("advisory-trace-panel")).toBeVisible();
 
-    await assertCleanDomAndGeometry(page, "T3-10 mobile 390x844 trace + status badge");
+    await assertCleanDomAndGeometry(page, "T3-10 mobile 390x844 trace + settings");
     monitor.assertZeroErrors("T3-10");
   });
 });

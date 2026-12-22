@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from scripts.phase1.review_absa_agent import ReviewABSAAgent
+from scripts.phase1.review_absa_agent import DEFAULT_ASPECT_DICTIONARY, ReviewABSAAgent
 from scripts.phase2.catalog_profiler import _extract_specs, _iter_records
 from scripts.phase2.types import CandidateProfile
 
@@ -26,7 +26,7 @@ class SpecDescriptionAgent:
 class ReviewEvidenceAgent:
     """Run the Phase 1 ABSA agent on a bounded scan of candidate laptop reviews."""
 
-    supported_aspects = frozenset({"display", "ram", "battery", "weight_portability", "storage"})
+    supported_aspects = frozenset(DEFAULT_ASPECT_DICTIONARY.keys())
 
     def __init__(
         self,
@@ -55,10 +55,12 @@ class ReviewEvidenceAgent:
     ) -> tuple[list[dict[str, Any]], int]:
         if not candidates or not attributes:
             return [], 0
+        relevant = attributes & self.supported_aspects
+        if not relevant:
+            return [], 0
         reviews, scanned = self._load_candidate_reviews(candidates)
         if not reviews:
             return [], scanned
-        relevant = attributes & self.supported_aspects
         evidence = [
             row for batch in self._analyze_candidate_reviews(reviews) for row in batch
             if row["aspect_category"] in relevant

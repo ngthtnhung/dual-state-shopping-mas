@@ -6,13 +6,12 @@ import type {
   SessionDTO,
   TurnDTO,
 } from "../api/types";
-import type { DraftModelSelection } from "./HeaderModelBar";
+import { SafeMarkdown } from "./SafeMarkdown";
 import { Button } from "./ui/Button";
 
 export interface AdvisoryPaneProps {
   compact?: boolean;
   session: SessionDTO | null;
-  draftModel: DraftModelSelection;
   submitting: boolean;
   switchingModel: boolean;
   advisoryError: string | null;
@@ -25,28 +24,33 @@ interface StarterPrompt {
   id: string;
   label: string;
   prompt: string;
+  promptVi: string;
 }
 
-const STARTER_PROMPTS: StarterPrompt[] = [
+export const STARTER_PROMPTS: StarterPrompt[] = [
   {
     id: "recommend",
     label: "Student 16GB Laptop",
     prompt: "Recommend a student laptop with 16GB RAM and 512GB SSD under $900",
+    promptVi: "Gợi ý laptop cho sinh viên có 16GB RAM và 512GB SSD dưới 900 USD",
   },
   {
     id: "clarify",
     label: "Vague School Laptop",
     prompt: "Find me a good lightweight laptop for school",
+    promptVi: "Tìm giúp tôi một chiếc laptop tốt, nhẹ để đi học",
   },
   {
     id: "evidence",
     label: "MacBook Battery Check",
     prompt: "Apple MacBook Pro MXK62LL battery experience",
+    promptVi: "Kiểm tra trải nghiệm pin của Apple MacBook Pro MXK62LL",
   },
   {
     id: "abstain",
     label: "Impossible 256GB RAM",
     prompt: "256GB RAM laptop under $50",
+    promptVi: "Tìm laptop có 256GB RAM dưới 50 USD",
   },
 ];
 
@@ -94,29 +98,12 @@ function formatRating(rating: number | null | undefined): string {
   return "Unrated";
 }
 
-function formatSafeValue(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "N/A";
-  }
-  if (typeof value === "string") {
-    return value;
-  }
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-}
-
-function formatClarificationOption(option: string, language: string): string {
+export function formatClarificationOption(option: string, language: string): string {
   if (language !== "vi") return option;
   return option
-    .replace(/^under (\d+) pounds$/, "Dưới $1 lb")
-    .replace(/^under \$(\d+)$/, "Dưới $1 USD")
-    .replace(/^at least (\d+) hours battery life$/, "Pin từ $1 giờ");
+    .replace(/^under (\d+(?:[.,]\d+)?) pounds?$/i, "Dưới $1 lb")
+    .replace(/^under \$(\d+(?:[.,]\d+)*)$/i, "Dưới $1 USD")
+    .replace(/^at least (\d+(?:[.,]\d+)?) hours? battery life$/i, "Pin từ $1 giờ");
 }
 
 const RecommendationCard: React.FC<{
@@ -124,35 +111,23 @@ const RecommendationCard: React.FC<{
   onSelectProduct: (parentAsin: string) => void;
 }> = ({ rec, onSelectProduct }) => {
   const { t } = useLocale();
-  const specEntries = Object.entries(rec.specs ?? {}).slice(0, 6);
 
   return (
     <div className="advisory-rec-card" data-testid={`advisory-rec-card-${rec.parent_asin}`}>
       <div className="advisory-rec-head">
         <div className="advisory-rec-title-wrap">
-          <h4 className="advisory-rec-title">{rec.title}</h4>
+          {rec.primary_image && <img className="advisory-rec-image" src={rec.primary_image}
+            alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+          <h4 className="advisory-rec-title" title={rec.title}>{rec.title}</h4>
           <p className="advisory-rec-meta tabular-nums">
-            {`${rec.store || t("Unknown Seller")} | ASIN: ${rec.parent_asin} | ${t("Rating")}: ${t(formatRating(rec.average_rating))}`}
+            {`${rec.store || t("Unknown Seller")} | ${t("Rating")}: ${t(formatRating(rec.average_rating))}`}
           </p>
         </div>
         <span className="advisory-rec-price tabular-nums">{t(formatPrice(rec.price))}</span>
       </div>
 
-      {specEntries.length > 0 && (
-        <div className="advisory-rec-specs">
-          {specEntries.map(([key, val]) => (
-            <span key={key} className="advisory-spec-chip">
-              {`${key}: ${formatSafeValue(val)}`}
-            </span>
-          ))}
-        </div>
-      )}
-
       <div className="advisory-rec-footer">
         <div className="advisory-rec-badges">
-          <span className="advisory-citation-count tabular-nums">
-            {`${rec.citations.length} ${t("citation(s)")}`}
-          </span>
           {rec.conflict_disclosure_required && (
             <span className="sentiment-pill sentiment-pill--conflict">
               {t("Conflict disclosure required")}
@@ -178,7 +153,6 @@ const RecommendationCard: React.FC<{
 export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
   compact = false,
   session,
-  draftModel,
   submitting,
   switchingModel,
   advisoryError,
@@ -193,10 +167,9 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
   const turns: TurnDTO[] = session?.turns ?? [];
   const busy = submitting || switchingModel;
-  const effectiveModel = session ? session.active_model : draftModel;
   useEffect(() => {
     const list = transcript.current;
-    if (compact && list) list.scrollTop = list.lastElementChild instanceof HTMLElement
+    if (list) list.scrollTop = list.lastElementChild instanceof HTMLElement
       ? list.lastElementChild.offsetTop : list.scrollHeight;
   }, [compact, turns.length]);
 
@@ -248,11 +221,6 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
       <div className="pane-header">
         <div className="advisory-header-title-group">
           <h2 className="pane-title">{compact ? t("Shopping assistant") : t("Multi-Agent Advisory Console")}</h2>
-          {!compact && <span className="pane-meta tabular-nums">
-            {session
-              ? `${t("Session")} ${session.session_id.slice(0, 8)} | ${turns.length} ${t("turn(s)")}`
-              : t("Pre-session / Ready")}
-          </span>}
         </div>
         <div className="advisory-header-actions">
           <Button
@@ -267,23 +235,6 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
           </Button>
         </div>
       </div>
-
-      {!compact && <div className="advisory-session-card">
-        <div className="advisory-kv-row">
-          <span className="advisory-kv-label">{t("Active Model")}</span>
-          <span className="advisory-kv-value">
-            {`${effectiveModel.label || effectiveModel.model || t("Pending")} (${effectiveModel.provider || "unassigned"})`}
-          </span>
-        </div>
-        <div className="advisory-kv-row">
-          <span className="advisory-kv-label">{t("Session Status")}</span>
-          <span className="advisory-kv-value tabular-nums">
-            {session
-              ? `${session.session_id} | ${turns.length} ${t("turn(s)")}`
-              : t("Initializes automatically on first query or Switch Model")}
-          </span>
-        </div>
-      </div>}
 
       {turns.length === 0 && (
         <div className="advisory-starter-card">
@@ -300,7 +251,14 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                 size="sm"
                 fullWidth
                 disabled={busy}
-                onClick={() => void submitMessage(sample.prompt, null, false, true)}
+                onClick={() =>
+                  void submitMessage(
+                    language === "vi" ? sample.promptVi : sample.prompt,
+                    null,
+                    false,
+                    true,
+                  )
+                }
               >
                 {t(sample.label)}
               </Button>
@@ -338,43 +296,28 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
 
                 <div className="advisory-user-bubble">
                   <div className="advisory-bubble-label">{t("User Query")}</div>
-                  <p className="advisory-msg-text">{turn.user_message}</p>
-                  {!compact && turn.enriched_query && turn.enriched_query !== turn.user_message && (
-                    <p className="advisory-enriched-query">
-                      <strong>{t("Enriched Query:")} </strong>
-                      <span>{turn.enriched_query}</span>
-                    </p>
-                  )}
+                  <p className="advisory-msg-text">{formatClarificationOption(turn.user_message, language)}</p>
                 </div>
 
-                <div className="advisory-assistant-bubble">
-                  <div className="advisory-assistant-meta-row">
-                    <span className="advisory-bubble-label">{t("Assistant Advisory")}</span>
-                    <span
-                      className={`nlg-status-pill ${
-                        nlg.generated_by_llm ? "nlg-status-pill--llm" : "nlg-status-pill--fallback"
-                      }`}
-                    >
-                      {nlg.generated_by_llm
-                        ? `${t("LLM Grounded")}: ${nlg.model}`
-                        : `${t("Deterministic Fallback")}: ${nlg.model}`}
-                    </span>
+                <div className="assistant-reply">
+                  <div className="advisory-bubble-label">{t("Assistant Advisory")}</div>
+
+                {!nlg.generated_by_llm && (
+                  <details className="fallback-info">
+                    <summary>{language === "vi" ? "Hệ thống dùng mẫu trả lời dự phòng" : "Using a template response"}</summary>
+                    <p>{language === "vi"
+                      ? "Hệ thống đã phân tích nhu cầu và dữ liệu sản phẩm. Chỉ phần diễn đạt được thay bằng mẫu có sẵn."
+                      : "The system analyzed your request and the catalog. Only the wording switched to a template."}</p>
+                    {nlg.fallback_reason && <small>{nlg.fallback_reason}</small>}
+                  </details>
+                )}
+                {!isClarification && turn.decision.recommendations.length === 0 && (
+                  <div className="advisory-assistant-bubble">
+                    <SafeMarkdown className="advisory-assistant-text" text={nlg.text} />
                   </div>
+                )}
 
-                  {!compact && <p className="advisory-telemetry-line tabular-nums">
-                    {`${t("Provider")}: ${nlg.provider} | ${t("Elapsed")}: ${nlg.elapsed_seconds.toFixed(2)}s | ${t("Tokens")}: ${nlg.prompt_tokens} ${t("in")} / ${nlg.output_tokens} ${t("out")}`}
-                  </p>}
-
-                  {!compact && !nlg.generated_by_llm && nlg.fallback_reason && (
-                    <p className="advisory-fallback-note">
-                      {`${t("Fallback notice")}: ${nlg.fallback_reason}`}
-                    </p>
-                  )}
-
-                  {(!compact || !isClarification) && <div className="advisory-assistant-text">{nlg.text}</div>}
-                </div>
-
-                {isClarification && (isLatest || compact) && (
+                {isClarification && (
                     <div
                       className="clarification-box"
                       data-testid="advisory-clarification-box"
@@ -382,7 +325,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                       <div className="clarification-box-head">
                         <h4 className="clarification-title">{t("Clarification Required")}</h4>
                         {!compact && <span className="clarification-meta">
-                          {`${t("Attributes")}: ${clarification.attributes.join(", ") || t("general")} | ${t("Probe-waste guard")}: ${
+                          {`${t("Attributes")}: ${clarification.attributes.map(t).join(", ") || t("general")} | ${t("Probe-waste guard")}: ${
                             t(clarification.probe_waste_prevented ? "Protected" : "Standard")
                           }`}
                         </span>}
@@ -457,30 +400,7 @@ export const AdvisoryPane: React.FC<AdvisoryPaneProps> = ({
                   </details>
                 )}
 
-                {!compact && (turn.decision.rationale.length > 0 || turn.decision.limitations.length > 0) && (
-                  <div className="advisory-rationale-grid">
-                    {turn.decision.rationale.length > 0 && (
-                      <div className="advisory-rationale-block">
-                        <h4 className="advisory-sub-heading">{t("Decision Rationale")}</h4>
-                        <ul className="advisory-bullet-list">
-                          {turn.decision.rationale.map((item, rIdx) => (
-                            <li key={rIdx}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {turn.decision.limitations.length > 0 && (
-                      <div className="advisory-rationale-block">
-                        <h4 className="advisory-sub-heading">{t("Disclosed Limitations")}</h4>
-                        <ul className="advisory-bullet-list">
-                          {turn.decision.limitations.map((item, lIdx) => (
-                            <li key={lIdx}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
+                </div>
               </article>
             );
           })}

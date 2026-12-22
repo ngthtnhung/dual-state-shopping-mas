@@ -8,6 +8,8 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from scripts.phase1.text_utils import clean_html_text
+
 
 DEFAULT_ASPECT_DICTIONARY: dict[str, tuple[str, ...]] = {
     "display": (
@@ -168,6 +170,7 @@ class ReviewABSAAgent:
     def extract_spans(self, text: str) -> list[dict[str, Any]]:
         if not isinstance(text, str):
             raise TypeError("Review text must be a string")
+        text = clean_html_text(text)
         candidates: list[dict[str, Any]] = []
         for sentence_index, (start, end) in enumerate(_sentence_ranges(text, self._nlp)):
             sentence_text = text[start:end]

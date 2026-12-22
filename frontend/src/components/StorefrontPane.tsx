@@ -1,3 +1,4 @@
+import { Pagination } from "./ui/Pagination";
 import { useLocale } from "../i18n";
 import React, { useEffect, useMemo, useState } from "react";
 import { ApiError, apiClient } from "../api/client";
@@ -44,7 +45,7 @@ const DEFAULT_FILTERS: FilterFormState = {
 const DEFAULT_RAM_OPTIONS = [4, 8, 12, 16, 32, 64];
 const DEFAULT_STORAGE_OPTIONS = [128, 256, 512, 1024, 2048];
 const DEFAULT_DISPLAY_OPTIONS = [11.6, 13.3, 14, 15.6, 16, 17.3];
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 16;
 
 function mergeNumericOptions(facetValues: number[] | undefined, defaults: number[]): number[] {
   const merged = new Set<number>(defaults);
@@ -77,24 +78,33 @@ function formatCardPrice(price: number | null | undefined): string {
   return "Price unavailable";
 }
 
-function formatCardRating(avg: number, count: number): string {
+function formatCardRating(
+  avg: number,
+  count: number,
+  t: (label: string) => string,
+  formatNum: (value: number) => string,
+): string {
   if (!Number.isFinite(count) || count <= 0) {
-    return "No ratings";
+    return t("No ratings");
   }
   const safeAvg = Number.isFinite(avg) ? avg.toFixed(1) : "0.0";
-  return `${safeAvg} (${count.toLocaleString()})`;
+  return `${safeAvg} (${formatNum(count)})`;
 }
 
-function formatCardSpecs(item: CatalogCardDTO): string {
+export function formatCardSpecs(
+  item: Pick<CatalogCardDTO, "ram_gb" | "storage_gb" | "display_in" | "specs" | "category">,
+  t: (label: string) => string = (label) => label,
+  language: string = "en",
+): string {
   const parts: string[] = [];
   if (typeof item.ram_gb === "number" && Number.isFinite(item.ram_gb)) {
     parts.push(`${item.ram_gb} GB RAM`);
   }
   if (typeof item.storage_gb === "number" && Number.isFinite(item.storage_gb)) {
-    parts.push(`${item.storage_gb} GB Storage`);
+    parts.push(`${item.storage_gb} GB ${t("Storage")}`);
   }
   if (typeof item.display_in === "number" && Number.isFinite(item.display_in)) {
-    parts.push(`${item.display_in} in`);
+    parts.push(language === "vi" ? `${item.display_in} inch` : `${item.display_in} in`);
   }
   if (parts.length > 0) {
     return parts.join(" | ");
@@ -103,9 +113,24 @@ function formatCardSpecs(item: CatalogCardDTO): string {
     .filter(([, v]) => typeof v === "string" && v.trim().length > 0)
     .slice(0, 2);
   if (specEntries.length > 0) {
-    return specEntries.map(([k, v]) => `${k}: ${v}`).join(" | ");
+    return specEntries.map(([k, v]) => `${t(k)}: ${v}`).join(" | ");
   }
-  return item.category || "Laptop computer";
+  return item.category || t("Laptop computer");
+}
+
+function countActiveFilters(filters: FilterFormState): number {
+  let count = 0;
+  if (filters.q.trim()) count += 1;
+  if (filters.store) count += 1;
+  if (filters.category) count += 1;
+  if (filters.minPrice.trim()) count += 1;
+  if (filters.maxPrice.trim()) count += 1;
+  if (!filters.includeUnpriced) count += 1;
+  if (filters.minRating) count += 1;
+  if (filters.minRamGb) count += 1;
+  if (filters.minStorageGb) count += 1;
+  if (filters.minDisplayIn) count += 1;
+  return count;
 }
 
 function toCatalogQueryParams(filters: FilterFormState, page: number): CatalogQueryParams {
@@ -164,7 +189,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
             ? err.message
             : err instanceof Error
               ? err.message
-              : "Failed to load laptop catalog.";
+              : t("Failed to load laptop catalog.");
         setError(message);
         setLoading(false);
       });
@@ -190,10 +215,12 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const rangeEnd = total === 0 ? 0 : Math.min(total, page * PAGE_SIZE);
+  const activeFilterCount = countActiveFilters(applied);
 
   const handleApplySubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setApplied({ ...draft });
+    setFiltersOpen(false);
     setPage(1);
     setFetchVersion((v) => v + 1);
   };
@@ -205,12 +232,9 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
     setFetchVersion((v) => v + 1);
   };
 
-  const handlePrevPage = () => {
-    setPage((prev) => Math.max(1, prev - 1));
-  };
-
-  const handleNextPage = () => {
-    setPage((prev) => Math.min(totalPages, prev + 1));
+  const handlePageChange = (next: number) => {
+    document.getElementById("storefront")?.scrollIntoView();
+    setPage(next);
   };
 
   const handleImageError = (asin: string) => {
@@ -247,16 +271,16 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
             <Button type="button" size="md" variant="secondary" aria-expanded={filtersOpen}
               aria-controls="catalog-advanced-filters" data-testid="storefront-filter-toggle"
               onClick={() => setFiltersOpen((open) => !open)}>
-              {t("Filters")}
+              {activeFilterCount > 0 ? `${t("Filters")} (${activeFilterCount})` : t("Filters")}
             </Button>
-            <Button
+            {!filtersOpen && <Button
               type="submit"
               variant="primary"
               size="md"
               data-testid="storefront-filter-apply-btn"
             >
               {t("Search")}
-            </Button>
+            </Button>}
           </div>
         </div>
 
@@ -276,7 +300,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               <option value="">{t("All Stores")}</option>
               {(facets?.stores ?? []).map((entry) => (
                 <option key={entry.value} value={entry.value}>
-                  {`${entry.value} (${entry.count.toLocaleString()})`}
+                  {`${entry.value} (${number(entry.count)})`}
                 </option>
               ))}
             </select>
@@ -296,7 +320,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               <option value="">{t("All Categories")}</option>
               {(facets?.categories ?? []).map((entry) => (
                 <option key={entry.value} value={entry.value}>
-                  {`${entry.value} (${entry.count.toLocaleString()})`}
+                  {`${entry.value} (${number(entry.count)})`}
                 </option>
               ))}
             </select>
@@ -450,13 +474,13 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
             <span>{t("Include unpriced products")}</span>
           </label>
           <div className="filter-actions-group">
-            <Button type="button" variant="secondary" size="md"
+            {filtersOpen && <Button type="button" variant="secondary" size="md"
               data-testid="storefront-filter-reset-btn" onClick={handleResetFilters}>
               {t("Reset Filters")}
-            </Button>
-            <Button type="submit" variant="primary" size="md" data-testid="storefront-advanced-apply-btn">
+            </Button>}
+            {filtersOpen && <Button type="submit" variant="primary" size="md" data-testid="storefront-filter-apply-btn">
               {t("Apply Filters")}
-            </Button>
+            </Button>}
           </div>
         </div>
         </div>
@@ -470,7 +494,10 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
               ? `${number(rangeStart)}–${number(rangeEnd)} trên ${number(total)} laptop`
               : `Showing ${number(rangeStart)}-${number(rangeEnd)} of ${number(total)} laptops`}
         </span>
-        <span>{`${t("Page")} ${number(page)} / ${number(totalPages)}`}</span>
+        {!filtersOpen && (activeFilterCount > 0 || applied.sortBy !== DEFAULT_FILTERS.sortBy) &&
+          <Button type="button" variant="ghost" size="sm" data-testid="storefront-filter-reset-btn" onClick={handleResetFilters}>
+            {t("Reset Filters")}
+          </Button>}
       </div>
 
       {error && (
@@ -479,7 +506,16 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
         </div>
       )}
 
-      <div data-testid="storefront-grid" className={items.length > 0 ? "storefront-grid" : ""}>
+      <div
+        data-testid="storefront-grid"
+        aria-busy={loading}
+        className={[
+          items.length > 0 ? "storefront-grid" : "",
+          loading && items.length > 0 ? "storefront-grid--loading" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         {!loading && !error && items.length === 0 ? (
           <div className="empty-state">
             <p className="empty-state-title">{t("No laptops match your current filters.")}</p>
@@ -488,7 +524,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
             </p>
           </div>
         ) : (
-          items.map((item) => {
+          items.map((item, index) => {
             const imgSrc = item.primary_image || item.image;
             const showFallback = !imgSrc || Boolean(brokenImages[item.parent_asin]);
             const priceLabel = t(formatCardPrice(item.price));
@@ -509,7 +545,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                       <img
                         src={imgSrc!}
                         alt={item.title}
-                        loading="lazy"
+                        loading={index < 4 ? "eager" : "lazy"}
                         onError={() => handleImageError(item.parent_asin)}
                       />
                     )}
@@ -518,7 +554,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                   <div className="product-card-meta">
                     <span className="product-card-store">{item.store || t("Unknown Brand")}</span>
                     <span className="product-card-rating">
-                      {t(formatCardRating(item.average_rating, item.rating_number))}
+                      {formatCardRating(item.average_rating, item.rating_number, t, number)}
                     </span>
                   </div>
 
@@ -526,7 +562,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                     {item.title}
                   </div>
 
-                  <div className="product-card-specs">{t(formatCardSpecs(item))}</div>
+                  <div className="product-card-specs">{formatCardSpecs(item, t, language)}</div>
                 </div>
 
                 <div className="product-card-footer">
@@ -540,7 +576,7 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="primary"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSelectProduct(item.parent_asin);
@@ -555,33 +591,9 @@ export const StorefrontPane: React.FC<StorefrontPaneProps> = ({ onSelectProduct 
         )}
       </div>
 
-      <div className="pagination-bar">
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          data-testid="storefront-prev-page-btn"
-          disabled={loading || page <= 1}
-          onClick={handlePrevPage}
-        >
-          {t("Previous")}
-        </Button>
-
-        <span className="pagination-info">
-          {`${t("Page")} ${number(page)} / ${number(totalPages)}`}
-        </span>
-
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          data-testid="storefront-next-page-btn"
-          disabled={loading || page >= totalPages || total === 0}
-          onClick={handleNextPage}
-        >
-          {t("Next")}
-        </Button>
-      </div>
+      <Pagination label={t("Laptop Storefront Catalog")} page={page} totalPages={totalPages}
+        loading={loading} onChange={handlePageChange}
+        testIds={["storefront-prev-page-btn", "storefront-next-page-btn"]} />
     </section>
   );
 };

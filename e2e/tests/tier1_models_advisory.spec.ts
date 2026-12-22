@@ -33,15 +33,17 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     expect(providerIds.some((id) => id === "ollama" || id === "openai_compatible")).toBe(true);
   });
 
-  test("T1-F4-02: HeaderModelBar renders provider select, model select, switch button, and status badge", async ({
+  test("T1-F4-02: HeaderModelBar renders provider select, model select without redundant controls", async ({
     page,
   }) => {
     const monitor = attachBrowserMonitors(page);
-    await gotoApp(page, "showcase");
+    await gotoApp(page);
+    await page.locator(".chat-launcher").click();
+    await page.locator(".model-disclosure summary").click();
     await expect(page.getByTestId("model-provider-select")).toBeVisible();
     await expect(page.getByTestId("model-id-select")).toBeVisible();
-    await expect(page.getByTestId("model-switch-btn")).toBeVisible();
-    await expect(page.getByTestId("model-status-badge")).toBeVisible();
+    await expect(page.getByTestId("model-switch-btn")).toHaveCount(0);
+    await expect(page.getByTestId("model-status-badge")).toHaveCount(0);
     monitor.assertZeroErrors("T1-F4-02");
   });
 
@@ -97,8 +99,6 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     expect(turn1.turn_index).toBeGreaterThanOrEqual(0);
 
     const target = await requireAlternateModel(models, turn1.active_model);
-    await selectHeaderModel(page, target);
-
     let releaseSwitch = () => {};
     const switchGate = new Promise<void>((resolve) => { releaseSwitch = resolve; });
     await page.route("**/api/sessions/*/model", async (route) => {
@@ -110,17 +110,17 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
       (res) => res.url().includes("/model") && res.request().method() === "PATCH"
     );
     try {
-      await page.getByTestId("model-switch-btn").click();
+      await selectHeaderModel(page, target);
       await expect(page.getByTestId("advisory-send-btn")).toBeDisabled();
       await expect(page.getByTestId("advisory-reset-btn")).toBeDisabled();
-      await expect(page.getByTestId("model-id-select")).toBeDisabled();
+      await expect(page.locator(".model-disclosure")).toHaveCount(0);
     } finally {
       releaseSwitch();
     }
     const switchRes = await switchResPromise;
     expect(switchRes.status()).toBe(200);
 
-    await expect(page.getByTestId("model-status-badge")).toBeVisible();
+    await expect(page.getByTestId("model-status-badge")).toHaveCount(0);
     const turn2 = await sendAdvisoryAndWait(page, QUERY_FIXTURES.MULTI_TURN_CLARIFICATION.studentRam.followUp);
     expect(turn2.active_model.provider).toBe(target.provider);
     expect(turn2.active_model.model).toBe(target.model);
@@ -358,6 +358,8 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
     const turn = await sendAdvisoryAndWait(page, QUERY_FIXTURES.EVIDENCE_AGENTS.bothAgentsConstrained);
     const evidencePanel = page.getByTestId("advisory-evidence-panel");
     await expect(evidencePanel).toBeVisible();
+    await evidencePanel.locator(".evidence-card > summary").first().click();
+    await evidencePanel.locator(".source-list summary").first().click();
     const panelText = await evidencePanel.innerText();
     const panelLower = panelText.toLowerCase();
 
@@ -464,8 +466,7 @@ test.describe("Tier 1 — AI Models, Multi-Turn Advisory, Trace/Evidence & DOM/G
 
     const modal = page.getByTestId("product-detail-modal");
     await expect(modal).toBeVisible();
-    const modalText = await modal.innerText();
-    expect(modalText.toLowerCase()).toContain(firstRec.title.slice(0, 18).toLowerCase());
+    await expect(modal).toContainText(firstRec.title.slice(0, 18), { ignoreCase: true });
     await closeProductDetailModal(page);
     monitor.assertZeroErrors("T1-F7-06");
   });

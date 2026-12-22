@@ -4,9 +4,11 @@ import gzip
 import heapq
 import json
 import math
+import os
 import re
 import sqlite3
 import tempfile
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -19,6 +21,16 @@ from scripts.phase2.types import (
     HardConstraint,
     QueryState,
 )
+
+_CATALOG_SCHEMA_VERSION = "3"
+_CONSTRAINT_COLUMNS: dict[str, str] = {
+    "price": "price",
+    "ram": "ram_gb",
+    "storage": "storage_gb",
+    "display": "display_in",
+    "battery": "battery_hr",
+    "weight_portability": "weight_g",
+}
 
 
 _SPEC_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
@@ -36,8 +48,8 @@ _SPEC_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"(?P<value>\d+(?:\.\d+)?\s*(?:mah|wh|watt[- ]?hours?))", re.I),
     ),
     "weight_portability": (
-        re.compile(r"(?:item\s*)?weight\s*(?:is|:|-)?\s*(?P<value>\d+(?:\.\d+)?\s*(?:pounds?|lbs?|ounces?|oz|kilograms?|kg|grams?|g))", re.I),
-        re.compile(r"(?P<value>\d+(?:\.\d+)?\s*(?:pounds?|lbs?|ounces?|oz|kilograms?|kg|grams?|g))", re.I),
+        re.compile(r"(?:item\s*)?weight\s*(?:is|:|-)?\s*(?P<value>\d+(?:\.\d+)?\s*(?:pounds?|lbs?|ounces?|oz|kilograms?|kg|grams?|g)\b)", re.I),
+        re.compile(r"(?P<value>\d+(?:\.\d+)?\s*(?:pounds?|lbs?|ounces?|oz|kilograms?|kg|grams?|g)\b)", re.I),
     ),
     "storage": (
         re.compile(r"(?:hard (?:drive|disk) size|storage|ssd|hdd|emmc)\s*(?:is|:|-)?\s*(?P<value>\d+(?:\.\d+)?\s*(?:gb|tb))", re.I),
@@ -46,9 +58,9 @@ _SPEC_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
 }
 
 _DETAIL_KEYS: dict[str, tuple[str, ...]] = {
-    "display": ("screen size", "standing screen display size", "max screen resolution"),
+    "display": ("screen size", "standing screen display size", "max screen resolution", "screen resolution"),
     "ram": ("ram memory installed size", "computer memory type", "ram", "memory"),
-    "battery": ("battery", "battery life"),
+    "battery": ("battery", "battery life", "average battery life (in hours)"),
     "weight_portability": ("item weight", "weight"),
     "storage": ("hard disk size", "hard drive", "storage"),
 }
@@ -145,6 +157,8 @@ def _extract_specs(product: dict[str, Any]) -> tuple[dict[str, str], list[dict[s
 
     for field_name, text in fields:
         for attribute, patterns in _SPEC_PATTERNS.items():
+            if attribute == "display" and "dimensions" in field_name.lower():
+                continue
             for pattern in patterns:
                 for match in pattern.finditer(text):
                     value = match.group("value")
@@ -230,73 +244,214 @@ def _product_text(product: dict[str, Any]) -> str:
     return " ".join(value for _, value in _flatten(product)).casefold()
 
 
+def _token_text(search_text: str) -> str:
+    tokens = dict.fromkeys(re.findall(r"[a-z0-9]+", search_text))
+    return f" {' '.join(tokens)} " if tokens else " "
+
+
 class CatalogProfiler:
     """Retrieve products and profile metadata coverage and value diversity."""
 
-    def __init__(self, catalog_path: str | Path, *, max_candidates: int = 40) -> None:
+    def __init__(
+        self,
+        catalog_path: str | Path,
+        *,
+        max_candidates: int = 40,
+        index_path: str | Path | None = None,
+    ) -> None:
         self.catalog_path = Path(catalog_path)
         if max_candidates < 1:
             raise ValueError("max_candidates must be greater than zero")
         self.max_candidates = max_candidates
+        self.index_path = Path(index_path) if index_path is not None else None
         self._index_directory: tempfile.TemporaryDirectory[str] | None = None
+        self._active_db_path: Path | None = None
         self._index: sqlite3.Connection | None = None
         self.index_build_seconds = 0.0
 
+    @property
+    def active_db_path(self) -> Path | None:
+        return self._active_db_path
+
+    def open_readonly_connection(self) -> sqlite3.Connection | None:
+        """Open a thread-safe read-only connection when backed by an on-disk SQLite file."""
+        if self._active_db_path is None or not self._active_db_path.is_file():
+            return None
+        uri = f"{self._active_db_path.resolve().as_uri()}?mode=ro"
+        return sqlite3.connect(uri, uri=True, check_same_thread=False)
+
     def close(self) -> None:
         if self._index is not None:
-            self._index.close()
+            try:
+                self._index.close()
+            except sqlite3.Error:
+                pass
             self._index = None
+        self._active_db_path = None
         if self._index_directory is not None:
-            self._index_directory.cleanup()
+            try:
+                self._index_directory.cleanup()
+            except OSError:
+                pass
             self._index_directory = None
 
     def __del__(self) -> None:
-        self.close()
+        try:
+            self.close()
+        except Exception:
+            pass
 
-    def _ensure_index(self) -> sqlite3.Connection:
-        if self._index is not None:
-            return self._index
-        started = time.perf_counter()
-        if self.catalog_path.stat().st_size >= 16 * 1024 * 1024:
-            self._index_directory = tempfile.TemporaryDirectory(prefix="phase2-catalog-")
-            index_path = Path(self._index_directory.name) / "catalog.sqlite"
-            database = sqlite3.connect(index_path)
-        else:
-            database = sqlite3.connect(":memory:")
+    @staticmethod
+    def _is_index_valid(path: Path, expected_meta: dict[str, str]) -> bool:
+        conn: sqlite3.Connection | None = None
+        try:
+            conn = sqlite3.connect(path)
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            if not {"meta", "products", "products_fts"}.issubset(tables):
+                return False
+            meta_rows = dict(conn.execute("SELECT key, value FROM meta").fetchall())
+            if any(meta_rows.get(k) != v for k, v in expected_meta.items()):
+                return False
+            expected_count = int(meta_rows.get("row_count", "-1"))
+            if expected_count <= 0:
+                return False
+            qc_rows = conn.execute("PRAGMA quick_check(1)").fetchall()
+            if qc_rows != [("ok",)]:
+                return False
+            count_row = conn.execute("SELECT COUNT(*) FROM products").fetchone()
+            actual_count = int(count_row[0]) if count_row is not None else -1
+            return actual_count == expected_count
+        except (sqlite3.Error, ValueError):
+            return False
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def _build_index_into(
+        self, database: sqlite3.Connection, expected_meta: dict[str, str]
+    ) -> int:
         database.execute("PRAGMA journal_mode = OFF")
         database.execute("PRAGMA synchronous = OFF")
+        database.execute("PRAGMA temp_store = MEMORY")
+        database.execute(
+            "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
         database.execute(
             "CREATE TABLE products ("
             "id INTEGER PRIMARY KEY, parent_asin TEXT, product_json TEXT NOT NULL, "
-            "specs_json TEXT NOT NULL, search_text TEXT NOT NULL, "
-            "rating REAL, price REAL)"
+            "specs_json TEXT NOT NULL, search_text TEXT NOT NULL, token_text TEXT NOT NULL, "
+            "rating REAL, price REAL, "
+            "ram_gb REAL, storage_gb REAL, display_in REAL, battery_hr REAL, weight_g REAL)"
         )
         database.execute(
             "CREATE VIRTUAL TABLE products_fts USING fts5(search_text, tokenize='unicode61')"
         )
         rows: list[tuple[Any, ...]] = []
-        try:
-            for product in _iter_records(self.catalog_path):
-                specs, _ = _extract_specs(product)
-                search_text = _product_text(product)
-                rows.append(
-                    (
-                        product.get("parent_asin"),
-                        json.dumps(product, ensure_ascii=True),
-                        json.dumps(specs, ensure_ascii=True),
-                        search_text,
-                        product.get("average_rating"),
-                        product.get("price") if isinstance(product.get("price"), (int, float)) else None,
-                    )
+        inserted_count = 0
+        for product in _iter_records(self.catalog_path):
+            specs, _ = _extract_specs(product)
+            search_text = _product_text(product)
+            token_text = _token_text(search_text)
+            price_val = (
+                float(product["price"])
+                if isinstance(product.get("price"), (int, float))
+                else None
+            )
+            cand = CandidateProfile(product, specs, [], 0.0)
+            rows.append(
+                (
+                    product.get("parent_asin"),
+                    json.dumps(product, ensure_ascii=True),
+                    json.dumps(specs, ensure_ascii=True),
+                    search_text,
+                    token_text,
+                    product.get("average_rating"),
+                    price_val,
+                    _numeric_spec(cand, "ram"),
+                    _numeric_spec(cand, "storage"),
+                    _numeric_spec(cand, "display"),
+                    _numeric_spec(cand, "battery"),
+                    _numeric_spec(cand, "weight_portability"),
                 )
-                if len(rows) >= 256:
-                    self._insert_index_rows(database, rows)
-                    rows.clear()
-            if rows:
+            )
+            inserted_count += 1
+            if len(rows) >= 256:
                 self._insert_index_rows(database, rows)
-            database.commit()
+                rows.clear()
+        if rows:
+            self._insert_index_rows(database, rows)
+        meta_items = [*expected_meta.items(), ("row_count", str(inserted_count))]
+        database.executemany(
+            "INSERT INTO meta (key, value) VALUES (?, ?)",
+            meta_items,
+        )
+        database.commit()
+        return inserted_count
+
+    def _ensure_index(self) -> sqlite3.Connection:
+        if self._index is not None:
+            return self._index
+        started = time.perf_counter()
+        st = self.catalog_path.stat()
+        expected_meta = {
+            "schema_version": _CATALOG_SCHEMA_VERSION,
+            "source_size": str(st.st_size),
+            "source_mtime_ns": str(st.st_mtime_ns),
+        }
+
+        if self.index_path is not None:
+            if self.index_path.is_file() and self._is_index_valid(self.index_path, expected_meta):
+                database = sqlite3.connect(self.index_path, check_same_thread=False)
+                self._active_db_path = self.index_path
+                self._index = database
+                self.index_build_seconds = time.perf_counter() - started
+                return database
+
+            self.index_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = self.index_path.with_name(
+                f"{self.index_path.name}.tmp.{os.getpid()}.{threading.get_ident()}"
+            )
+            if tmp_path.exists():
+                tmp_path.unlink()
+            build_conn: sqlite3.Connection | None = None
+            try:
+                build_conn = sqlite3.connect(tmp_path)
+                self._build_index_into(build_conn, expected_meta)
+                build_conn.close()
+                build_conn = None
+                os.replace(tmp_path, self.index_path)
+            except Exception:
+                if build_conn is not None:
+                    build_conn.close()
+                if tmp_path.exists():
+                    tmp_path.unlink(missing_ok=True)
+                raise
+
+            database = sqlite3.connect(self.index_path, check_same_thread=False)
+            self._active_db_path = self.index_path
+            self._index = database
+            self.index_build_seconds = time.perf_counter() - started
+            return database
+
+        if st.st_size >= 16 * 1024 * 1024:
+            self._index_directory = tempfile.TemporaryDirectory(prefix="phase2-catalog-")
+            temp_index_path = Path(self._index_directory.name) / "catalog.sqlite"
+            database = sqlite3.connect(temp_index_path, check_same_thread=False)
+            self._active_db_path = temp_index_path
+        else:
+            database = sqlite3.connect(":memory:", check_same_thread=False)
+            self._active_db_path = None
+
+        try:
+            self._build_index_into(database, expected_meta)
         except Exception:
             database.close()
+            self._active_db_path = None
             if self._index_directory is not None:
                 self._index_directory.cleanup()
                 self._index_directory = None
@@ -315,8 +470,9 @@ class CatalogProfiler:
     ) -> None:
         database.executemany(
             "INSERT INTO products "
-            "(parent_asin, product_json, specs_json, search_text, rating, price) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "(parent_asin, product_json, specs_json, search_text, token_text, rating, price, "
+            "ram_gb, storage_gb, display_in, battery_hr, weight_g) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             rows,
         )
         last_id = database.execute("SELECT last_insert_rowid()").fetchone()[0]
@@ -329,48 +485,94 @@ class CatalogProfiler:
             ],
         )
 
-    def retrieve(self, query: QueryState) -> CatalogState:
+    def retrieve(
+        self,
+        query: QueryState,
+        *,
+        conn: sqlite3.Connection | None = None,
+    ) -> CatalogState:
         terms = QueryAnalyzer.search_terms(query.text)
         if not terms:
             raise RuntimeError(
                 "Catalog retrieval requires at least one recognized query term"
             )
-        database = self._ensure_index()
-        match_query = " OR ".join(f'"{term.replace(chr(34), chr(34) * 2)}"' for term in terms)
-        match_count_sql = " + ".join(
-            "CASE WHEN instr(p.search_text, ?) > 0 THEN 1 ELSE 0 END"
-            for _ in terms
-        )
+        database = conn if conn is not None else self._ensure_index()
+
+        where_clauses = ["products_fts MATCH ?"]
+        where_params: list[Any] = [
+            " OR ".join(f'"{term.replace(chr(34), chr(34) * 2)}"' for term in terms)
+        ]
+        eq_checks: list[tuple[int, float]] = []
+        col_index_map = {
+            "price": 0,
+            "ram_gb": 1,
+            "storage_gb": 2,
+            "display_in": 3,
+            "battery_hr": 4,
+            "weight_g": 5,
+        }
+        unsatisfiable = False
+        for item in query.hard_constraints:
+            col = _CONSTRAINT_COLUMNS.get(item.attribute)
+            if col is None:
+                unsatisfiable = True
+                break
+            if item.operator == "gte":
+                where_clauses.append(f"p.{col} IS NOT NULL AND p.{col} >= ?")
+                where_params.append(item.value)
+            elif item.operator == "lte":
+                where_clauses.append(f"p.{col} IS NOT NULL AND p.{col} <= ?")
+                where_params.append(item.value)
+            else:
+                margin = max(abs(item.value) * 0.04, 0.2)
+                where_clauses.append(f"p.{col} IS NOT NULL AND p.{col} >= ? AND p.{col} <= ?")
+                where_params.append(item.value - margin)
+                where_params.append(item.value + margin)
+                eq_checks.append((col_index_map[col], item.value))
+
         best: list[tuple[float, str, int]] = []
         matched_count = 0
-        cursor = database.execute(
-            "SELECT p.id, p.parent_asin, p.specs_json, p.rating, p.price, "
-            f"({match_count_sql}) AS matched_terms "
-            "FROM products_fts AS f "
-            "JOIN products AS p ON p.id = f.rowid "
-            "WHERE products_fts MATCH ?",
-            [*terms, match_query],
-        )
-        for row_id, parent_asin, specs_json, rating, price, matched_terms in cursor:
-            if not matched_terms:
-                continue
-            candidate = CandidateProfile(
-                {"price": price, "parent_asin": parent_asin},
-                json.loads(specs_json),
-                [],
-                0.0,
+
+        if not unsatisfiable:
+            match_count_sql = " + ".join(
+                "CASE WHEN instr(p.token_text, ?) > 0 THEN 1 ELSE 0 END"
+                for _ in terms
             )
-            if not all(_satisfies(candidate, item) for item in query.hard_constraints):
-                continue
-            matched_count += 1
-            lexical = matched_terms / len(terms) if terms else 0.0
-            rating_score = float(rating) / 5 if isinstance(rating, (int, float)) else 0.0
-            retrieval_score = lexical * 0.85 + rating_score * 0.15
-            heap_item = (retrieval_score, str(parent_asin or ""), int(row_id))
-            if len(best) < self.max_candidates:
-                heapq.heappush(best, heap_item)
-            elif heap_item > best[0]:
-                heapq.heapreplace(best, heap_item)
+            token_params = [f" {term} " for term in terms]
+            where_sql = " AND ".join(where_clauses)
+            cursor = database.execute(
+                "SELECT p.id, p.parent_asin, p.rating, "
+                "p.price, p.ram_gb, p.storage_gb, p.display_in, p.battery_hr, p.weight_g, "
+                f"({match_count_sql}) AS matched_terms "
+                "FROM products_fts AS f "
+                "JOIN products AS p ON p.id = f.rowid "
+                f"WHERE {where_sql}",
+                [*token_params, *where_params],
+            )
+            for row in cursor:
+                matched_terms = row[9]
+                if not matched_terms:
+                    continue
+                if eq_checks:
+                    num_vals = row[3:9]
+                    if not all(
+                        num_vals[idx] is not None
+                        and math.isclose(float(num_vals[idx]), target, rel_tol=0.03, abs_tol=0.1)
+                        for idx, target in eq_checks
+                    ):
+                        continue
+                row_id = row[0]
+                parent_asin = row[1]
+                rating = row[2]
+                matched_count += 1
+                lexical = matched_terms / len(terms) if terms else 0.0
+                rating_score = float(rating) / 5 if isinstance(rating, (int, float)) else 0.0
+                retrieval_score = lexical * 0.85 + rating_score * 0.15
+                heap_item = (retrieval_score, str(parent_asin or ""), int(row_id))
+                if len(best) < self.max_candidates:
+                    heapq.heappush(best, heap_item)
+                elif heap_item > best[0]:
+                    heapq.heapreplace(best, heap_item)
 
         candidates: list[CandidateProfile] = []
         for retrieval_score, _, row_id in sorted(best, reverse=True):

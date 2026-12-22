@@ -336,7 +336,9 @@ test.describe("Tier 1 — Storefront Catalog, Search/Filters & Product Detail (F
     let releaseAnalysis = () => {};
     const analysisGate = new Promise<void>((resolve) => { releaseAnalysis = resolve; });
     await page.route(
-      (url) => url.pathname.endsWith(`/api/catalog/${PRODUCT_FIXTURES.PRICED_RICH.parentAsin}`) &&
+      (url) =>
+        (url.pathname.endsWith(`/api/catalog/${PRODUCT_FIXTURES.PRICED_RICH.parentAsin}/reviews`) ||
+          url.pathname.endsWith(`/api/catalog/${PRODUCT_FIXTURES.PRICED_RICH.parentAsin}`)) &&
         url.searchParams.get("analyze_absa") === "true",
       async (route) => {
         await analysisGate;

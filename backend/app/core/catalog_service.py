@@ -1,17 +1,18 @@
 from __future__ import annotations
 
-import concurrent.futures
 import json
 import re
+import sqlite3
 import threading
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from scripts.phase2.catalog_profiler import CatalogProfiler, _numeric_spec
+from scripts.phase1.text_utils import clean_html_text
+from scripts.phase2.catalog_profiler import CatalogProfiler
 from scripts.phase2.query_analyzer import QueryAnalyzer
-from scripts.phase2.types import CandidateProfile, CatalogState, QueryState
+from scripts.phase2.types import CatalogState, QueryState
 
 _MOJIBAKE_MARKERS = ("Ã", "â€", "Â")
 _CP1252_RUN_RE = re.compile(
@@ -51,25 +52,30 @@ def sanitize_text(value: str) -> str:
     return repaired
 
 
+def clean_catalog_text(value: str) -> str:
+    """Repair mojibake and strip raw HTML tags/entities from catalog strings."""
+    return clean_html_text(sanitize_text(value))
+
+
 def _format_detail_value(key: str, value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, str):
-        return sanitize_text(value.strip())
+        return clean_catalog_text(value.strip())
     if isinstance(value, dict):
         parts: list[str] = []
         is_rank = "rank" in key.casefold()
         for subk, subv in value.items():
-            subk_clean = sanitize_text(re.sub(r"\s+", " ", str(subk)).strip())
+            subk_clean = clean_catalog_text(re.sub(r"\s+", " ", str(subk)).strip())
             if isinstance(subv, int) and is_rank:
                 parts.append(f"{subk_clean}: #{subv}")
             else:
-                subv_clean = sanitize_text(str(subv).strip())
+                subv_clean = clean_catalog_text(str(subv).strip())
                 parts.append(f"{subk_clean}: {subv_clean}")
         return "; ".join(part for part in parts if part)
     if isinstance(value, list):
         items = [
-            sanitize_text(str(item).strip())
+            clean_catalog_text(str(item).strip())
             for item in value
             if item is not None and str(item).strip()
         ]
@@ -90,7 +96,7 @@ def sanitize_details(details: Any) -> dict[str, str]:
         return {}
     buckets: dict[str, tuple[str, list[str]]] = {}
     for raw_key, raw_val in details.items():
-        clean_key = sanitize_text(re.sub(r"\s+", " ", str(raw_key)).strip())
+        clean_key = clean_catalog_text(re.sub(r"\s+", " ", str(raw_key)).strip())
         if not clean_key:
             continue
         folded = clean_key.casefold()
@@ -133,7 +139,7 @@ def _pick_primary_image(images: Any) -> str | None:
 
 def _clean_str_list(values: Any) -> list[str]:
     if isinstance(values, str):
-        text = sanitize_text(values.strip())
+        text = clean_catalog_text(values.strip())
         return [text] if text else []
     if not isinstance(values, list):
         return []
@@ -141,7 +147,7 @@ def _clean_str_list(values: Any) -> list[str]:
     for item in values:
         if item is None:
             continue
-        text = sanitize_text(str(item).strip())
+        text = clean_catalog_text(str(item).strip())
         if text:
             cleaned.append(text)
     return cleaned
@@ -218,14 +224,29 @@ class _CatalogEntry:
 class CatalogService:
     """Thread-safe storefront catalog service and CatalogProfiler wrapper."""
 
-    def __init__(self, catalog_path: str | Path, *, max_candidates: int = 40) -> None:
+    def __init__(
+        self,
+        catalog_path: str | Path,
+        *,
+        max_candidates: int = 40,
+        index_path: str | Path | None = None,
+    ) -> None:
         self.catalog_path = Path(catalog_path)
         self.max_candidates = max_candidates
-        self._profiler = CatalogProfiler(self.catalog_path, max_candidates=max_candidates)
+        self.index_path = Path(index_path) if index_path is not None else None
+        self._profiler = CatalogProfiler(
+            self.catalog_path,
+            max_candidates=max_candidates,
+            index_path=self.index_path,
+        )
         self._sqlite_lock = threading.RLock()
         self._lifecycle_lock = threading.RLock()
-        self._executor: concurrent.futures.ThreadPoolExecutor | None = None
+        self._ro_lock = threading.Lock()
+        self._ro_connections: list[sqlite3.Connection] = []
+        self._thread_local = threading.local()
+        self._generation: int = 0
         self._entries: list[_CatalogEntry] = []
+        self._entries_by_sort: dict[str, list[_CatalogEntry]] = {}
         self._entry_by_asin: dict[str, _CatalogEntry] = {}
         self._facets: CatalogFacets = CatalogFacets(
             total_products=0,
@@ -257,34 +278,24 @@ class CatalogService:
         with self._lifecycle_lock:
             if self._ready:
                 return
-            self._executor = concurrent.futures.ThreadPoolExecutor(
-                max_workers=1, thread_name_prefix="catalog-sqlite"
-            )
-            try:
-                future = self._executor.submit(self._startup_on_worker)
-                future.result()
-                self._ready = True
-            except Exception:
-                self._executor.shutdown(wait=True)
-                self._executor = None
-                raise
-
-    def _startup_on_worker(self) -> None:
-        with self._sqlite_lock:
-            try:
-                self._profiler.prepare()
-                db = self._profiler._ensure_index()
-                self._populate_from_db(db)
-            except Exception:
-                self._profiler.close()
-                raise
+            with self._sqlite_lock:
+                try:
+                    self._profiler.prepare()
+                    db = self._profiler._ensure_index()
+                    self._populate_from_db(db)
+                    self._generation += 1
+                    self._ready = True
+                except Exception:
+                    self._profiler.close()
+                    raise
 
     def _populate_from_db(self, db: Any) -> None:
         cursor = db.execute(
-            "SELECT id, parent_asin, product_json, specs_json, rating, price FROM products"
+            "SELECT id, parent_asin, product_json, specs_json, rating, price, "
+            "ram_gb, storage_gb, display_in, battery_hr, weight_g FROM products"
         )
 
-        raw_rows: list[tuple[int, str, dict[str, Any], dict[str, str], float, float | None]] = []
+        raw_rows: list[tuple[Any, ...]] = []
         store_variants: dict[str, Counter[str]] = {}
         category_counts: Counter[str] = Counter()
         ram_counts: Counter[int] = Counter()
@@ -295,13 +306,25 @@ class CatalogService:
         price_min: float | None = None
         price_max: float | None = None
 
-        for row_id, parent_asin_col, product_json, specs_json, rating_col, price_col in cursor:
+        for (
+            row_id,
+            parent_asin_col,
+            product_json,
+            specs_json,
+            rating_col,
+            price_col,
+            ram_col,
+            storage_col,
+            display_col,
+            battery_col,
+            weight_col,
+        ) in cursor:
             product = json.loads(product_json)
             specs = json.loads(specs_json)
             parent_asin = str(parent_asin_col or product.get("parent_asin") or "")
             raw_store = product.get("store")
             if isinstance(raw_store, str) and raw_store.strip():
-                clean_store = sanitize_text(raw_store.strip())
+                clean_store = clean_catalog_text(raw_store.strip())
                 store_variants.setdefault(clean_store.casefold(), Counter())[clean_store] += 1
             raw_rows.append(
                 (
@@ -311,6 +334,11 @@ class CatalogService:
                     specs,
                     float(rating_col) if isinstance(rating_col, (int, float)) else 0.0,
                     float(price_col) if isinstance(price_col, (int, float)) else None,
+                    float(ram_col) if isinstance(ram_col, (int, float)) else None,
+                    float(storage_col) if isinstance(storage_col, (int, float)) else None,
+                    float(display_col) if isinstance(display_col, (int, float)) else None,
+                    float(battery_col) if isinstance(battery_col, (int, float)) else None,
+                    float(weight_col) if isinstance(weight_col, (int, float)) else None,
                 )
             )
 
@@ -328,12 +356,24 @@ class CatalogService:
         entries: list[_CatalogEntry] = []
         entry_by_asin: dict[str, _CatalogEntry] = {}
 
-        for row_id, parent_asin, product, specs, rating_val, price_val in raw_rows:
+        for (
+            row_id,
+            parent_asin,
+            product,
+            specs,
+            rating_val,
+            price_val,
+            ram_gb,
+            storage_gb,
+            display_in,
+            battery_hr,
+            weight_g,
+        ) in raw_rows:
             raw_store = product.get("store")
             store_key = ""
             store_label: str | None = None
             if isinstance(raw_store, str) and raw_store.strip():
-                clean_store = sanitize_text(raw_store.strip())
+                clean_store = clean_catalog_text(raw_store.strip())
                 store_key = clean_store.casefold()
                 store_label = canonical_store_map.get(store_key, clean_store)
 
@@ -348,13 +388,6 @@ class CatalogService:
             else:
                 unpriced_count += 1
 
-            cand = CandidateProfile(product, specs, [], 0.0)
-            ram_gb = _numeric_spec(cand, "ram")
-            storage_gb = _numeric_spec(cand, "storage")
-            display_in = _numeric_spec(cand, "display")
-            battery_hr = _numeric_spec(cand, "battery")
-            weight_g = _numeric_spec(cand, "weight_portability")
-
             if ram_gb is not None and 1 <= ram_gb <= 512 and ram_gb.is_integer():
                 ram_counts[int(ram_gb)] += 1
             if storage_gb is not None and storage_gb >= 16 and storage_gb.is_integer():
@@ -362,7 +395,7 @@ class CatalogService:
             if display_in is not None and 8.0 <= display_in <= 24.0:
                 display_counts[round(display_in, 1)] += 1
 
-            title = sanitize_text(str(product.get("title") or "").strip())
+            title = clean_catalog_text(str(product.get("title") or "").strip())
             rating_number_raw = product.get("rating_number")
             rating_number = int(rating_number_raw) if isinstance(rating_number_raw, (int, float)) else 0
             primary_image = _pick_primary_image(product.get("images"))
@@ -409,14 +442,40 @@ class CatalogService:
                 entry_by_asin[parent_asin] = entry
 
         self._entries = entries
+        self._entries_by_sort = {
+            "rating": sorted(
+                entries,
+                key=lambda e: (-e.card.average_rating, -e.card.rating_number, e.card.parent_asin),
+            ),
+            "reviews": sorted(
+                entries,
+                key=lambda e: (-e.card.rating_number, -e.card.average_rating, e.card.parent_asin),
+            ),
+            "price_asc": sorted(
+                entries,
+                key=lambda e: (
+                    e.card.price is None,
+                    e.card.price if e.card.price is not None else 0.0,
+                    -e.card.average_rating,
+                    e.card.parent_asin,
+                ),
+            ),
+            "price_desc": sorted(
+                entries,
+                key=lambda e: (
+                    e.card.price is None,
+                    -(e.card.price if e.card.price is not None else 0.0),
+                    -e.card.average_rating,
+                    e.card.parent_asin,
+                ),
+            ),
+        }
         self._entry_by_asin = entry_by_asin
 
         top_stores = [
             {"value": name, "count": count}
             for name, count in store_totals[:30]
         ]
-        # Exclude overly broad root categories in favor of informative branches if needed,
-        # while keeping all categories sorted by count.
         top_categories = [
             {"value": name, "count": count}
             for name, count in category_counts.most_common(30)
@@ -438,30 +497,51 @@ class CatalogService:
             display_options_in=common_display,
         )
 
+    def _close_ro_connections(self) -> None:
+        with self._ro_lock:
+            conns = self._ro_connections
+            self._ro_connections = []
+        for conn in conns:
+            try:
+                conn.close()
+            except sqlite3.Error:
+                pass
+
+    def _get_thread_ro_conn(self) -> sqlite3.Connection | None:
+        gen = self._generation
+        if getattr(self._thread_local, "generation", None) == gen:
+            cached = getattr(self._thread_local, "conn", None)
+            if cached is not None:
+                return cached
+        conn = self._profiler.open_readonly_connection()
+        if conn is None:
+            return None
+        with self._ro_lock:
+            if self._generation != gen:
+                conn.close()
+                return None
+            self._ro_connections.append(conn)
+        self._thread_local.generation = gen
+        self._thread_local.conn = conn
+        return conn
+
     def shutdown(self) -> None:
         with self._lifecycle_lock:
-            executor = self._executor
-            self._executor = None
             self._ready = False
-            if executor is not None:
-                try:
-                    future = executor.submit(self._shutdown_on_worker)
-                    future.result(timeout=30.0)
-                finally:
-                    executor.shutdown(wait=True)
+            self._generation += 1
+            self._close_ro_connections()
+            with self._sqlite_lock:
+                self._profiler.close()
             self._entries = []
+            self._entries_by_sort = {}
             self._entry_by_asin = {}
 
-    def _shutdown_on_worker(self) -> None:
-        with self._sqlite_lock:
-            self._profiler.close()
-
-    def _ensure_ready(self) -> concurrent.futures.ThreadPoolExecutor:
+    def _ensure_ready(self) -> None:
+        if self._ready:
+            return
         with self._lifecycle_lock:
-            if not self._ready or self._executor is None:
+            if not self._ready:
                 self.startup()
-            assert self._executor is not None
-            return self._executor
 
     def get_facets(self) -> CatalogFacets:
         self._ensure_ready()
@@ -498,8 +578,36 @@ class CatalogService:
         store_filter = store.strip().casefold() if store and store.strip() else None
         cat_filter = category.strip().casefold() if category and category.strip() else None
 
+        ordered = self._entries_by_sort.get(sort_by) or self._entries_by_sort.get("rating", self._entries)
+        has_filters = any(
+            (
+                bool(tokens),
+                store_filter is not None,
+                cat_filter is not None,
+                min_price is not None,
+                max_price is not None,
+                not include_unpriced,
+                min_rating is not None,
+                min_ram_gb is not None,
+                min_storage_gb is not None,
+                min_display_in is not None,
+            )
+        )
+
+        start = (page - 1) * page_size
+        end = start + page_size
+
+        if not has_filters:
+            return CatalogPage(
+                items=[entry.card for entry in ordered[start:end]],
+                total=len(ordered),
+                page=page,
+                page_size=page_size,
+                facets=self._facets,
+            )
+
         matched: list[CatalogCard] = []
-        for entry in self._entries:
+        for entry in ordered:
             card = entry.card
             if store_filter and entry.store_key != store_filter:
                 continue
@@ -525,52 +633,49 @@ class CatalogService:
                 continue
             matched.append(card)
 
-        if sort_by == "reviews":
-            matched.sort(key=lambda c: (-c.rating_number, -c.average_rating, c.parent_asin))
-        elif sort_by == "price_asc":
-            matched.sort(key=lambda c: (c.price is None, c.price if c.price is not None else 0.0, -c.average_rating, c.parent_asin))
-        elif sort_by == "price_desc":
-            matched.sort(key=lambda c: (c.price is None, -(c.price if c.price is not None else 0.0), -c.average_rating, c.parent_asin))
-        else:
-            matched.sort(key=lambda c: (-c.average_rating, -c.rating_number, c.parent_asin))
-
-        total = len(matched)
-        start = (page - 1) * page_size
-        end = start + page_size
         return CatalogPage(
             items=matched[start:end],
-            total=total,
+            total=len(matched),
             page=page,
             page_size=page_size,
             facets=self._facets,
         )
 
     def get_product(self, parent_asin: str) -> ProductDetail | None:
-        with self._lifecycle_lock:
-            executor = self._ensure_ready()
-            entry = self._entry_by_asin.get(parent_asin)
-            if entry is None:
-                return None
-            future = executor.submit(self._fetch_product_on_worker, entry.rowid, entry.card)
-        return future.result()
+        self._ensure_ready()
+        entry = self._entry_by_asin.get(parent_asin)
+        if entry is None:
+            return None
+        return self._fetch_product_row(entry.rowid, entry.card)
 
-    def _fetch_product_on_worker(self, rowid: int, card: CatalogCard) -> ProductDetail | None:
-        with self._sqlite_lock:
-            db = self._profiler._ensure_index()
-            row = db.execute(
+    def _fetch_product_row(self, rowid: int, card: CatalogCard) -> ProductDetail | None:
+        ro_conn = self._get_thread_ro_conn()
+        if ro_conn is not None:
+            row = ro_conn.execute(
                 "SELECT product_json, specs_json FROM products WHERE id = ?",
                 (rowid,),
             ).fetchone()
-            if row is None:
-                return None
-            product = json.loads(row[0])
-            specs = json.loads(row[1])
+        else:
+            with self._sqlite_lock:
+                db = self._profiler._ensure_index()
+                row = db.execute(
+                    "SELECT product_json, specs_json FROM products WHERE id = ?",
+                    (rowid,),
+                ).fetchone()
+        if row is None:
+            return None
+        product = json.loads(row[0])
+        specs = json.loads(row[1])
 
         images = [
             img for img in (product.get("images") or []) if isinstance(img, dict)
         ]
         raw_main_cat = product.get("main_category")
-        main_category = sanitize_text(raw_main_cat.strip()) if isinstance(raw_main_cat, str) and raw_main_cat.strip() else None
+        main_category = (
+            clean_catalog_text(raw_main_cat.strip())
+            if isinstance(raw_main_cat, str) and raw_main_cat.strip()
+            else None
+        )
 
         return ProductDetail(
             parent_asin=card.parent_asin,
@@ -590,18 +695,16 @@ class CatalogService:
         )
 
     def retrieve_for_query(self, query_state: QueryState) -> CatalogState:
-        with self._lifecycle_lock:
-            executor = self._ensure_ready()
-            if not QueryAnalyzer.search_terms(query_state.text):
-                return CatalogState(
-                    candidates=[],
-                    preliminary_candidate_count=0,
-                    completeness={},
-                    entropy={},
-                )
-            future = executor.submit(self._retrieve_on_worker, query_state)
-        return future.result()
-
-    def _retrieve_on_worker(self, query_state: QueryState) -> CatalogState:
+        self._ensure_ready()
+        if not QueryAnalyzer.search_terms(query_state.text):
+            return CatalogState(
+                candidates=[],
+                preliminary_candidate_count=0,
+                completeness={},
+                entropy={},
+            )
+        ro_conn = self._get_thread_ro_conn()
+        if ro_conn is not None:
+            return self._profiler.retrieve(query_state, conn=ro_conn)
         with self._sqlite_lock:
             return self._profiler.retrieve(query_state)

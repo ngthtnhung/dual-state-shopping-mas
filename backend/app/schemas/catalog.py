@@ -121,3 +121,13 @@ class ProductDetailResponseDTO(BaseModel):
     reviews: list[ReviewItemDTO] = Field(default_factory=list)
     reviews_total: int = Field(default=0, ge=0)
     absa_summary: list[AspectSummaryDTO] = Field(default_factory=list)
+
+
+class ProductReviewsResponseDTO(BaseModel):
+    parent_asin: str
+    reviews: list[ReviewItemDTO] = Field(default_factory=list)
+    reviews_total: int = Field(default=0, ge=0)
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=10, ge=1, le=100)
+    absa_summary: list[AspectSummaryDTO] = Field(default_factory=list)
+    absa_analyzed: bool = False

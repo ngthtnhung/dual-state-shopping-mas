@@ -12,6 +12,7 @@ By conditioning orchestration on both states simultaneously, the system chooses 
 ## Table of Contents
 
 - [Overview](#overview)
+- [Key Experimental Results](#key-experimental-results)
 - [Web Showcase Application](#web-showcase-application)
 - [System Architecture](#system-architecture)
   - [Execution Loop & Routing Gates](#execution-loop--routing-gates)
@@ -19,12 +20,12 @@ By conditioning orchestration on both states simultaneously, the system chooses 
 - [Repository Structure & Module Directory](#repository-structure--module-directory)
 - [Prerequisites & Input Requirements](#prerequisites--input-requirements)
   - [Software Requirements](#software-requirements)
-  - [Required Input Datasets](#required-input-datasets)
+  - [Required Input Datasets & Download Links](#required-input-datasets--download-links)
 - [Installation](#installation)
 - [Usage by Phase](#usage-by-phase)
   - [Phase 1: Data Preparation & SetFit ABSA Training](#phase-1-data-preparation--setfit-absa-training)
   - [Phase 2: Dual-Conditioned MAS Pipeline & Routing Calibration](#phase-2-dual-conditioned-mas-pipeline--routing-calibration)
-  - [Phase 3: Multi-System Benchmark with Local LLM & Simulated Users](#phase-3-multi-system-benchmark-with-local-llm--simulated-users)
+  - [Phase 3: Multi-System Benchmark (Llama 3 & GPT-6.2 Sol)](#phase-3-multi-system-benchmark-llama-3--gpt-62-sol)
   - [Phase 4: Response Annotation Workbook & Statistical Analysis Tooling](#phase-4-response-annotation-workbook--statistical-analysis-tooling)
 - [Testing](#testing)
 - [Data Sources & Citations](#data-sources--citations)
@@ -40,8 +41,27 @@ This repository implements a 4-phase experimental framework:
 
 - **[Phase 1](#phase-1-data-preparation--setfit-absa-training)** prepares Amazon laptop and VACOS data and trains the SetFit sentiment model.
 - **[Phase 2](#phase-2-dual-conditioned-mas-pipeline--routing-calibration)** implements adaptive routing and threshold calibration across four query-catalog strata.
-- **[Phase 3](#phase-3-multi-system-benchmark-with-local-llm--simulated-users)** compares five architectures using Ollama or an OpenAI-compatible provider and review-grounded simulated users.
-- **[Phase 4](./scripts/phase4/README.md)** validates the completed response annotations, computes paired exact McNemar tests, and reproduces the matched ablation figures.
+- **[Phase 3](#phase-3-multi-system-benchmark-llama-3--gpt-62-sol)** compares five architectures (`B1`–`B4`, `Ours`) and four matched ablation configurations across two model configurations — local `llama3:latest` (Ollama) and `GPT-6.2 Sol` (OpenAI API) — with review-grounded simulated users.
+- **[Phase 4](./scripts/phase4/README.md)** validates the manually annotated response sets (400 records per configuration), computes paired exact McNemar tests with Holm-Bonferroni adjustment, and reproduces all thesis figures.
+
+---
+
+## Key Experimental Results
+
+All five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20 per stratum) under two model configurations: **Llama 3** (`llama3:latest` via local Ollama) and **GPT-6.2 Sol** (via OpenAI API), yielding **400 manually annotated records per configuration**:
+
+| System | Routing Compliance | Specialist / Tool Calls | Named Laptops (L3 / Sol) | UCR (L3 / Sol) | EGP (L3 / Sol) | Probe Waste (L3) |
+|---|---:|---:|---:|---:|---:|---:|
+| **B1 · Single LLM** | N/A | 0 / 0 | 75 / 0 | 80/80 · 2/80 | 0.0% / 0.0% | N/A |
+| **B2 · ReAct** | 46.25% (37/80) | 33 / 113 | 41 / 51 | 51/80 · 3/80 | 85.6% / 98.5% | N/A |
+| **B3 · Fixed MAS** | 30.00% (24/80) | 160 / 320 | 42 / 71 | 52/80 · 5/80 | 83.2% / 97.7% | N/A |
+| **B4 · Query Router** | 47.50% (38/80) | 44 / 124 | 43 / 26 | 50/80 · 1/80 | 47.9% / 99.0% | 65.0% (26/40) |
+| **Proposed (Dual-State)** | **100.0%** (79/80 Sol) | **80 / 80** | 41 / 36 | 54/80 · 2/80 | **68.4% / 98.4%** | **25.0%** (5/20; **0% S4**) |
+
+- **Routing & Efficiency:** Calibrated thresholds (`U_Q >= 0.5`, `Comp_meta >= 0.5`, `H_norm >= 0.3`; `F0.5 = 0.9009`) achieved **100%** routing compliance on Llama 3 (`79/80` on Sol), cut specialist agent calls by **50%** (`80` vs. `160`) and tool calls by **75%** (`80` vs. `320`) relative to B3, and eliminated Probe Waste in `S4` (`0/20` vs. `20/20` for B4).
+- **Matched Ablation (80 scenarios):** Removing the catalog gate caused `100%` (`20/20`) Probe Waste in `S4`; removing early exit increased specialist calls by `50%` (`80 → 120`).
+- **Query-Aware Evidence Selection:** Prioritizing requested attributes in the citation window increased S1 attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)**, and achieved **35/35** matched candidate IDs on GPT-6.2 Sol (`0/35` on Llama 3).
+- **Component Validation:** SetFit ABSA achieved **78.1% accuracy** and **0.640 macro-F1** on 488 held-out SemEval-2014 laptop validation pairs (grouped by sentence, seed 42).
 
 ---
 
@@ -55,68 +75,57 @@ An interactive full-stack showcase web application (**FastAPI** backend in `back
 
 ## System Architecture
 
+![Dual-Conditioned Adaptive MAS Architecture](./docs/figures/fig0_dual_state_architecture.png)
+
 ```mermaid
 flowchart LR
-    subgraph User["User"]
-        Q["User Query (q)"]
-    end
-
-    subgraph Data["Offline Data (Phase 1)"]
-        META[("Product Metadata\n32,945 parent_asin / FTS5")]
-        REV[("Buyer Reviews\n464,185 reviews / variant asin")]
-        ABSA["SetFit ABSA\n(SemEval-2014)"]
-    end
-
-    subgraph State["State Assessment"]
+    subgraph Profiling["1. Dual-State Profiling (Analyze & Retrieve)"]
+        Q["User Query (q_t)"]
+        META[("Offline Store\n32,945 Laptops (FTS5)\n464,185 Reviews")]
         QA["QueryAnalyzer\n(C_hard, A_target, U_Q)"]
-        CP["CatalogProfiler\n(Comp_meta, Entropy)"]
+        CP["CatalogProfiler\n(Top-K, Comp_meta, H_norm)"]
+        SQ["Query State (S_Q)"]
+        SE["Evidence State (S_E)"]
     end
 
-    subgraph Orch["Dual-Conditioned Orchestration"]
-        QG{"Query-State Gate\nU_Q >= 0.5 &\nComp >= 0.5, Ent >= 0.3"}
-        EG{"Evidence-State Gate\nSufficient Metadata?"}
+    subgraph Orch["2. Dual-Conditioned Orchestrator"]
+        QG{"2A. Clarification Gate\nU_Q >= 0.5 & Comp >= 0.5\n& H_norm >= 0.3"}
+        EG{"2B. Evidence Gate\nA_missing != empty\nor I_exp(q)"}
+        SPEC["SpecAgent\n(Metadata Quotes)"]
+        REVA["ReviewAgent\n(+ SetFit ABSA)"]
     end
 
-    subgraph Agents["Evidence & Conflict"]
-        SPEC["SpecDescriptionAgent"]
-        REVA["ReviewEvidenceAgent"]
-        CONF["ConflictEvaluator\n(EXPERIENTIAL_DRIFT /\nVARIANT_CONFLICT)"]
-    end
-
-    subgraph Decision["Decision & Audit"]
-        SYN["DecisionSynthesizer"]
-        CLAR["ASK_CLARIFICATION"]
-        REC["RECOMMEND\n(with Citations)"]
-        ABST["ABSTAIN_DISCLOSE"]
+    subgraph Synthesis["3. Conflict Check & Decision Synthesis"]
+        CONF["ConflictEvaluator\n(Experiential Drift /\nVariant Conflict)"]
+        SYN["DecisionSynthesizer\n(Query-Aware Citations +\nLlama 3 / GPT-6.2 Sol)"]
+        CLAR["Action 1:\nASK_CLARIFICATION"]
+        REC["Action 3:\nRECOMMEND"]
+        ABST["Action 4:\nABSTAIN_DISCLOSE"]
         TRACE[("RunTrace Audit JSON")]
     end
 
-    Q --> QA
-    META --> CP
-    QA --> QG
-    CP --> QG
+    Q --> QA --> SQ
+    Q --> CP
+    META --> CP --> SE
+    SQ --> QG
+    SE --> QG
 
-    QG -->|"Ambiguous & Differentiable"| CLAR
-    CLAR -.->|"User Follow-up"| Q
-    QG -->|"Clear / Non-Clarifiable"| EG
+    QG -->|"A_clar != empty"| CLAR
+    CLAR -.->|"Multi-Turn Reply"| Q
+    QG -->|"A_clar == empty"| EG
 
-    EG -->|"Complete (Early-Exit)"| SYN
-    EG -->|"Missing / Experiential"| SPEC
-    EG -->|"Missing / Experiential"| REVA
-
-    META --> SPEC
-    REV --> REVA
-    ABSA --> REVA
+    EG -->|"Early Exit (S1)"| SYN
+    EG -->|"Escalate (Action 2)"| SPEC
+    EG -->|"Escalate (Action 2)"| REVA
 
     SPEC --> CONF
     REVA --> CONF
-    CONF -->|"Conflict Signal"| EG
     CONF --> SYN
 
     SYN --> REC
     SYN --> ABST
-    REC --> TRACE
     CLAR --> TRACE
+    REC --> TRACE
     ABST --> TRACE
 ```
 
@@ -147,8 +156,8 @@ flowchart LR
 | **Conflict Evaluator** | [`scripts/phase2/conflict_evaluator.py`](./scripts/phase2/conflict_evaluator.py) | Identifies `EXPERIENTIAL_DRIFT` and `VARIANT_CONFLICT` across metadata and variant-level review evidence. |
 | **Decision Synthesizer** | [`scripts/phase2/decision_synthesizer.py`](./scripts/phase2/decision_synthesizer.py) | Produces final grounded decisions (`ASK_CLARIFICATION`, `RECOMMEND`, `ABSTAIN_DISCLOSE`) and records audit traces (`RunTrace`). |
 | **Phase 2 Evaluator** | [`scripts/phase2/evaluate.py`](./scripts/phase2/evaluate.py) | Calibrates routing thresholds using precision-weighted `F0.5` and evaluates routing behavior across strata `S1`–`S4`. |
-| **Phase 3 Benchmark** | [`scripts/phase3/benchmark.py`](./scripts/phase3/benchmark.py) | Evaluates 5 systems (`B1`–`B4`, `Ours`) with local Ollama generation ([`ollama_client.py`](./scripts/phase3/ollama_client.py)) and review-grounded [`simulated_users.py`](./scripts/phase3/simulated_users.py). |
-| **Phase 4 Annotation Tools** | [`scripts/phase4/prepare_annotation_workbook.py`](./scripts/phase4/prepare_annotation_workbook.py) | Exports Phase 3 benchmark outputs to an Excel annotation workbook and analyzes completed labels ([`analyze_annotations.py`](./scripts/phase4/analyze_annotations.py)). |
+| **Phase 3 Benchmark & Sol Study** | [`scripts/phase3/benchmark.py`](./scripts/phase3/benchmark.py), [`sol_study.py`](./scripts/phase3/sol_study.py) | Evaluates 5 systems (`B1`–`B4`, `Ours`) and matched ablations across Ollama ([`ollama_client.py`](./scripts/phase3/ollama_client.py)) and OpenAI API ([`openai_compatible_client.py`](./scripts/phase3/openai_compatible_client.py)) with [`simulated_users.py`](./scripts/phase3/simulated_users.py) and query-aware [`evidence_window.py`](./scripts/phase3/evidence_window.py). |
+| **Phase 4 Annotation & Figures** | [`scripts/phase4/prepare_annotation_workbook.py`](./scripts/phase4/prepare_annotation_workbook.py), [`analyze_annotations.py`](./scripts/phase4/analyze_annotations.py) | Exports 400-row Excel annotation workbooks, validates completed labels, runs paired exact McNemar tests, and generates publication charts & architecture diagrams. |
 
 ---
 
@@ -158,16 +167,31 @@ flowchart LR
 dual-state-shopping-mas/
 ├── README.md                                      # Main project documentation & architecture guide
 ├── requirements.txt                               # Python dependencies for pipeline, training, and tests
+├── requirements-windows-cpu.constraints.txt       # Verified Windows x64 CPU dependency constraints
 ├── .gitignore                                     # Excludes datasets, weights, reports, and annotation files
+├── docs/                                          # Technical documentation & OpenAPI specification
+│   ├── openapi.json                               # Synced FastAPI OpenAPI 3.1 schema (10 endpoints)
+│   ├── web-app-architecture.html                  # Interactive system & web architecture overview
+│   ├── WEB_APP_GUIDE.md                           # Web application setup & runtime guide
+│   └── phase1-artifacts.sha256                    # SHA-256 manifest for Phase 1 artifacts & model weights
+├── backend/                                       # FastAPI backend API & in-process MAS runtime
+│   ├── requirements.txt                           # Backend web runtime dependencies
+│   ├── app/                                       # FastAPI app, routers, schemas, services, core wrappers
+│   └── tests/                                     # Pytest backend integration & lightweight unit suites
+├── frontend/                                      # React 18 + TypeScript + Vite storefront & showcase UI
+│   ├── package.json                               # Frontend scripts (dev, build, typecheck, test)
+│   └── src/                                       # StorefrontPane, AdvisoryPane, TraceInspector, Modal, i18n
+├── e2e/                                           # Playwright end-to-end & DOM/geometry audit suite
+│   ├── src/                                       # Fixtures, API client, DOM & button auditors
+│   └── tests/                                     # 6 Playwright spec files covering storefront & advisory
 ├── scripts/
 │   ├── phase1/                                    # Phase 1: Offline data preparation & SetFit ABSA
-│   │   ├── README.md                              # Phase 1 detailed guide
 │   │   ├── prepare_amazon.py                      # Amazon Reviews 2023 laptop catalog & review linker
 │   │   ├── prepare_vacos_queries.py               # CHIIR '21 VACOS_NLQ v2 query & BIO normalizer
 │   │   ├── train_setfit_absa.py                   # SetFit ABSA training & grouped validation
+│   │   ├── text_utils.py                          # Shared HTML tag/entity cleaner (clean_html_text)
 │   │   └── review_absa_agent.py                   # Aspect span extractor & SetFit inference wrapper
 │   ├── phase2/                                    # Phase 2: Dual-Conditioned Adaptive MAS
-│   │   ├── README.md                              # Phase 2 detailed guide
 │   │   ├── __main__.py                            # CLI entrypoint for single-query inference
 │   │   ├── types.py                               # Dataclasses for states, evidence, conflicts, and traces
 │   │   ├── query_analyzer.py                      # Hard-constraint & query ambiguity analyzer
@@ -178,20 +202,29 @@ dual-state-shopping-mas/
 │   │   ├── decision_synthesizer.py                # Grounded decision synthesis & citation formatter
 │   │   └── evaluate.py                            # Threshold calibration & 4-strata routing evaluation
 │   ├── phase3/                                    # Phase 3: Multi-system benchmark & user simulation
-│   │   ├── README.md                              # Phase 3 detailed guide
 │   │   ├── ollama_client.py                       # Loopback-only HTTP client for local Ollama LLM
+│   │   ├── openai_compatible_client.py            # OpenAI-compatible /chat/completions client (OpenAI/Gemini/Anthropic)
 │   │   ├── simulated_users.py                     # Review-grounded synthetic user personas
-│   │   └── benchmark.py                           # 5-system comparative benchmark over frozen S1-S4 cases
+│   │   ├── evidence_window.py                     # Query-aware citation window selector (38.7% -> 81.7% S1 coverage)
+│   │   ├── benchmark.py                           # 5-system comparative benchmark & matched ablation runner
+│   │   ├── sol_study.py                           # Guarded GPT-6.2 Sol benchmark & ablation runner with request ledger
+│   │   └── sol_ledger.py                          # Deterministic request deduplication & budget protection
 │   └── phase4/                                    # Phase 4: Response annotation & statistical analysis tooling
 │       ├── README.md                              # Phase 4 detailed guide
+│       ├── inputs.sha256                          # SHA-256 manifest for frozen Phase 3/4 evaluation inputs
 │       ├── prepare_annotation_workbook.py         # Excel workbook & rubric generator (400 response rows)
-│       └── analyze_annotations.py                 # Annotation QA validator & paired exact McNemar tests
-└── tests/                                         # Unit test suite (runs without external data or Ollama)
+│       ├── analyze_annotations.py                 # Annotation QA validator & paired exact McNemar tests
+│       ├── generate_charts.py                     # Publication figure generator (PNG/PDF)
+│       ├── generate_architecture_diagram.py       # System architecture diagram generator
+│       └── sol_plot.py / sol_summary.py           # Cross-model comparison summary & paired ID charts
+└── tests/                                         # Phase 1-4 unit test suite (runs offline without external data or LLM)
     ├── test_phase1_data.py
     ├── test_review_absa_agent.py
     ├── test_phase2_system.py
     ├── test_phase2_evaluation.py
     ├── test_phase3.py
+    ├── test_evidence_window.py
+    ├── test_sol_specs.py
     ├── test_phase4_annotation.py
     └── test_phase4_analysis.py
 ```
@@ -204,18 +237,18 @@ dual-state-shopping-mas/
 
 - **Operating System**: Windows, macOS, or Linux.
 - **Python**: The reference environment uses CPython `3.12.12` on Windows x64 with CPU PyTorch. Use a Python build with SQLite FTS5 support.
-- **LLM service**: Phase 3 generation accepts local Ollama or an OpenAI-compatible endpoint. The saved benchmark used `llama3:latest` through [Ollama](https://ollama.com/).
+- **LLM service**: Phase 3 generation supports both local [Ollama](https://ollama.com/) (`llama3:latest`) and OpenAI-compatible API endpoints (`GPT-6.2 Sol` via OpenAI API, configured in `.env`).
 
-### Required Input Datasets
+### Required Input Datasets & Download Links
 
-Raw datasets, processed artifacts, and trained model weights are **not tracked in Git** due to size and redistribution terms. Download the source datasets from their official providers and place them at the default paths below (or pass custom paths via CLI flags):
+Raw datasets (~11.2 GB total), processed catalog/review artifacts (~250 MB), and trained model weights are **not tracked in Git** due to GitHub's 100 MB file limit and upstream redistribution licenses. Download the datasets from their official sources and place them at the paths below:
 
-| Source Dataset | Expected Local Path | Description & Role |
-|---|---|---|
-| **Amazon Reviews 2023 (Electronics Metadata)** | `dataset/amazon-review/meta_Electronics.jsonl` | Raw product metadata JSONL (~1.61M Electronics items; filtered to 32,945 laptop `parent_asin` rows). |
-| **Amazon Reviews 2023 (Electronics Reviews)** | `dataset/amazon-review/review_Electronics.jsonl.gz` | Gzipped buyer review stream (~43.89M reviews; filtered to 464,185 linked laptop reviews preserving variant `asin`). |
-| **CHIIR '21 VACOS_NLQ v2** | `dataset/chiir21_naturallanguagequeries/VACOS_NLQ_v2/VACOS_NLQ_data.json` | Natural language e-commerce queries with key-fact BIO tags and vague-word span annotations (1,695 laptop queries). |
-| **SemEval-2014 Laptop ABSA** | `dataset/semeval/` | Hugging Face `DatasetDict` saved via `load_dataset('tomaarsen/setfit-absa-semeval-laptops').save_to_disk('dataset/semeval')`. |
+| Source Dataset | Size | Expected Local Path | Official Download Source |
+|---|---:|---|---|
+| **Amazon Reviews 2023 (Electronics Metadata)** | ~5.0 GB | `dataset/amazon-review/meta_Electronics.jsonl` | [Amazon Reviews 2023 (Electronics `meta_Electronics.jsonl.gz`)](https://amazon-reviews-2023.github.io/) — unzip to `.jsonl` |
+| **Amazon Reviews 2023 (Electronics Reviews)** | ~6.2 GB | `dataset/amazon-review/review_Electronics.jsonl.gz` | [Amazon Reviews 2023 (Electronics `Electronics.jsonl.gz`)](https://amazon-reviews-2023.github.io/) — rename to `review_Electronics.jsonl.gz` |
+| **CHIIR '21 VACOS_NLQ v2** | ~6.7 MB | `dataset/chiir21_naturallanguagequeries/VACOS_NLQ_v2/VACOS_NLQ_data.json` | [ACM CHIIR '21 / GESIS VACOS_NLQ](https://doi.org/10.1145/3406522.3446043) (CC BY-NC-SA 3.0) |
+| **SemEval-2014 Laptop ABSA** | ~0.4 MB | `dataset/semeval/` | [Hugging Face `tomaarsen/setfit-absa-semeval-laptops`](https://huggingface.co/datasets/tomaarsen/setfit-absa-semeval-laptops) via `load_dataset(...).save_to_disk('dataset/semeval')` |
 
 ---
 
@@ -262,6 +295,8 @@ In the commands below, `python` means the interpreter in `.venv`. Activate it wi
    ```
    Saves the trained SetFit model and validation metrics to `models/setfit-absa-laptops/`.
 
+   > **Compatibility Note (`scikit-learn` version warning)**: The frozen classification head `models/setfit-absa-laptops/model_head.pkl` was serialized with `scikit-learn 1.7.2`, while the current Windows CPU constraint set pins `scikit-learn 1.9.1`. Loading the saved model therefore emits an expected `InconsistentVersionWarning` (`LogisticRegression` 1.7.2 → 1.9.1). The artifact is intentionally kept unmodified to preserve exact SHA-256 reproducibility (`docs/phase1-artifacts.sha256`); retrain or re-export weights only if deploying outside the frozen thesis benchmark.
+
 4. **(Optional) Run standalone Review ABSA extraction over filtered reviews**:
    ```powershell
    python -m scripts.phase1.review_absa_agent
@@ -289,23 +324,24 @@ In the commands below, `python` means the interpreter in `.venv`. Activate it wi
 
 ---
 
-### Phase 3: Multi-System Benchmark with Local LLM & Simulated Users
+### Phase 3: Multi-System Benchmark (Llama 3 & GPT-6.2 Sol)
 
-Ensure Ollama is running locally and pull the target model:
+1. **Local Ollama (`llama3:latest`):** Ensure Ollama is running locally and pull the model:
 
 ```powershell
 ollama pull llama3:latest
-```
-
-Run the comparative benchmark across all five systems (`B1` Single LLM, `B2` Single-Agent ReAct Retrieval, `B3` Fixed Sequential MAS, `B4` Query-Adaptive MAS, and `Ours` Dual-Conditioned MAS):
-
-```powershell
 python -m scripts.phase3.benchmark --sample-size 160 --cases-per-stratum 20 --seed 42
 ```
 
-Writes frozen case manifests and benchmark outputs to `reports/phase3/` (`phase3_frozen_cases.jsonl`, `phase3_baseline_results.json`, and `phase3_baseline_summary.csv`).
+2. **OpenAI API (`GPT-6.2 Sol`):** Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and run the guarded benchmark & ablation runner:
 
-See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for a separate four-system run and an OpenAI-compatible smoke run.
+```powershell
+python -m scripts.phase3.sol_study
+```
+
+Writes frozen case manifests and benchmark outputs to `reports/phase3/` (`phase3_frozen_cases.jsonl`, `phase3_baseline_results.json`, and `phase3_baseline_summary.csv`) and `outputs/sol-study/`.
+
+See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
 ---
 
@@ -331,10 +367,18 @@ The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen in
 
 ## Testing
 
-All unit tests are deterministic and execute offline without requiring raw datasets, trained SetFit weights, or a running Ollama server:
+The verification suite spans offline research unit tests, FastAPI backend tests, Vitest frontend tests, and Playwright E2E audits:
 
 ```powershell
+# Tier 1: Offline Phase 1–4 unit tests (no datasets or LLM server required)
 python -m unittest discover -s tests -v
+
+# Tier 2: FastAPI backend integration & unit tests
+python -m pytest backend/tests -v
+
+# Tier 3: Frontend build & Vitest unit tests
+npm --prefix frontend run test
+npm --prefix frontend run build
 ```
 
 ---

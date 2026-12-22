@@ -7,6 +7,7 @@ import type {
   ModelSwitchResponseDTO,
   ProductDetailQueryParams,
   ProductDetailResponseDTO,
+  ProductReviewsResponseDTO,
   SessionCreateRequest,
   SessionDTO,
   TurnCreateRequest,
@@ -116,7 +117,7 @@ function formatErrorMessage(status: number, statusText: string, detail: unknown,
 }
 
 async function requestJson<T>(
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   options?: {
     body?: unknown;
@@ -190,6 +191,19 @@ export const apiClient = {
     );
   },
 
+  getProductReviews(
+    parentAsin: string,
+    params?: ProductDetailQueryParams,
+    opts?: RequestOptions,
+  ): Promise<ProductReviewsResponseDTO> {
+    const query = buildQueryString(params);
+    return requestJson<ProductReviewsResponseDTO>(
+      "GET",
+      `/api/catalog/${encodeURIComponent(parentAsin)}/reviews${query}`,
+      { signal: opts?.signal },
+    );
+  },
+
   createSession(body: SessionCreateRequest = {}, opts?: RequestOptions): Promise<SessionDTO> {
     return requestJson<SessionDTO>("POST", "/api/sessions", {
       body,
@@ -200,6 +214,14 @@ export const apiClient = {
   getSession(sessionId: string, opts?: RequestOptions): Promise<SessionDTO> {
     return requestJson<SessionDTO>(
       "GET",
+      `/api/sessions/${encodeURIComponent(sessionId)}`,
+      { signal: opts?.signal },
+    );
+  },
+
+  deleteSession(sessionId: string, opts?: RequestOptions): Promise<void> {
+    return requestJson<void>(
+      "DELETE",
       `/api/sessions/${encodeURIComponent(sessionId)}`,
       { signal: opts?.signal },
     );

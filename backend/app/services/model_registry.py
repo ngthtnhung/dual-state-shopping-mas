@@ -26,18 +26,21 @@ _SECRET_PATTERNS = (
     re.compile(r"sk-[A-Za-z0-9_-]{8,}"),
     re.compile(r"AIza[0-9A-Za-z_-]{10,}"),
     re.compile(r"Bearer\s+[A-Za-z0-9._+/=-]{8,}", re.IGNORECASE),
+    re.compile(r"x-api-key\s*[:=]\s*['\"]?[^\s'\",;}{]+", re.IGNORECASE),
     re.compile(r"api[_-]?key\s*[=:]\s*['\"]?[^\s'\",;}{]+", re.IGNORECASE),
 )
+_QUERY_KEY_PATTERN = re.compile(r"([?&]key=)[^&\s'\"#]+", re.IGNORECASE)
 
 
 def scrub_secrets(text: str, extra_secrets: tuple[str, ...] = ()) -> str:
-    """Redact API keys and Bearer tokens from diagnostic strings."""
+    """Redact API keys, headers, query params, and Bearer tokens from diagnostic strings."""
     cleaned = text
     for secret in extra_secrets:
         if secret and len(secret) >= 6:
             cleaned = cleaned.replace(secret, "[REDACTED]")
     for pattern in _SECRET_PATTERNS:
         cleaned = pattern.sub("[REDACTED]", cleaned)
+    cleaned = _QUERY_KEY_PATTERN.sub(r"\1[REDACTED]", cleaned)
     return cleaned
 
 
@@ -71,7 +74,11 @@ class ModelRegistry:
             resolved = preset.resolve_api_key(env=self._env)
             if resolved:
                 secrets.append(resolved)
-        return tuple(secrets)
+        for env_key in ("OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+            val = self._env.get(env_key, "").strip()
+            if val:
+                secrets.append(val)
+        return tuple(dict.fromkeys(secrets))
 
     def scrub_diagnostic(self, text: str) -> str:
         return scrub_secrets(text, extra_secrets=self._collect_known_secrets())
@@ -397,6 +404,7 @@ class ModelRegistry:
             api_key=resolved_key or "",
             timeout_seconds=self.settings.ollama_timeout_seconds,
             max_retries=1,
+            max_retry_delay=5.0,
             bypass_proxy=bypass_proxy,
             allow_empty_key=not preset.requires_key,
             temperature=None if omit_sampling else 0.0,

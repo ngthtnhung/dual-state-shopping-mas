@@ -3,6 +3,9 @@ from __future__ import annotations
 import threading
 import time
 import uuid
+from collections import OrderedDict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
@@ -35,10 +38,19 @@ from backend.app.schemas.models import ActiveModelDTO, ModelSwitchResponseDTO
 from backend.app.services.model_registry import ModelRegistry
 from scripts.phase2.types import RunTrace
 from scripts.phase3.benchmark import SYSTEM_PROMPT, _format_decision, _source_quote
+from scripts.phase3.evidence_window import select_citations
 
 
 class SessionNotFoundError(LookupError):
     """Raised when an advisory session_id does not exist."""
+
+
+class SessionCapacityError(RuntimeError):
+    """No idle session can be evicted to make room for another shopper."""
+
+
+class SessionBusyError(RuntimeError):
+    """Raised when another turn is already in flight on the same session."""
 
 
 @dataclass
@@ -49,23 +61,85 @@ class _SessionRecord:
     turns: list[TurnDTO] = field(default_factory=list)
     turn_inputs: list[dict[str, Any]] = field(default_factory=list)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    last_accessed_at: float = field(default_factory=time.monotonic)
+    in_flight: bool = False
 
 
 class AdvisoryService:
     """Thread-safe multi-turn advisory session manager with Phase 3 NLG & fallback."""
 
-    def __init__(self, mas_engine: MasEngine, model_registry: ModelRegistry) -> None:
+    def __init__(
+        self,
+        mas_engine: MasEngine,
+        model_registry: ModelRegistry,
+        *,
+        max_sessions: int = 200,
+        session_ttl_seconds: float = 3600.0,
+    ) -> None:
+        if max_sessions < 1:
+            raise ValueError("max_sessions must be >= 1")
+        if session_ttl_seconds <= 0:
+            raise ValueError("session_ttl_seconds must be > 0")
         self.mas_engine = mas_engine
         self.model_registry = model_registry
-        self._sessions: dict[str, _SessionRecord] = {}
+        self.max_sessions = max_sessions
+        self.session_ttl_seconds = session_ttl_seconds
+        self._sessions: OrderedDict[str, _SessionRecord] = OrderedDict()
         self._store_lock = threading.RLock()
 
+    def _purge_expired_locked(self, now: float) -> None:
+        expired_ids = [
+            sid
+            for sid, rec in self._sessions.items()
+            if not rec.in_flight and (now - rec.last_accessed_at) > self.session_ttl_seconds
+        ]
+        for sid in expired_ids:
+            self._sessions.pop(sid, None)
+
+    def _evict_overflow_locked(self) -> None:
+        while len(self._sessions) >= self.max_sessions:
+            victim = next(
+                (sid for sid, rec in self._sessions.items() if not rec.in_flight),
+                None,
+            )
+            if victim is None:
+                raise SessionCapacityError("All advisory sessions are busy. Please retry shortly.")
+            self._sessions.pop(victim, None)
+
     def _get_record(self, session_id: str) -> _SessionRecord:
+        now = time.monotonic()
         with self._store_lock:
+            self._purge_expired_locked(now)
             record = self._sessions.get(session_id)
+            if record is not None:
+                record.last_accessed_at = now
+                self._sessions.move_to_end(session_id)
         if record is None:
             raise SessionNotFoundError(f"Advisory session {session_id!r} not found")
         return record
+
+    @contextmanager
+    def _reserve_turn(self, session_id: str) -> Iterator[_SessionRecord]:
+        # Reserve atomically with lookup so LRU eviction cannot remove a starting turn.
+        with self._store_lock:
+            record = self._get_record(session_id)
+            if record.in_flight:
+                raise SessionBusyError("This session already has a turn in progress.")
+            record.in_flight = True
+        try:
+            yield record
+        finally:
+            with self._store_lock:
+                record.in_flight = False
+                if self._sessions.get(session_id) is record:
+                    record.last_accessed_at = time.monotonic()
+                    self._sessions.move_to_end(session_id)
+
+    def delete_session(self, session_id: str) -> None:
+        with self._store_lock:
+            removed = self._sessions.pop(session_id, None)
+        if removed is None:
+            raise SessionNotFoundError(f"Advisory session {session_id!r} not found")
 
     def create_session(
         self,
@@ -111,12 +185,16 @@ class AdvisoryService:
 
         session_id = uuid.uuid4().hex
         created_at = datetime.now(timezone.utc).isoformat()
+        now = time.monotonic()
         record = _SessionRecord(
             session_id=session_id,
             created_at=created_at,
             active_model=active_model,
+            last_accessed_at=now,
         )
         with self._store_lock:
+            self._purge_expired_locked(now)
+            self._evict_overflow_locked()
             self._sessions[session_id] = record
 
         return SessionDTO(
@@ -237,38 +315,40 @@ class AdvisoryService:
         if not clean_msg:
             raise ValueError("message must not be blank")
 
-        record = self._get_record(session_id)
-        with record.lock:
-            chosen_model = self._resolve_override_model(
-                record.active_model,
-                provider=provider,
-                model=model,
-                preset_id=preset_id,
-            )
-            if provider is not None or model is not None or preset_id is not None:
-                record.active_model = chosen_model
+        with self._reserve_turn(session_id) as record:
+            with record.lock:
+                chosen_model = self._resolve_override_model(
+                    record.active_model,
+                    provider=provider,
+                    model=model,
+                    preset_id=preset_id,
+                )
+                if provider is not None or model is not None or preset_id is not None:
+                    record.active_model = chosen_model
 
-            query, is_vietnamese = normalize_advisory_query(clean_msg)
-            previous = record.turns[-1] if record.turns else None
-            awaiting_clarification = previous is not None and previous.decision.action == "ASK_CLARIFICATION"
-            starts_new = new_request or (
-                previous is not None and not awaiting_clarification
-                and clarification_attribute is None and is_new_laptop_request(query)
-            )
-            history = [] if starts_new else record.turn_inputs
-            locale: ResponseLanguage = response_language or (
-                previous.response_language if previous is not None and history else "en"
-            )
-            if is_vietnamese or (
-                clarification_attribute and awaiting_clarification and history
-                and previous is not None and previous.response_language == "vi"
-            ):
-                locale = "vi"
-            turn_input: dict[str, Any] = {
-                "user_message": query,
-                "clarification_attribute": None if starts_new else clarification_attribute,
-            }
-            candidate_inputs = [*history, turn_input]
+                query, is_vietnamese = normalize_advisory_query(clean_msg)
+                previous = record.turns[-1] if record.turns else None
+                awaiting_clarification = previous is not None and previous.decision.action == "ASK_CLARIFICATION"
+                starts_new = new_request or (
+                    previous is not None and not awaiting_clarification
+                    and clarification_attribute is None and is_new_laptop_request(query)
+                )
+                history = [] if starts_new else [dict(item) for item in record.turn_inputs]
+                locale: ResponseLanguage = response_language or (
+                    previous.response_language if previous is not None and history else "en"
+                )
+                if is_vietnamese or (
+                    clarification_attribute and awaiting_clarification and history
+                    and previous is not None and previous.response_language == "vi"
+                ):
+                    locale = "vi"
+                turn_input: dict[str, Any] = {
+                    "user_message": query,
+                    "clarification_attribute": None if starts_new else clarification_attribute,
+                }
+                candidate_inputs = [*history, turn_input]
+                prior_turns = list(record.turns[-len(history):]) if history else []
+
             enriched_query = build_enriched_query(candidate_inputs)
             trace = self.mas_engine.run_turn(enriched_query, enable_review_agent=True)
             serialized = self.mas_engine.serialize_trace(trace)
@@ -281,29 +361,30 @@ class AdvisoryService:
                 decision_dto=decision_dto,
                 trace_dto=trace_dto,
                 active_model=chosen_model,
-                prior_turns=record.turns[-len(history):] if history else [],
+                prior_turns=prior_turns,
                 response_language=locale,
-            )
-
-            turn_index = len(record.turns) + 1
-            turn_dto = TurnDTO(
-                turn_index=turn_index,
-                user_message=clean_msg,
-                enriched_query=enriched_query,
-                response_language=locale,
-                active_model=chosen_model,
-                decision=decision_dto,
-                trace=trace_dto,
-                assistant_response=assistant_response,
             )
 
             if trace.decision.clarification is not None:
                 clarif_attrs = list(trace.decision.clarification.get("attributes") or [])
                 if clarif_attrs:
                     turn_input["clarification_attributes"] = clarif_attrs
-            record.turn_inputs = candidate_inputs
-            record.turns.append(turn_dto)
-            return turn_dto
+
+            with record.lock:
+                turn_index = len(record.turns) + 1
+                turn_dto = TurnDTO(
+                    turn_index=turn_index,
+                    user_message=clean_msg,
+                    enriched_query=enriched_query,
+                    response_language=locale,
+                    active_model=chosen_model,
+                    decision=decision_dto,
+                    trace=trace_dto,
+                    assistant_response=assistant_response,
+                )
+                record.turn_inputs = candidate_inputs
+                record.turns.append(turn_dto)
+                return turn_dto
 
     @staticmethod
     def _to_dtos(serialized: dict[str, Any], locale: ResponseLanguage) -> tuple[DecisionDTO, TraceDTO]:
@@ -403,12 +484,13 @@ class AdvisoryService:
         prior_turns: list[TurnDTO],
     ) -> str:
         evidence_lines: list[str] = []
+        targets = trace.query_state.target_attributes
         for candidate in trace.catalog_state.candidates[:5]:
-            for row in candidate.spec_evidence[:3]:
+            for row in select_citations(candidate.spec_evidence, targets):
                 evidence_lines.append(_source_quote({**row, "parent_asin": candidate.parent_asin}))
         for rec in trace.decision.recommendations[:5]:
-            for row in rec.get("citations", [])[:3]:
-                evidence_lines.append(_source_quote(row))
+            for row in select_citations(rec.get("citations", []), targets):
+                evidence_lines.append(_source_quote({**row, "parent_asin": rec["parent_asin"]}))
         for row in trace.evidence[:15]:
             evidence_lines.append(_source_quote(row))
 
@@ -518,19 +600,45 @@ class AdvisoryService:
         if response_language == "vi":
             if decision_dto.clarification is not None:
                 lines.append(decision_dto.clarification.question)
+                if decision_dto.clarification.options:
+                    opts = ", ".join(decision_dto.clarification.options)
+                    lines.append(f"Gợi ý lựa chọn: {opts}.")
             elif action == "RECOMMEND" and decision_dto.recommendations:
                 lines.append("Dựa trên thông số và bằng chứng có sẵn, đây là các laptop phù hợp:")
-                for rec in decision_dto.recommendations[:3]:
+                for idx, rec in enumerate(decision_dto.recommendations[:5], start=1):
                     price = f"${rec.price:,.2f}" if rec.price is not None else "chưa có giá"
-                    lines.append(f"- [{rec.parent_asin}] {rec.title} ({price})")
+                    rating_str = (
+                        f"đánh giá {rec.average_rating:.1f}/5"
+                        if rec.average_rating is not None
+                        else "chưa có đánh giá"
+                    )
+                    spec_bits = [
+                        f"{attribute_vi(k)}: {v}"
+                        for k, v in list(rec.specs.items())[:4]
+                        if v
+                    ]
+                    spec_summary = f" ({'; '.join(spec_bits)})" if spec_bits else ""
+                    lines.append(
+                        f"{idx}. [{rec.parent_asin}] {rec.title} — {price}, {rating_str}{spec_summary}"
+                    )
             elif action == "ACTIVATE_EVIDENCE_AGENTS":
-                lines.append("Hệ thống đã kiểm tra thông số và đánh giá của người mua. Bạn có thể xem các trích dẫn trong phần bằng chứng.")
+                lines.append("Hệ thống đã kiểm tra thông số và đánh giá của người mua:")
+                for ev in trace_dto.evidence[:5]:
+                    parent = ev.parent_asin or "danh mục"
+                    snippet = ev.sentence_text or ev.quote or ev.snippet or ev.summary or str(ev.value or "")
+                    attr = attribute_vi(ev.attribute or ev.aspect_category or "thuộc tính")
+                    lines.append(f"- [{parent}] {attr} ({ev.source or 'bằng chứng'}): {snippet[:220]}")
+                if not trace_dto.evidence:
+                    lines.append("Chưa trích xuất được trích dẫn bằng chứng phù hợp từ nhóm sản phẩm hiện tại.")
             else:
                 lines.append("Chưa đủ căn cứ để đề xuất laptop theo các tiêu chí hiện tại.")
-            lines.extend(decision_dto.rationale[:2])
-            lines.extend(decision_dto.limitations[:2])
             if trace_dto.conflicts:
-                lines.append("Bạn có thể xem các bằng chứng trái chiều trong phần xung đột.")
+                lines.append("Thông báo xung đột:")
+                for cf in trace_dto.conflicts[:3]:
+                    tag = f"[{cf.parent_asin}] " if cf.parent_asin else ""
+                    lines.append(f"- {tag}{attribute_vi(cf.attribute)}: {cf.summary}")
+            lines.extend(decision_dto.rationale[:3])
+            lines.extend(decision_dto.limitations[:3])
         elif action == "ASK_CLARIFICATION" and decision_dto.clarification is not None:
             lines.append(decision_dto.clarification.question)
             if decision_dto.clarification.options:

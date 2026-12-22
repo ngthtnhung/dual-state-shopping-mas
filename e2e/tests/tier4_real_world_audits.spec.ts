@@ -96,9 +96,9 @@ test.describe("Tier 4 — Real-World Journeys, Strict DOM/Geometry Audits & Visu
     const evidence = page.getByTestId("advisory-evidence-panel");
     const firstPage = await evidence.locator(".evidence-card").allTextContents();
     expect(firstPage.length).toBeLessThanOrEqual(8);
-    await evidence.getByRole("button", { name: "Next Evidence" }).click();
+    await evidence.getByRole("button", { name: "Next", exact: true }).click();
     expect(await evidence.locator(".evidence-card").allTextContents()).not.toEqual(firstPage);
-    await evidence.getByRole("button", { name: "Previous Evidence" }).click();
+    await evidence.getByRole("button", { name: "Previous", exact: true }).click();
     expect(await evidence.locator(".evidence-card").allTextContents()).toEqual(firstPage);
     await page.screenshot({
       path: path.join(getE2EConfig().screenshotsDir, "01_cs_student_journey_desktop.png"),
@@ -123,12 +123,10 @@ test.describe("Tier 4 — Real-World Journeys, Strict DOM/Geometry Audits & Visu
     await expect(page.getByTestId("advisory-trace-panel")).toBeVisible();
 
     const target = await requireAlternateModel(models, turn1.active_model);
-    await selectHeaderModel(page, target);
-
     const patchPromise = page.waitForResponse(
       (res) => res.url().includes("/model") && res.request().method() === "PATCH"
     );
-    await page.getByTestId("model-switch-btn").click();
+    await selectHeaderModel(page, target);
     expect((await patchPromise).status()).toBe(200);
 
     const turn2 = await sendAdvisoryAndWait(page, "prefer 14 inch screen under $1000");

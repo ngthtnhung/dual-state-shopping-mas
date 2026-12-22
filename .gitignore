@@ -11,6 +11,7 @@
 # Local editor and workspace state.
 /ecommerce.code-workspace
 /.vscode/
+/.agents/
 
 # Python environments, bytecode, and test caches.
 /.venv/

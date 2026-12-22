@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.phase1.review_absa_agent import ReviewABSAAgent
+from scripts.phase1.text_utils import clean_html_text
 from scripts.phase2.evidence_agents import ReviewEvidenceAgent
 from scripts.phase2.types import CandidateProfile
 
@@ -67,6 +68,7 @@ class ReviewService(ReviewEvidenceAgent):
         max_candidates_for_reviews: int = 10,
         absa_batch_size: int = 128,
         cache_max_entries: int = 50_000,
+        absa_max_concurrency: int = 1,
     ) -> None:
         if max_reviews_per_product < 1 or max_candidates_for_reviews < 1:
             raise ValueError("max_reviews_per_product and max_candidates_for_reviews must be >= 1")
@@ -74,6 +76,8 @@ class ReviewService(ReviewEvidenceAgent):
             raise ValueError("absa_batch_size must be >= 1")
         if cache_max_entries < 1:
             raise ValueError("cache_max_entries must be >= 1")
+        if absa_max_concurrency < 1:
+            raise ValueError("absa_max_concurrency must be >= 1")
 
         super().__init__(
             reviews_path,
@@ -89,9 +93,11 @@ class ReviewService(ReviewEvidenceAgent):
         self.max_candidates_for_reviews = max_candidates_for_reviews
         self.absa_batch_size = absa_batch_size
         self.cache_max_entries = cache_max_entries
+        self.absa_max_concurrency = absa_max_concurrency
 
         self._db_lock = threading.Lock()
         self._absa_lock = threading.Lock()
+        self._absa_semaphore = threading.Semaphore(absa_max_concurrency)
         self._conn: sqlite3.Connection | None = None
         self._absa_agent: ReviewABSAAgent | None = None
         self._absa_cache: OrderedDict[int, list[dict[str, Any]]] = OrderedDict()
@@ -307,35 +313,46 @@ class ReviewService(ReviewEvidenceAgent):
                     self._absa_cache.move_to_end(review_id)
                     results[review_id] = [dict(tag) for tag in cached]
                     self.absa_cache_hits += 1
-                elif not str(row["text"] or "").strip():
+                elif not clean_html_text(str(row["text"] or "")).strip():
                     results[review_id] = []
                 else:
                     missing_rows.append(row)
 
-            if missing_rows:
-                agent = self._get_absa_agent()
-                payloads = [
-                    {
-                        "asin": row["asin"],
-                        "parent_asin": row["parent_asin"],
-                        "rating": row["rating"],
-                        "title": row["title"],
-                        "text": row["text"],
-                        "timestamp": row["timestamp"],
-                    }
-                    for row in missing_rows
-                ]
+        if missing_rows:
+            payloads = [
+                {
+                    "asin": row["asin"],
+                    "parent_asin": row["parent_asin"],
+                    "rating": row["rating"],
+                    "title": clean_html_text(row["title"]) if isinstance(row["title"], str) else row["title"],
+                    "text": clean_html_text(str(row["text"] or "")),
+                    "timestamp": row["timestamp"],
+                }
+                for row in missing_rows
+            ]
+            with self._absa_semaphore:
+                with self._absa_lock:
+                    agent = self._get_absa_agent()
                 analyzed_batches = list(
                     agent.analyze_reviews(payloads, batch_size=self.absa_batch_size)
                 )
-                self.model_input_tokens = int(
+                updated_tokens = int(
                     getattr(agent, "input_token_count", self.model_input_tokens)
                 )
+
+            with self._absa_lock:
+                self.model_input_tokens = max(self.model_input_tokens, updated_tokens)
                 for row, tags in zip(missing_rows, analyzed_batches):
                     review_id = int(row["id"])
                     enriched_tags = [
                         {
                             **tag,
+                            "sentence_text": clean_html_text(str(tag["sentence_text"]))
+                            if isinstance(tag.get("sentence_text"), str)
+                            else tag.get("sentence_text"),
+                            "review_title": clean_html_text(str(tag["review_title"]))
+                            if isinstance(tag.get("review_title"), str)
+                            else tag.get("review_title"),
                             "kind": "review_sentiment",
                             "source": "amazon_reviews_2023",
                         }
@@ -409,8 +426,8 @@ class ReviewService(ReviewEvidenceAgent):
                     asin=row["asin"],
                     parent_asin=row["parent_asin"],
                     rating=row["rating"],
-                    title=row["title"],
-                    text=row["text"],
+                    title=clean_html_text(row["title"]) if isinstance(row["title"], str) else row["title"],
+                    text=clean_html_text(str(row["text"] or "")),
                     timestamp=row["timestamp"],
                     helpful_vote=int(row["helpful_vote"]),
                     verified_purchase=bool(row["verified_purchase"]),

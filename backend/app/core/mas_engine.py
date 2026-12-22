@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from scripts.phase1.text_utils import clean_html_text
 from scripts.phase2.catalog_profiler import _numeric_spec
 from scripts.phase2.conflict_evaluator import ConflictEvaluator
 from scripts.phase2.decision_synthesizer import DecisionSynthesizer
@@ -214,6 +215,15 @@ def build_enriched_query(turns: list[dict[str, Any]]) -> str:
     return accumulated
 
 
+def _clean_evidence_row(row: dict[str, Any]) -> dict[str, Any]:
+    cleaned = dict(row)
+    for key in ("sentence_text", "quote", "snippet", "review_title", "summary"):
+        val = cleaned.get(key)
+        if isinstance(val, str):
+            cleaned[key] = clean_html_text(sanitize_text(val))
+    return cleaned
+
+
 class MasEngine:
     """In-process wrapper over AdaptiveOrchestrator and Phase 1-2 agents."""
 
@@ -394,14 +404,14 @@ class MasEngine:
             recommendations_out.append(
                 {
                     "parent_asin": parent_asin,
-                    "title": sanitize_text(str(rec.get("title") or "")),
+                    "title": clean_html_text(sanitize_text(str(rec.get("title") or ""))),
                     "store": card.store if card is not None else None,
                     "primary_image": card.primary_image if card is not None else None,
                     "price": rec.get("price"),
                     "average_rating": rec.get("average_rating"),
                     "specs": dict(rec.get("specs") or {}),
                     "retrieval_score": rec.get("retrieval_score"),
-                    "citations": list(rec.get("citations") or []),
+                    "citations": [_clean_evidence_row(c) for c in (rec.get("citations") or [])],
                     "conflict_disclosure_required": bool(
                         rec.get("conflict_disclosure_required", False)
                     ),
@@ -413,9 +423,9 @@ class MasEngine:
                 "kind": conflict.kind,
                 "parent_asin": conflict.parent_asin,
                 "attribute": conflict.attribute,
-                "summary": conflict.summary,
+                "summary": clean_html_text(sanitize_text(conflict.summary)),
                 "confidence": conflict.confidence,
-                "evidence": list(conflict.evidence),
+                "evidence": [_clean_evidence_row(ev) for ev in conflict.evidence],
             }
             for conflict in trace.conflicts
         ]
@@ -455,7 +465,7 @@ class MasEngine:
                     "completeness": dict(trace.catalog_state.completeness),
                     "entropy": dict(trace.catalog_state.entropy),
                 },
-                "evidence": list(trace.evidence),
+                "evidence": [_clean_evidence_row(ev) for ev in trace.evidence],
                 "conflicts": conflicts_out,
             },
         }

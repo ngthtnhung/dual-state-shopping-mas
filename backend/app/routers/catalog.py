@@ -15,10 +15,12 @@ from backend.app.schemas.catalog import (
     PriceRangeDTO,
     ProductDetailDTO,
     ProductDetailResponseDTO,
+    ProductReviewsResponseDTO,
     ReviewAbsaTagDTO,
     ReviewItemDTO,
     SpecOptionsDTO,
 )
+from scripts.phase1.text_utils import clean_html_text
 
 router = APIRouter(prefix="/api", tags=["catalog"])
 
@@ -123,6 +125,88 @@ async def list_catalog(
     )
 
 
+def _build_reviews_payload(
+    review_data: Any,
+) -> tuple[list[ReviewItemDTO], list[AspectSummaryDTO]]:
+    reviews_dto = [
+        ReviewItemDTO(
+            review_id=item.review_id,
+            asin=item.asin,
+            parent_asin=item.parent_asin,
+            rating=item.rating,
+            title=clean_html_text(item.title) if item.title else item.title,
+            text=clean_html_text(item.text),
+            timestamp=item.timestamp,
+            helpful_vote=item.helpful_vote,
+            verified_purchase=item.verified_purchase,
+            absa=[
+                ReviewAbsaTagDTO(
+                    aspect=str(tag.get("aspect_category") or tag.get("aspect") or ""),
+                    sentiment=str(tag.get("sentiment") or ""),
+                    aspect_span=tag.get("aspect_span"),
+                    sentence_text=clean_html_text(tag["sentence_text"])
+                    if isinstance(tag.get("sentence_text"), str)
+                    else tag.get("sentence_text"),
+                    kind=tag.get("kind"),
+                    source=tag.get("source"),
+                )
+                for tag in item.absa_tags
+            ],
+        )
+        for item in review_data.items
+    ]
+    summary_dto = [
+        AspectSummaryDTO(
+            aspect=s.aspect_category,
+            positive=s.positive,
+            negative=s.negative,
+            neutral=s.neutral,
+            conflict=s.conflict,
+            total=s.total,
+        )
+        for s in review_data.absa_summary
+    ]
+    return reviews_dto, summary_dto
+
+
+@router.get("/catalog/{parent_asin}/reviews", response_model=ProductReviewsResponseDTO)
+async def get_catalog_product_reviews(
+    request: Request,
+    parent_asin: str,
+    review_page: int = Query(1, ge=1),
+    review_page_size: int = Query(10, ge=1, le=100),
+    analyze_absa: bool = True,
+) -> ProductReviewsResponseDTO:
+    catalog_service = request.app.state.catalog_service
+    review_service = request.app.state.review_service
+
+    card = await run_in_threadpool(catalog_service.get_card, parent_asin)
+    if card is None:
+        raise HTTPException(status_code=404, detail=f"Product {parent_asin!r} not found")
+
+    try:
+        review_data = await run_in_threadpool(
+            review_service.get_product_reviews,
+            parent_asin,
+            review_page,
+            review_page_size,
+            analyze_absa,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    reviews_dto, summary_dto = _build_reviews_payload(review_data)
+    return ProductReviewsResponseDTO(
+        parent_asin=parent_asin,
+        reviews=reviews_dto,
+        reviews_total=review_data.total,
+        page=review_data.page,
+        page_size=review_data.page_size,
+        absa_summary=summary_dto,
+        absa_analyzed=review_data.absa_analyzed,
+    )
+
+
 @router.get("/catalog/{parent_asin}", response_model=ProductDetailResponseDTO)
 async def get_catalog_product(
     request: Request,
@@ -149,11 +233,11 @@ async def get_catalog_product(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    clean_categories = [html.unescape(c) for c in detail.categories]
-    clean_main_category = html.unescape(detail.main_category) if detail.main_category else None
+    clean_categories = [clean_html_text(c) for c in detail.categories]
+    clean_main_category = clean_html_text(detail.main_category) if detail.main_category else None
     product_dto = ProductDetailDTO(
         parent_asin=detail.parent_asin,
-        title=html.unescape(detail.title),
+        title=clean_html_text(detail.title),
         store=detail.store,
         category=clean_main_category or (clean_categories[-1] if clean_categories else None),
         main_category=clean_main_category,
@@ -163,52 +247,16 @@ async def get_catalog_product(
         rating_number=detail.rating_number,
         primary_image=detail.primary_image,
         images=_extract_image_urls(detail.images),
-        features=[html.unescape(feat) for feat in detail.features],
-        description=[html.unescape(desc) for desc in detail.description],
+        features=[clean_html_text(feat) for feat in detail.features],
+        description=[clean_html_text(desc) for desc in detail.description],
         details={
-            html.unescape(k): html.unescape(v)
+            clean_html_text(k): clean_html_text(v)
             for k, v in detail.details.items()
         },
         specs=dict(detail.specs),
     )
 
-    reviews_dto = [
-        ReviewItemDTO(
-            review_id=item.review_id,
-            asin=item.asin,
-            parent_asin=item.parent_asin,
-            rating=item.rating,
-            title=html.unescape(item.title) if item.title else item.title,
-            text=html.unescape(item.text),
-            timestamp=item.timestamp,
-            helpful_vote=item.helpful_vote,
-            verified_purchase=item.verified_purchase,
-            absa=[
-                ReviewAbsaTagDTO(
-                    aspect=str(tag.get("aspect_category") or tag.get("aspect") or ""),
-                    sentiment=str(tag.get("sentiment") or ""),
-                    aspect_span=tag.get("aspect_span"),
-                    sentence_text=tag.get("sentence_text"),
-                    kind=tag.get("kind"),
-                    source=tag.get("source"),
-                )
-                for tag in item.absa_tags
-            ],
-        )
-        for item in review_data.items
-    ]
-
-    summary_dto = [
-        AspectSummaryDTO(
-            aspect=s.aspect_category,
-            positive=s.positive,
-            negative=s.negative,
-            neutral=s.neutral,
-            conflict=s.conflict,
-            total=s.total,
-        )
-        for s in review_data.absa_summary
-    ]
+    reviews_dto, summary_dto = _build_reviews_payload(review_data)
 
     return ProductDetailResponseDTO(
         product=product_dto,

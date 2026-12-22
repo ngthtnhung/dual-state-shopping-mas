@@ -436,6 +436,26 @@ def _expected_behavior(case: EvaluationCase, run: BaselineRun) -> bool | None:
     return False
 
 
+def _load_dotenv_file(path: Path | None) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if path is None or not path.is_file():
+        return values
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].strip()
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+            value = value[1:-1]
+        if key:
+            values[key] = value
+    return values
+
+
 def _build_generation_client(
     args: argparse.Namespace,
 ) -> tuple[GenerationClient, dict[str, Any]]:
@@ -452,24 +472,47 @@ def _build_generation_client(
             "evaluation_mode": "local_ollama_generation",
         }
     if provider == "openai_compatible":
+        env_file_arg = getattr(args, "env_file", None)
+        dotenv_values = _load_dotenv_file(Path(env_file_arg)) if env_file_arg else {}
         base_url = (
             getattr(args, "api_base_url", None)
             or os.environ.get("OPENAI_BASE_URL")
+            or dotenv_values.get("OPENAI_BASE_URL")
             or "https://api.openai.com/v1"
         )
-        api_key = getattr(args, "api_key", None)
+        api_key_env = str(getattr(args, "api_key_env", None) or "OPENAI_API_KEY").strip()
+        api_key = (
+            getattr(args, "api_key", None)
+            or os.environ.get(api_key_env)
+            or dotenv_values.get(api_key_env)
+        )
+        omit_sampling = bool(getattr(args, "omit_sampling", False))
         client = OpenAICompatibleClient(
             model=args.model,
             base_url=base_url,
             api_key=api_key,
             timeout_seconds=args.timeout,
-            seed=getattr(args, "seed", 42),
+            temperature=None if omit_sampling else 0.0,
+            seed=None if omit_sampling else getattr(args, "seed", 42),
+            max_retries=int(getattr(args, "max_retries", 5)),
+            max_output_tokens=getattr(args, "max_output_tokens", None),
+            reasoning_effort=getattr(args, "reasoning_effort", None),
+            min_request_interval_seconds=float(
+                getattr(args, "min_request_interval", 0.0) or 0.0
+            ),
         )
-        return client, {
+        meta: dict[str, Any] = {
             "provider": "openai_compatible",
             "api_base_url": client.base_url,
             "evaluation_mode": "openai_compatible_generation",
         }
+        if omit_sampling:
+            meta["omit_sampling"] = True
+        if client.reasoning_effort is not None:
+            meta["reasoning_effort"] = client.reasoning_effort
+        if client.max_output_tokens is not None:
+            meta["max_output_tokens"] = client.max_output_tokens
+        return client, meta
     raise ValueError(
         f"Unknown provider {provider!r}. Supported: ollama, openai_compatible"
     )
@@ -543,15 +586,49 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
     query_records = {
         str(row.get("id")): row for row in _read_queries(queries_path)
     }
+    checkpoint_path: Path | None = None
+    cached_rows: dict[tuple[str, str, str], dict[str, Any]] = {}
+    if getattr(args, "resume", False) and getattr(args, "output_dir", None) is not None:
+        checkpoint_dir = Path(args.output_dir)
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        checkpoint_path = checkpoint_dir / "phase3_checkpoint.jsonl"
+        if checkpoint_path.is_file():
+            for line in checkpoint_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                key = (
+                    str(rec["baseline"]),
+                    str(rec["query_id"]),
+                    str(rec["scenario"]),
+                )
+                cached_rows[key] = rec
+            if cached_rows:
+                print(
+                    f"[phase3] resumed {len(cached_rows)} rows from {checkpoint_path}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
     outputs: list[dict[str, Any]] = []
-    for case in cases:
+    total_cases = len(cases)
+    for case_idx, case in enumerate(cases, start=1):
         source = query_records.get(str(case.record_id), {})
         user = simulator.create(
             case.record_id,
             case.query_state.target_attributes,
             source.get("vague_annotations", []),
         )
+        new_rows_for_case: list[dict[str, Any]] = []
         for baseline_name in selected_systems:
+            row_key = (
+                str(baseline_name),
+                str(case.record_id),
+                str(case.scenario_override),
+            )
+            if row_key in cached_rows:
+                outputs.append(cached_rows[row_key])
+                continue
             started = time.perf_counter()
             tool_plan: dict[str, Any] | None = None
             planner_generation: Generation | None = None
@@ -591,50 +668,60 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
                         user_answer=user_reply["answer"],
                     )
             latency = time.perf_counter() - started
-            outputs.append(
-                {
-                    "query_id": case.record_id,
-                    "scenario": case.scenario_override,
-                    "baseline": baseline_name,
-                    "query": case.text,
-                    "decision": (
-                        asdict(run.decision) if run.decision is not None else None
-                    ),
-                    "system_action": (
-                        run.decision.action
-                        if run.decision is not None
-                        else "DIRECT_GENERATION"
-                    ),
-                    "simulated_user": {
-                        "profile_id": user.profile_id,
-                        "ambiguity_profile": user.ambiguity_profile,
-                        "cooperation_profile": user.cooperation_profile,
-                        "review_preferences": [asdict(row) for row in user.preferences],
-                    },
-                    "user_reply": user_reply,
-                    "response": first.text,
-                    "followup_response": followup.text if followup else None,
-                    "tool_plan": tool_plan,
-                    "tool_calls": run.tool_calls,
-                    "spec_agent_calls": run.spec_calls,
-                    "review_agent_calls": run.review_calls,
-                    "agent_calls": run.spec_calls + run.review_calls,
-                    "generation_calls": (
-                        1
-                        + int(planner_generation is not None)
-                        + int(followup is not None)
-                    ),
-                    "prompt_tokens": first.prompt_tokens
-                    + (planner_generation.prompt_tokens if planner_generation else 0)
-                    + (followup.prompt_tokens if followup else 0),
-                    "output_tokens": first.output_tokens
-                    + (planner_generation.output_tokens if planner_generation else 0)
-                    + (followup.output_tokens if followup else 0),
-                    "latency_seconds": latency,
-                    "expected_behavior_met": _expected_behavior(case, run),
-                    "synthetic_catalog_mask": case.synthetic_catalog_mask,
-                }
-            )
+            row_payload = {
+                "query_id": case.record_id,
+                "scenario": case.scenario_override,
+                "baseline": baseline_name,
+                "query": case.text,
+                "decision": (
+                    asdict(run.decision) if run.decision is not None else None
+                ),
+                "system_action": (
+                    run.decision.action
+                    if run.decision is not None
+                    else "DIRECT_GENERATION"
+                ),
+                "simulated_user": {
+                    "profile_id": user.profile_id,
+                    "ambiguity_profile": user.ambiguity_profile,
+                    "cooperation_profile": user.cooperation_profile,
+                    "review_preferences": [asdict(row) for row in user.preferences],
+                },
+                "user_reply": user_reply,
+                "response": first.text,
+                "followup_response": followup.text if followup else None,
+                "tool_plan": tool_plan,
+                "tool_calls": run.tool_calls,
+                "spec_agent_calls": run.spec_calls,
+                "review_agent_calls": run.review_calls,
+                "agent_calls": run.spec_calls + run.review_calls,
+                "generation_calls": (
+                    1
+                    + int(planner_generation is not None)
+                    + int(followup is not None)
+                ),
+                "prompt_tokens": first.prompt_tokens
+                + (planner_generation.prompt_tokens if planner_generation else 0)
+                + (followup.prompt_tokens if followup else 0),
+                "output_tokens": first.output_tokens
+                + (planner_generation.output_tokens if planner_generation else 0)
+                + (followup.output_tokens if followup else 0),
+                "latency_seconds": latency,
+                "expected_behavior_met": _expected_behavior(case, run),
+                "synthetic_catalog_mask": case.synthetic_catalog_mask,
+            }
+            outputs.append(row_payload)
+            new_rows_for_case.append(row_payload)
+        if checkpoint_path is not None and new_rows_for_case:
+            with checkpoint_path.open("a", encoding="utf-8", newline="\n") as cp:
+                for row_payload in new_rows_for_case:
+                    cp.write(json.dumps(row_payload, ensure_ascii=True) + "\n")
+        print(
+            f"[phase3] completed case {case_idx}/{total_cases} "
+            f"({case.scenario_override}, query_id={case.record_id}, rows={len(outputs)})",
+            file=sys.stderr,
+            flush=True,
+        )
 
     metrics: dict[str, Any] = {}
     for baseline_name in selected_systems:
@@ -783,7 +870,51 @@ def main() -> None:
     parser.add_argument(
         "--api-key",
         default=None,
-        help="API key for --provider openai_compatible (defaults to OPENAI_API_KEY env var).",
+        help="API key for --provider openai_compatible (prefer --api-key-env + .env over CLI argv).",
+    )
+    parser.add_argument(
+        "--api-key-env",
+        default="OPENAI_API_KEY",
+        help="Environment variable name to resolve the API key from (process env or --env-file).",
+    )
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=Path(".env"),
+        help="Optional .env file for resolving API credentials without passing keys in argv.",
+    )
+    parser.add_argument(
+        "--omit-sampling",
+        action="store_true",
+        help="Omit temperature and seed parameters (required by some reasoning/Gemini/Anthropic endpoints).",
+    )
+    parser.add_argument(
+        "--max-output-tokens",
+        type=int,
+        default=None,
+        help="Optional max_tokens limit for OpenAI-compatible generation.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        default=None,
+        help="Optional reasoning_effort value (e.g., low, none) for OpenAI-compatible endpoints.",
+    )
+    parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=5,
+        help="Retry attempts on transient HTTP 429/5xx/network errors for OpenAI-compatible APIs.",
+    )
+    parser.add_argument(
+        "--min-request-interval",
+        type=float,
+        default=0.0,
+        help="Minimum seconds between consecutive OpenAI-compatible requests (for RPM pacing).",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Persist per-case checkpoint JSONL in --output-dir and resume completed rows.",
     )
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--sample-size", type=int, default=160)
@@ -842,6 +973,9 @@ def main() -> None:
         writer.writeheader()
         for row in report["results"]:
             writer.writerow({field: row.get(field) for field in fields})
+    checkpoint_file = args.output_dir / "phase3_checkpoint.jsonl"
+    if args.resume and checkpoint_file.is_file():
+        checkpoint_file.unlink()
     print(
         json.dumps(
             {

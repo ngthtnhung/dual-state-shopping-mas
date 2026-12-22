@@ -24,6 +24,9 @@ The showcase application uses a decoupled **FastAPI (Python)** backend and **Vit
   - `GET /api/models` — configured providers and models (never leaks raw secrets)
   - `GET /api/catalog` & `GET /api/catalog/{parent_asin}` — storefront search, filters (`store`, `category`, `min_price`, `max_price`, `include_unpriced`, `min_rating`, `min_ram_gb`, `min_storage_gb`, `min_display_in`), facets, and product detail + ABSA review breakdown
   - `POST /api/sessions`, `GET /api/sessions/{session_id}`, `PATCH /api/sessions/{session_id}/model`, `POST /api/sessions/{session_id}/turns` — multi-turn advisory sessions with live mid-session model switching
+  - `DELETE /api/sessions/{session_id}` ends the conversation. Sessions live in one backend process. A restart invalidates saved session IDs.
+  - The storefront and showcase share one session per browser tab. When recovery fails temporarily, **Retry** loads the same session. **New chat** clears the local reference. A 404 during a turn preserves the draft for manual resubmission.
+  - A session accepts one turn at a time (409 on overlap). Switching models during generation applies to the next turn. At capacity, the service evicts the least recently used idle session. If every session is busy, creation returns 503 with a `Retry-After` header in seconds.
 - **Frontend (`frontend/src/`)**:
   - **HeaderModelBar**: Backend health status pill, AI Provider & Model selector, and live Switch Model button
   - **StorefrontPane & ProductDetailModal**: Catalog browser, spec/price filters, pagination, and product details. The modal shows specifications and buyer reviews while SetFit computes their aspect sentiment.

@@ -184,6 +184,16 @@ export interface ProductDetailResponseDTO {
   absa_summary: AspectSummaryDTO[];
 }
 
+export interface ProductReviewsResponseDTO {
+  parent_asin: string;
+  reviews: ReviewItemDTO[];
+  reviews_total: number;
+  page: number;
+  page_size: number;
+  absa_summary: AspectSummaryDTO[];
+  absa_analyzed: boolean;
+}
+
 export interface ProductDetailQueryParams {
   review_page?: number;
   review_page_size?: number;
