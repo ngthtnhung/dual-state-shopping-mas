@@ -1,0 +1,62 @@
+{
+  "sha256": "cd1bf405c4f682c18c62733f52746ebf8bd1e1f42b72f5ba509340a94b7779e8",
+  "S1": {
+    "queries": 20,
+    "pairs": 230,
+    "first": 89,
+    "targeted": 188,
+    "all_fields": 192,
+    "lost": 0,
+    "by_attribute": {
+      "first": {
+        "display": 73,
+        "ram": 11,
+        "storage": 5
+      },
+      "targeted": {
+        "display": 73,
+        "performance": 32,
+        "ram": 40,
+        "storage": 35,
+        "weight_portability": 4,
+        "battery": 4
+      },
+      "all_fields": {
+        "display": 73,
+        "performance": 36,
+        "ram": 40,
+        "storage": 35,
+        "weight_portability": 4,
+        "battery": 4
+      }
+    }
+  },
+  "S3": {
+    "queries": 16,
+    "pairs": 135,
+    "first": 5,
+    "targeted": 85,
+    "all_fields": 85,
+    "lost": 0,
+    "by_attribute": {
+      "first": {
+        "ram": 1,
+        "storage": 4
+      },
+      "targeted": {
+        "display": 48,
+        "ram": 19,
+        "storage": 5,
+        "battery": 4,
+        "performance": 9
+      },
+      "all_fields": {
+        "display": 48,
+        "ram": 19,
+        "storage": 5,
+        "battery": 4,
+        "performance": 9
+      }
+    }
+  }
+}

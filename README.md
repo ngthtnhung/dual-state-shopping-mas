@@ -1,6 +1,6 @@
-# Dual-State Adaptive Multi-Agent System for Online Shopping Decision Support
+# Adaptive Multi-Agent System Supporting Online Shopping Decision-Making Based on Dual States of User Query and Product Catalog
 
-An offline research prototype of a **Dual-Conditioned Adaptive Multi-Agent System (MAS)** for high-consideration e-commerce decision-making in the **Laptop** domain. Instead of routing purely on query complexity or executing a fixed sequential pipeline, the system jointly tracks:
+An offline research prototype of a **Dual-Conditioned Adaptive Multi-Agent System (MAS)** for high-consideration e-commerce decision-making in the **Laptop** domain (Graduation Project, Faculty of Information Technology, Ton Duc Thang University, 2026 — Nguyen Thi Tuyet Nhung, advised by Dr. Le Van Vang). Instead of routing purely on query complexity or executing a fixed sequential pipeline, the system jointly tracks:
 
 1. **Query State (`S_Q`)**: user intent, explicit hard constraints (`C_hard`), target attributes (`A_target`), and per-attribute query ambiguity (`U_Q`).
 2. **Catalog & Evidence State (`S_E`)**: candidate metadata completeness (`Comp_meta`), normalized attribute value entropy (`Entropy`), recoverable buyer review evidence, and cross-source conflict signals (`EXPERIENTIAL_DRIFT` and `VARIANT_CONFLICT`).
@@ -48,26 +48,63 @@ This repository implements a 4-phase experimental framework:
 
 ## Key Experimental Results
 
-All five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20 per stratum) under two model configurations: **Llama 3** (`llama3:latest` via local Ollama) and **GPT-6.2 Sol** (via OpenAI API), yielding **400 manually annotated records per configuration**:
+All results below match the finalized graduation project report and are derived from the committed artifacts under [`reports/`](./reports/) and [`docs/`](./docs/).
 
-| System | Routing Compliance (L3 / Sol) | Specialist / Tool Calls (L3) | Named Laptops (L3 / Sol) | UCR (L3 / Sol) | EGP (L3 / Sol) | Probe Waste (L3) |
+### 1. Phase 1 Component Validation (`reports/phase1-summary/`)
+
+- **Catalog & Review Linkage** ([`catalog_coverage.json`](./reports/phase1-summary/catalog_coverage.json)): **32,945** unique laptop `parent_asin` listings (filtered from 1,610,012 Amazon Electronics metadata records) linked to **464,185** reviews (from 43,886,944 records), with **0** missing `parent_asin` or variant `asin` keys. Attribute mention coverage across listings: RAM **99.31%** (32,719), Display **98.96%** (32,604), Weight/Portability **94.46%** (31,119), Battery **78.83%** (25,969).
+- **VACOS_NLQ v2 Queries**: **1,695** processed laptop queries (**1,426** with vague spans; 23 uncategorized spans retained as `UNKNOWN`).
+- **SetFit ABSA** ([`phase1_training_summary.json`](./reports/phase1-summary/phase1_training_summary.json)): `paraphrase-mpnet-base-v2` trained on **1,870** pairs and evaluated on **488** held-out SemEval-2014 laptop validation pairs (5-fold `StratifiedGroupKFold` by sentence, seed 42): **78.07% accuracy** (381/488), **0.640 macro-F1** (weighted-F1 **0.782**). Per-class F1: Positive **0.887** (n=199), Negative **0.806** (n=177), Neutral **0.583** (n=103), Conflict **0.286** (n=9).
+
+### 2. Phase 2 Calibration & Routing Validation (`reports/phase2-evaluation/`)
+
+Grid calibration over 80 calibration queries selected **`(U_Q >= 0.5, Comp_meta >= 0.5, H_norm >= 0.3)`** maximizing precision-weighted `F0.5` (**0.9009**; precision 0.9756, recall 0.6897, F1 0.8081, calibration Probe Waste 2.44%). On **104** held-out scenario runs (`S1`: 27, `S2`: 25, `S3`: 27, `S4`: 25), the policy achieved **100% / 100% / 100% / 100%** routing compliance with **0.00%** routing Probe Waste, **52/52** planned Spec/Review dispatches, and **1.962 s** mean routing latency (p50 1.744 s, p95 3.613 s; FTS5 index build 33.448 s separate).
+
+### 3. Five-System Benchmark: Llama 3 vs. GPT-6.2 Sol (`reports/phase3*`, `reports/phase4*`)
+
+Five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20 per stratum, 50 distinct query IDs) under two model configurations: **Llama 3** (`llama3:latest` via local Ollama) and **GPT-6.2 Sol** (via OpenAI API), yielding **400 annotated records per configuration**:
+
+| System | Routing Accuracy (L3 / Sol) | Specialist Calls (L3 / Sol) | Mean Tokens/Case (L3 / Sol) | Mean Latency (L3) | Named Laptops (L3 / Sol) | CSR* (L3 / Sol) | UCR (L3 / Sol) | EGP Micro (L3 / Sol) | Formal Probe Waste (L3 / Sol) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **B1 · Single LLM** | N/A | 0 / 0 | 506 / 307 | 9.01 s | 75/80 · 0/80 | 0.0% (0/33) / 0.0% (0/60) | 80/80 · 2/80 | 0.0% (0/1,241) / 0.0% (0/4) | N/A |
+| **B2 · ReAct** | 46.25% / 40.00% | 33 / 34 | 2,503 / 785 | 9.79 s | 41/80 · 51/80 | 30.3% (10/33) / 8.3% (5/60) | 51/80 · 3/80 | 85.6% (846/988) / 98.5% (197/200) | N/A |
+| **B3 · Fixed MAS** | 30.00% / 30.00% | 160 / 160 | 2,279 / 846 | 6.62 s | 42/80 · 71/80 | 33.3% (11/33) / 8.3% (5/60) | 52/80 · 5/80 | 83.2% (752/904) / 97.7% (253/259) | N/A |
+| **B4 · Query Router** | 47.50% / 47.50% | 44 / 44 | 1,776 / 590 | 7.80 s | 43/80 · 26/80 | 18.2% (6/33) / 0.0% (0/60) | 50/80 · 1/80 | 47.9% (402/840) / 99.0% (95/96) | 65.0% (26/40) / 50.0% (20/40) |
+| **Proposed (Dual-State)** | **100.00% / 98.75%** | **80 / 82** | **2,000 / 611** | 7.26 s | 41/80 · 36/80 | 18.2% (6/33) / 1.7% (1/60) | 54/80 · 2/80 | **68.4% (644/941) / 98.4% (123/125)** | **25.0% (5/20; 0% S4) / 0.0% (0/20)** |
+
+*\*CSR uses **33** parser-extracted explicit-constraint rows for Llama 3 and **60** direct-read explicit-request rows for GPT-6.2 Sol. Llama 3 tool calls: B1 0, B2 113, B3 320, B4 124, Proposed **80** (−75% vs. B3). Configurations also differed in retrieval, masking, and prompt instructions, so higher EGP on Sol cannot be attributed to the model alone.*
+
+![Response Quality by System (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_3.png)
+
+![Mean Computational Cost per Scenario (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_4.png)
+
+![Grounding Precision and Unsupported Claims by Stratum (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_5.png)
+
+- **Paired Tests (Llama 3, exact McNemar with Holm adjustment across `m = 32` contrasts):** Only `Proposed vs. B1` on `S4` recommendation coverage remained significant after Holm correction (**20.0% vs. 100.0%**, 0 vs. 16 discordant pairs, exact `p = 0.000031`, Holm **`p = 0.000977`**). No adjusted `UCR` contrast reached the 5% level.
+- **Paired Cross-Model Coverage** ([`docs/model_comparison.json`](./docs/model_comparison.json), [`reports/phase4-sol/comparison.csv`](./reports/phase4-sol/comparison.csv)): The proposed system named a laptop in both configurations in 22 scenarios, only with Llama 3 in 19, only with Sol in 14, and in neither in 25.
+
+### 4. Matched Ablation Study (80 scenarios, seed 42)
+
+| Configuration | Routing Accuracy (L3 / Sol) | Specialist Calls (L3 / Sol) | LLM Calls | Mean Tokens/Case (L3 / Sol) | Mean Latency (L3) | S4 Asked |
 |---|---:|---:|---:|---:|---:|---:|
-| **B1 · Single LLM** | N/A | 0 / 0 | 75 / 0 | 80/80 · 2/80 | 0.0% / 0.0% | N/A |
-| **B2 · ReAct** | 46.25% / 40.00% | 33 / 113 | 41 / 51 | 51/80 · 3/80 | 85.6% / 98.5% | N/A |
-| **B3 · Fixed MAS** | 30.00% / 30.00% | 160 / 320 | 42 / 71 | 52/80 · 5/80 | 83.2% / 97.7% | N/A |
-| **B4 · Query Router** | 47.50% / 47.50% | 44 / 124 | 43 / 26 | 50/80 · 1/80 | 47.9% / 99.0% | 65.0% (26/40) |
-| **Proposed (Dual-State)** | **100.00% / 98.75%** | **80 / 80** | 41 / 36 | 54/80 · 2/80 | **68.4% / 98.4%** | **25.0%** (5/20; **0% S4**) |
+| **Full policy** | **100.0% (80/80) / 98.75% (79/80)** | **80 / 82** | 91 | 2,008 / 611 | 5.46 s | **0.0%** |
+| **No catalog gate** | 75.0% (60/80) / 73.75% (59/80) | 40 / 42 | 105 | 1,770 / 656 | 5.10 s | **100.0% (20/20)** |
+| **No early exit** | 75.0% (60/80) / 75.00% (60/80) | 120 / 120 | 91 | 2,005 / 624 | 4.66 s | 0.0% |
+| **No review or conflict checks** | 100.0% (80/80) / 98.75% (79/80) | 40 / 41 | 91 | 2,022 / 591 | 4.78 s | 0.0% |
 
-[Aggregate results for all five systems](docs/model_comparison.json) include paired coverage counts. The proposed system named a laptop in both configurations in 22 cases, only with Llama 3 in 19, only with Sol in 14 and in neither in 25. Sol supported 123 of 125 claims, compared with 644 of 941 for Llama 3. Retrieval, masking and prompts also changed, so the difference cannot be attributed to the model alone.
+Removing the catalog gate triggered **20/20** unhelpful clarification questions in `S4`. Removing early exit raised specialist calls by **50%** (`80 → 120` on Llama 3, `82 → 120` on Sol) and missed every `S1` route. Removing review analysis and conflict checks preserved routing accuracy but eliminated `S3` disclosures (**4 → 0** on Llama 3; **5 → 0** on Sol).
+
+![Routing by Stratum and Decisions in S4 across Ablations](./reports/figures/paired/figure_5_1.png)
+
+![Resource Use Across Ablation Configurations](./reports/figures/paired/figure_5_2.png)
+
+### 5. Query-Aware Citation Window & Paired Candidate IDs (`reports/citation-study/`, `reports/phase4-sol/`)
+
+Prioritizing requested attributes in the citation window ([`audit.json`](./reports/citation-study/audit.json)) increased attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)** in `S1`, and from **3.7% (`5/135`)** to **63.0% (`85/135`)** in `S3`. Among scenarios where both configurations issued a `RECOMMEND` action ([`paired_ids.csv`](./reports/phase4-sol/paired_ids.csv)), matched candidate IDs rose from **4/44 → 44/44** (B2), **4/71 → 71/71** (B3), **1/25 → 25/25** (B4), and **0/35 → 35/35** (Dual State).
 
 ![Share of paired recommendation actions containing a matching candidate identifier](docs/figures/paired_ids.png)
 
-The figure uses only scenarios with a recommendation action in both configurations. Coverage in the table also counts identifiable model names and follow-up answers.
-
-- **Routing & Efficiency:** Calibrated thresholds (`U_Q >= 0.5`, `Comp_meta >= 0.5`, `H_norm >= 0.3`; `F0.5 = 0.9009`) achieved **100%** routing compliance on Llama 3 (`79/80` on Sol), cut specialist agent calls by **50%** (`80` vs. `160`) and tool calls by **75%** (`80` vs. `320`) relative to B3, and asked no clarification questions in `S4`, where B4 asked 20 unhelpful questions.
-- **Matched Ablation (80 scenarios):** Removing the catalog gate caused `100%` (`20/20`) Probe Waste in `S4`; removing early exit increased specialist calls by `50%` (`80 → 120`).
-- **Query-Aware Evidence Selection:** Prioritizing requested attributes in the citation window increased S1 attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)**, while the paired identifier check found **35/35** matched candidate IDs on GPT-6.2 Sol (`0/35` on Llama 3).
-- **Component Validation:** SetFit ABSA achieved **78.1% accuracy** and **0.640 macro-F1** on 488 held-out SemEval-2014 laptop validation pairs (grouped by sentence, seed 42).
+*The figure uses only scenarios with a recommendation action in both configurations. Coverage in the table above also counts identifiable model names and follow-up answers.*
 
 ---
 
@@ -123,8 +160,22 @@ dual-state-shopping-mas/
 ├── requirements.txt                               # Python dependencies for pipeline, training, and tests
 ├── requirements-windows-cpu.constraints.txt       # Verified Windows x64 CPU dependency constraints
 ├── .gitignore                                     # Excludes datasets, weights, local outputs, and report work files
+├── reports/                                       # Finalized experimental results matching the thesis report
+│   ├── phase1-summary/                            # Catalog coverage & SetFit ABSA validation summaries (JSON)
+│   ├── phase2-evaluation/                         # Calibration grid & 104-run S1-S4 routing evaluation
+│   ├── phase3/                                    # Llama 3 5-system benchmark (400 records)
+│   ├── phase3-ablation/                           # Llama 3 matched ablation (320 records)
+│   ├── phase3-sol/                                # GPT-6.2 Sol 5-system benchmark (400 records)
+│   ├── phase3-sol-ablation/                       # GPT-6.2 Sol matched ablation (320 records)
+│   ├── phase4/                                    # Llama 3 completed annotations, workbook & McNemar analysis
+│   ├── phase4-sol/                                # GPT-6.2 Sol finalized review scores, claim audit & paired CSVs
+│   ├── citation-study/                            # Query-aware citation window coverage audit (S1 & S3)
+│   └── figures/                                   # Architecture diagram, Llama-3 figures & paired/ (Figures 5.1-5.5)
 ├── docs/                                          # Technical documentation & OpenAPI specification
 │   ├── openapi.json                               # Synced FastAPI OpenAPI 3.1 schema (10 endpoints)
+│   ├── model_comparison.json                      # Cross-model aggregate comparison summary (Llama 3 vs. Sol)
+│   ├── figures/                                   # Synced README architecture & paired ID figures
+│   ├── phase4-results/                            # Published Phase 4 aggregate analysis & figures
 │   ├── web-app-architecture.html                  # Interactive system & web architecture overview
 │   ├── WEB_APP_GUIDE.md                           # Web application setup & runtime guide
 │   └── phase1-artifacts.sha256                    # SHA-256 manifest for Phase 1 artifacts & model weights
@@ -170,7 +221,9 @@ dual-state-shopping-mas/
 │       ├── analyze_annotations.py                 # Annotation QA validator & paired exact McNemar tests
 │       ├── generate_charts.py                     # Publication figure generator (PNG/PDF)
 │       ├── generate_architecture_diagram.py       # System architecture diagram generator
-│       └── sol_plot.py / sol_summary.py           # Cross-model comparison summary & paired ID charts
+│       ├── compare_models.py                      # Cross-model paired score validator & aggregator
+│       ├── paired_charts.py                       # Paired Llama 3 vs. GPT-6.2 Sol figure generator (Figures 5.1-5.5)
+│       └── sol_plot.py / sol_summary.py           # Sol postprocessing & paired ID chart generator
 └── tests/                                         # Phase 1-4 unit test suite (runs offline without external data or LLM)
     ├── test_phase1_data.py
     ├── test_review_absa_agent.py
@@ -304,7 +357,7 @@ python -m scripts.phase4.sol_summary
 python -m scripts.phase4.sol_plot
 ```
 
-The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from completed CSV exports, run `python -m scripts.phase4.compare_models`. It reads the committed `reports/phase4/phase4_annotation_completed.csv` and the local `outputs/sol-study/review/Annotation_Sol_scored.csv`, which remains excluded from Git. The script checks the pairing and claim counts before printing the comparison.
+The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from the committed completed CSV exports, run `python -m scripts.phase4.compare_models` (reads `reports/phase4/phase4_annotation_completed.csv` and `reports/phase4-sol/Annotation_Sol_scored.csv`). To regenerate the five paired thesis figures (Figures 5.1–5.5) offline into `reports/figures/paired/`, run `python -m scripts.phase4.paired_charts`. Both scripts verify the scenario pairing and claim counts before writing output.
 
 See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
@@ -316,7 +369,7 @@ With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, 
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
-The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from the frozen inputs. Finalized Phase 2/3/4 reports and completed annotations are tracked under `reports/`; raw datasets and trained model weights remain external.
+The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from the frozen Llama 3 inputs. Finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the citation-window audit, and all paired report figures (Figures 5.1–5.5) are tracked under [`reports/`](./reports/); raw datasets and trained model weights remain external.
 
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell

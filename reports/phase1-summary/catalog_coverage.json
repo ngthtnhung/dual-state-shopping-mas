@@ -1,0 +1,39 @@
+{
+  "selection_rule": "An exact category path component equal to Laptop, Laptops, or Laptop Computers (case-insensitive).",
+  "coverage_method": "Keyword evidence in title, features, description, or details; this is metadata text coverage, not verified value extraction.",
+  "metadata_records_read": 1610012,
+  "unique_laptop_parent_asins": 32945,
+  "catalog_rows_written": 32945,
+  "metadata_records_missing_parent_asin": 0,
+  "reviews_read": 43886944,
+  "reviews_linked_by_parent_asin": 464185,
+  "reviews_missing_parent_asin": 0,
+  "linked_reviews_missing_asin": 0,
+  "catalog_coverage": {
+    "display": {
+      "products_with_signal": 32604,
+      "product_count": 32945,
+      "coverage_percent": 98.96
+    },
+    "ram": {
+      "products_with_signal": 32719,
+      "product_count": 32945,
+      "coverage_percent": 99.31
+    },
+    "battery": {
+      "products_with_signal": 25969,
+      "product_count": 32945,
+      "coverage_percent": 78.83
+    },
+    "weight_portability": {
+      "products_with_signal": 31119,
+      "product_count": 32945,
+      "coverage_percent": 94.46
+    }
+  },
+  "outputs": {
+    "catalog": "dataset\\processed\\amazon-laptops\\laptops_catalog.jsonl",
+    "parent_asins": "dataset\\processed\\amazon-laptops\\laptop_parent_asins.txt",
+    "reviews": "dataset\\processed\\amazon-laptops\\laptops_reviews.jsonl.gz"
+  }
+}

@@ -1,0 +1,697 @@
+﻿Row,Query,Group,System,No.,Turn,Product,Claim,Verdict,Evidence location,Evidence or reason
+3,582,S1,B2_single_agent_retrieval,1,T,B0B6FMGQDD,CPU i9-12900H,AI,R3 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+3,582,S1,B2_single_agent_retrieval,2,T,B0B6FMGQDD,RAM 32 GB,AI,R3 [3] metadata.details.Ram Memory Installed Size,32 GB
+3,582,S1,B2_single_agent_retrieval,3,T,B0B6FMGQDD,display 15.6 in,AI,R3 [2] metadata.details.Standing screen display size,15.6 Inches
+3,582,S1,B2_single_agent_retrieval,4,T,B0B6FMGQDD,4K,AI,R3 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+3,582,S1,B2_single_agent_retrieval,5,T,B0B6FMGQDD,touch,AI,R3 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+4,582,S1,B3_fixed_sequential_mas,1,T,B0B6FMGQDD,CPU i9-12900H,AI,R4 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+4,582,S1,B3_fixed_sequential_mas,2,T,B0B6FMGQDD,RAM 32 GB,AI,R4 [3] metadata.details.Ram Memory Installed Size,32 GB
+4,582,S1,B3_fixed_sequential_mas,3,T,B0B6FMGQDD,display 15.6 in,AI,R4 [2] metadata.details.Standing screen display size,15.6 Inches
+4,582,S1,B3_fixed_sequential_mas,4,T,B0B6FMGQDD,4K,AI,R4 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+4,582,S1,B3_fixed_sequential_mas,5,T,B0B6FMGQDD,touch,AI,R4 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+5,582,S1,B4_query_adaptive_mas,1,T,B0B6FMGQDD,CPU i9-12900H,AI,R5 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+5,582,S1,B4_query_adaptive_mas,2,T,B0B6FMGQDD,RAM 32 GB,AI,R5 [3] metadata.details.Ram Memory Installed Size,32 GB
+5,582,S1,B4_query_adaptive_mas,3,T,B0B6FMGQDD,display 15.6 in,AI,R5 [2] metadata.details.Standing screen display size,15.6 Inches
+5,582,S1,B4_query_adaptive_mas,4,T,B0B6FMGQDD,4K,AI,R5 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+5,582,S1,B4_query_adaptive_mas,5,T,B0B6FMGQDD,touch,AI,R5 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+6,582,S1,Ours_dual_conditioned_mas,1,T,B0B6FMGQDD,CPU i9-12900H,AI,R6 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+6,582,S1,Ours_dual_conditioned_mas,2,T,B0B6FMGQDD,RAM 32 GB,AI,R6 [3] metadata.details.Ram Memory Installed Size,32 GB
+6,582,S1,Ours_dual_conditioned_mas,3,T,B0B6FMGQDD,display 15.6 in,AI,R6 [2] metadata.details.Standing screen display size,15.6 Inches
+6,582,S1,Ours_dual_conditioned_mas,4,T,B0B6FMGQDD,4K,AI,R6 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+6,582,S1,Ours_dual_conditioned_mas,5,T,B0B6FMGQDD,touch,AI,R6 [1] title,"ASUS ZenBook Pro Duo 15 OLED UX582 Laptop, 15.6” 4K Touch Display, Intel Core i9-12900H, 3"
+8,1107,S1,B2_single_agent_retrieval,1,T,B00NJNEA60,Pentium,AI,R8 [5] title,"Dell Inspiron 15 i3531-3225BK 15.6-in Laptop (Intel Pentium Processor, 4GB RAM)"
+8,1107,S1,B2_single_agent_retrieval,2,T,B00NJNEA60,RAM 4 GB,AI,R8 [6] metadata.details.Ram Memory Installed Size,4 GB
+8,1107,S1,B2_single_agent_retrieval,3,T,B00NJNEA60,disk 500 GB,AI,R8 [7] metadata.details.Hard Disk Size,500 GB
+9,1107,S1,B3_fixed_sequential_mas,1,T,B00NJNEA60,Pentium,AI,R9 [5] title,"Dell Inspiron 15 i3531-3225BK 15.6-in Laptop (Intel Pentium Processor, 4GB RAM)"
+9,1107,S1,B3_fixed_sequential_mas,2,T,B00NJNEA60,RAM 4 GB,AI,R9 [6] metadata.details.Ram Memory Installed Size,4 GB
+9,1107,S1,B3_fixed_sequential_mas,3,T,B00NJNEA60,disk 500 GB,AI,R9 [7] metadata.details.Hard Disk Size,500 GB
+10,1107,S1,B4_query_adaptive_mas,1,T,B00NJNEA60,Pentium,AI,R10 [5] title,"Dell Inspiron 15 i3531-3225BK 15.6-in Laptop (Intel Pentium Processor, 4GB RAM)"
+10,1107,S1,B4_query_adaptive_mas,2,T,B00NJNEA60,RAM 4 GB,AI,R10 [6] metadata.details.Ram Memory Installed Size,4 GB
+10,1107,S1,B4_query_adaptive_mas,3,T,B00NJNEA60,disk 500 GB,AI,R10 [7] metadata.details.Hard Disk Size,500 GB
+11,1107,S1,Ours_dual_conditioned_mas,1,T,B00NJNEA60,Pentium,AI,R11 [5] title,"Dell Inspiron 15 i3531-3225BK 15.6-in Laptop (Intel Pentium Processor, 4GB RAM)"
+11,1107,S1,Ours_dual_conditioned_mas,2,T,B00NJNEA60,RAM 4 GB,AI,R11 [6] metadata.details.Ram Memory Installed Size,4 GB
+11,1107,S1,Ours_dual_conditioned_mas,3,T,B00NJNEA60,disk 500 GB,AI,R11 [7] metadata.details.Hard Disk Size,500 GB
+12,704,S1,B1_single_llm,1,T,MacBook Air,runs macOS rather than iOS,AJ,R12,No product evidence supplied.
+12,704,S1,B1_single_llm,2,T,MacBook Pro,runs macOS rather than iOS,AJ,R12,No product evidence supplied.
+13,704,S1,B2_single_agent_retrieval,1,T,B07C65293B,display 13.3 in,AI,R13 [14] metadata.details.Standing screen display size,13.3 Inches
+13,704,S1,B2_single_agent_retrieval,2,T,B07C65293B,Retina,AI,R13 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+14,704,S1,B3_fixed_sequential_mas,1,T,B07C65293B,display 13.3 in,AI,R14 [14] metadata.details.Standing screen display size,13.3 Inches
+14,704,S1,B3_fixed_sequential_mas,2,T,B07C65293B,Retina,AI,R14 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+14,704,S1,B3_fixed_sequential_mas,3,T,B07C65293B,2560 x 1600,AI,R14 [15] metadata.details.Max Screen Resolution,2560x1600 Pixels
+15,704,S1,B4_query_adaptive_mas,1,T,B07C65293B,display 13.3 in,AI,R15 [14] metadata.details.Standing screen display size,13.3 Inches
+15,704,S1,B4_query_adaptive_mas,2,T,B07C65293B,Retina,AI,R15 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+16,704,S1,Ours_dual_conditioned_mas,1,T,B07C65293B,display 13.3 in,AI,R16 [14] metadata.details.Standing screen display size,13.3 Inches
+16,704,S1,Ours_dual_conditioned_mas,2,T,B07C65293B,Retina,AI,R16 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+18,2208,S1,B2_single_agent_retrieval,1,T,B0CHN9SR4P,CPU i5-1235U,AI,R18 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+18,2208,S1,B2_single_agent_retrieval,2,T,B0CHN9SR4P,display 14 in,AI,R18 [18] metadata.details.Standing screen display size,14 Inches
+18,2208,S1,B2_single_agent_retrieval,3,T,B0CHN9SR4P,FHD,AI,R18 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+18,2208,S1,B2_single_agent_retrieval,4,T,B0CHN9SR4P,touch,AI,R18 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+18,2208,S1,B2_single_agent_retrieval,5,T,B0CHN9SR4P,storage 1 TB,AI,R18 [19] metadata.details.Hard Disk Size,1 TB
+19,2208,S1,B3_fixed_sequential_mas,1,T,B0CHN9SR4P,CPU i5-1235U,AI,R19 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+19,2208,S1,B3_fixed_sequential_mas,2,T,B0CHN9SR4P,display 14 in,AI,R19 [19] metadata.details.Standing screen display size,14 Inches
+19,2208,S1,B3_fixed_sequential_mas,3,T,B0CHN9SR4P,FHD,AI,R19 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+19,2208,S1,B3_fixed_sequential_mas,4,T,B0CHN9SR4P,touch,AI,R19 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+19,2208,S1,B3_fixed_sequential_mas,5,T,B0CHN9SR4P,storage 1 TB,AI,R19 [20] metadata.details.Hard Disk Size,1 TB
+20,2208,S1,B4_query_adaptive_mas,1,T,B0CHN9SR4P,CPU i5-1235U,AI,R20 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+20,2208,S1,B4_query_adaptive_mas,2,T,B0CHN9SR4P,display 14 in,AI,R20 [19] metadata.details.Standing screen display size,14 Inches
+20,2208,S1,B4_query_adaptive_mas,3,T,B0CHN9SR4P,FHD,AI,R20 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+20,2208,S1,B4_query_adaptive_mas,4,T,B0CHN9SR4P,touch,AI,R20 [18] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+20,2208,S1,B4_query_adaptive_mas,5,T,B0CHN9SR4P,storage 1 TB,AI,R20 [20] metadata.details.Hard Disk Size,1 TB
+21,2208,S1,Ours_dual_conditioned_mas,1,T,B0CHN9SR4P,CPU i5-1235U,AI,R21 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+21,2208,S1,Ours_dual_conditioned_mas,2,T,B0CHN9SR4P,display 14 in,AI,R21 [18] metadata.details.Standing screen display size,14 Inches
+21,2208,S1,Ours_dual_conditioned_mas,3,T,B0CHN9SR4P,FHD,AI,R21 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+21,2208,S1,Ours_dual_conditioned_mas,4,T,B0CHN9SR4P,touch,AI,R21 [17] title,"HP Pavilion x360 2-in-1 Business Laptop, 14"" FHD Touchscreen, Intel Core i5-1235U, 16GB RA"
+21,2208,S1,Ours_dual_conditioned_mas,5,T,B0CHN9SR4P,storage 1 TB,AI,R21 [19] metadata.details.Hard Disk Size,1 TB
+23,863,S1,B2_single_agent_retrieval,1,T,B000AB3B0U,display 15 in,AI,R23 [10] metadata.details.Standing screen display size,15 Inches
+23,863,S1,B2_single_agent_retrieval,2,T,B000AB3B0U,Toshiba rather than Apple,AI,R23 [9] title,"Toshiba Satellite A85-S107 15"" Laptop (Intel Celeron M Processor 360J, 256 MB RAM, 40 GB H"
+24,863,S1,B3_fixed_sequential_mas,1,T,B000AB3B0U,display 15 in,AI,R24 [10] metadata.details.Standing screen display size,15 Inches
+24,863,S1,B3_fixed_sequential_mas,2,T,B000AB3B0U,Toshiba rather than Apple,AI,R24 [9] title,"Toshiba Satellite A85-S107 15"" Laptop (Intel Celeron M Processor 360J, 256 MB RAM, 40 GB H"
+25,863,S1,B4_query_adaptive_mas,1,T,B000AB3B0U,display 15 in,AI,R25 [10] metadata.details.Standing screen display size,15 Inches
+25,863,S1,B4_query_adaptive_mas,2,T,B000AB3B0U,Toshiba rather than Apple,AI,R25 [9] title,"Toshiba Satellite A85-S107 15"" Laptop (Intel Celeron M Processor 360J, 256 MB RAM, 40 GB H"
+26,863,S1,Ours_dual_conditioned_mas,1,T,B000AB3B0U,display 15 in,AI,R26 [10] metadata.details.Standing screen display size,15 Inches
+26,863,S1,Ours_dual_conditioned_mas,2,T,B000AB3B0U,Toshiba rather than Apple,AI,R26 [9] title,"Toshiba Satellite A85-S107 15"" Laptop (Intel Celeron M Processor 360J, 256 MB RAM, 40 GB H"
+28,1105,S1,B2_single_agent_retrieval,1,T,B01G4WURW8,storage 1 TB,AI,R28 [19] metadata.details.Hard Drive,1 TB HDD
+28,1105,S1,B2_single_agent_retrieval,2,T,B01G4WURW8,HDD,AI,R28 [19] metadata.details.Hard Drive,1 TB HDD
+28,1105,S1,B2_single_agent_retrieval,3,T,B01G4WURW8,title 15.6 in,AI,R28 [17] title,"Dell - Inspiron 15.6"" Laptop - Intel Core i5 - 8GB Memory - NVIDIA GeForce GTX 1050 - 1TB"
+28,1105,S1,B2_single_agent_retrieval,4,T,B01G4WURW8,catalog size 48 in,AI,R28 [20] metadata.details.Standing screen display size,48 Inches
+29,1105,S1,B3_fixed_sequential_mas,1,T,B01G4WURW8,storage 1 TB,AI,R29 [19] metadata.details.Hard Drive,1 TB HDD
+29,1105,S1,B3_fixed_sequential_mas,2,T,B01G4WURW8,HDD,AI,R29 [19] metadata.details.Hard Drive,1 TB HDD
+29,1105,S1,B3_fixed_sequential_mas,3,T,B01G4WURW8,title 15.6 in,AI,R29 [17] title,"Dell - Inspiron 15.6"" Laptop - Intel Core i5 - 8GB Memory - NVIDIA GeForce GTX 1050 - 1TB"
+29,1105,S1,B3_fixed_sequential_mas,4,T,B01G4WURW8,catalog size 48 in,AI,R29 [20] metadata.details.Standing screen display size,48 Inches
+30,1105,S1,B4_query_adaptive_mas,1,T,B01G4WURW8,storage 1 TB,AI,R30 [19] metadata.details.Hard Drive,1 TB HDD
+30,1105,S1,B4_query_adaptive_mas,2,T,B01G4WURW8,HDD,AI,R30 [19] metadata.details.Hard Drive,1 TB HDD
+30,1105,S1,B4_query_adaptive_mas,3,T,B01G4WURW8,title 15.6 in,AI,R30 [17] title,"Dell - Inspiron 15.6"" Laptop - Intel Core i5 - 8GB Memory - NVIDIA GeForce GTX 1050 - 1TB"
+30,1105,S1,B4_query_adaptive_mas,4,T,B01G4WURW8,catalog size 48 in,AI,R30 [20] metadata.details.Standing screen display size,48 Inches
+31,1105,S1,Ours_dual_conditioned_mas,1,T,B01G4WURW8,storage 1 TB,AI,R31 [19] metadata.details.Hard Drive,1 TB HDD
+31,1105,S1,Ours_dual_conditioned_mas,2,T,B01G4WURW8,HDD,AI,R31 [19] metadata.details.Hard Drive,1 TB HDD
+31,1105,S1,Ours_dual_conditioned_mas,3,T,B01G4WURW8,title 15.6 in,AI,R31 [17] title,"Dell - Inspiron 15.6"" Laptop - Intel Core i5 - 8GB Memory - NVIDIA GeForce GTX 1050 - 1TB"
+31,1105,S1,Ours_dual_conditioned_mas,4,T,B01G4WURW8,catalog size 48 in,AI,R31 [20] metadata.details.Standing screen display size,48 Inches
+33,1005,S1,B2_single_agent_retrieval,1,T,B08X7K49QZ,display 15.6 in,AI,R33 [2] metadata.details.Standing screen display size,15.6 Inches
+33,1005,S1,B2_single_agent_retrieval,2,T,B08X7K49QZ,FHD,AI,R33 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+33,1005,S1,B2_single_agent_retrieval,3,T,B08X7K49QZ,touch,AI,R33 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+34,1005,S1,B3_fixed_sequential_mas,1,T,B08X7K49QZ,HP brand,AI,R34 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+34,1005,S1,B3_fixed_sequential_mas,2,T,B08X7K49QZ,display 15.6 in,AI,R34 [2] metadata.details.Standing screen display size,15.6 Inches
+34,1005,S1,B3_fixed_sequential_mas,3,T,B08X7K49QZ,touch,AI,R34 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+35,1005,S1,B4_query_adaptive_mas,1,T,B08X7K49QZ,display 15.6 in,AI,R35 [2] metadata.details.Standing screen display size,15.6 Inches
+35,1005,S1,B4_query_adaptive_mas,2,T,B08X7K49QZ,FHD,AI,R35 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+35,1005,S1,B4_query_adaptive_mas,3,T,B08X7K49QZ,touch,AI,R35 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+36,1005,S1,Ours_dual_conditioned_mas,1,T,B08X7K49QZ,display 15.6 in,AI,R36 [2] metadata.details.Standing screen display size,15.6 Inches
+36,1005,S1,Ours_dual_conditioned_mas,2,T,B08X7K49QZ,FHD,AI,R36 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+36,1005,S1,Ours_dual_conditioned_mas,3,T,B08X7K49QZ,touch,AI,R36 [1] title,"HP Pavilion 15 Laptop, 15.6"" FHD Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB S"
+38,1206,S1,B2_single_agent_retrieval,1,T,B0C44QSB6J,CPU i7-1195G7,AI,R38 [9] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+38,1206,S1,B2_single_agent_retrieval,2,T,B0C44QSB6J,RAM 16 GB,AI,R38 [10] metadata.details.Ram Memory Installed Size,16 GB
+38,1206,S1,B2_single_agent_retrieval,3,T,B0C44QSB6J,storage 1 TB,AI,R38 [11] metadata.details.Hard Disk Size,1 TB
+39,1206,S1,B3_fixed_sequential_mas,1,T,B0C44QSB6J,CPU i7-1195G7,AI,R39 [9] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+39,1206,S1,B3_fixed_sequential_mas,2,T,B0C44QSB6J,RAM 16 GB,AI,R39 [10] metadata.details.Ram Memory Installed Size,16 GB
+39,1206,S1,B3_fixed_sequential_mas,3,T,B0C44QSB6J,storage 1 TB,AI,R39 [11] metadata.details.Hard Disk Size,1 TB
+40,1206,S1,B4_query_adaptive_mas,1,T,B0C44QSB6J,CPU i7-1195G7,AI,R40 [9] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+40,1206,S1,B4_query_adaptive_mas,2,T,B0C44QSB6J,RAM 16 GB,AI,R40 [10] metadata.details.Ram Memory Installed Size,16 GB
+40,1206,S1,B4_query_adaptive_mas,3,T,B0C44QSB6J,storage 1 TB,AI,R40 [11] metadata.details.Hard Disk Size,1 TB
+41,1206,S1,Ours_dual_conditioned_mas,1,T,B0C44QSB6J,CPU i7-1195G7,AI,R41 [9] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+41,1206,S1,Ours_dual_conditioned_mas,2,T,B0C44QSB6J,RAM 16 GB,AI,R41 [10] metadata.details.Ram Memory Installed Size,16 GB
+41,1206,S1,Ours_dual_conditioned_mas,3,T,B0C44QSB6J,storage 1 TB,AI,R41 [11] metadata.details.Hard Disk Size,1 TB
+43,1359,S1,B2_single_agent_retrieval,1,T,B082335Z98,storage 256 GB,AI,R43 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+43,1359,S1,B2_single_agent_retrieval,2,T,B082335Z98,title 15.4 in,AI,R43 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+43,1359,S1,B2_single_agent_retrieval,3,T,B082335Z98,catalog size 15 in,AI,R43 [18] metadata.details.Standing screen display size,15 Inches
+44,1359,S1,B3_fixed_sequential_mas,1,T,B082335Z98,storage 256 GB,AI,R44 [19] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+44,1359,S1,B3_fixed_sequential_mas,2,T,B082335Z98,title 15.4 in,AI,R44 [19] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+44,1359,S1,B3_fixed_sequential_mas,3,T,B082335Z98,catalog size 15 in,AI,R44 [20] metadata.details.Standing screen display size,15 Inches
+45,1359,S1,B4_query_adaptive_mas,1,T,B082335Z98,storage 256 GB,AI,R45 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+45,1359,S1,B4_query_adaptive_mas,2,T,B082335Z98,title 15.4 in,AI,R45 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+45,1359,S1,B4_query_adaptive_mas,3,T,B082335Z98,catalog size 15 in,AI,R45 [18] metadata.details.Standing screen display size,15 Inches
+46,1359,S1,Ours_dual_conditioned_mas,1,T,B082335Z98,storage 256 GB,AI,R46 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+46,1359,S1,Ours_dual_conditioned_mas,2,T,B082335Z98,title 15.4 in,AI,R46 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+46,1359,S1,Ours_dual_conditioned_mas,3,T,B082335Z98,catalog size 15 in,AI,R46 [18] metadata.details.Standing screen display size,15 Inches
+48,738,S1,B2_single_agent_retrieval,1,T,B07QYCZ3P5,year 2019,AI,R48 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+48,738,S1,B2_single_agent_retrieval,2,T,B07QYCZ3P5,Core i7,AI,R48 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+48,738,S1,B2_single_agent_retrieval,3,T,B07QYCZ3P5,RAM 16 GB,AI,R48 [18] metadata.details.Ram Memory Installed Size,16 GB
+48,738,S1,B2_single_agent_retrieval,4,T,B07QYCZ3P5,Razer rather than Apple,AI,R48 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+49,738,S1,B3_fixed_sequential_mas,1,T,B09J6JSB2M,CPU i7-6600U,AI,R49 [1] title,"Dell Latitude 7280 12.5 Laptop, Intel Core i7 6600U 2.6Ghz, 16GB DDR4, 256GB M.2 SSD, 1080"
+49,738,S1,B3_fixed_sequential_mas,2,T,B09J6JSB2M,RAM 16 GB,AI,R49 [2] metadata.details.Ram Memory Installed Size,16 GB
+49,738,S1,B3_fixed_sequential_mas,3,T,B09J6JSB2M,Dell rather than Apple,AI,R49 [1] title,"Dell Latitude 7280 12.5 Laptop, Intel Core i7 6600U 2.6Ghz, 16GB DDR4, 256GB M.2 SSD, 1080"
+50,738,S1,B4_query_adaptive_mas,1,T,B09J6JSB2M,CPU i7-6600U,AI,R50 [1] title,"Dell Latitude 7280 12.5 Laptop, Intel Core i7 6600U 2.6Ghz, 16GB DDR4, 256GB M.2 SSD, 1080"
+50,738,S1,B4_query_adaptive_mas,2,T,B09J6JSB2M,RAM 16 GB,AI,R50 [2] metadata.details.Ram Memory Installed Size,16 GB
+50,738,S1,B4_query_adaptive_mas,3,T,B09J6JSB2M,Dell rather than Apple,AI,R50 [1] title,"Dell Latitude 7280 12.5 Laptop, Intel Core i7 6600U 2.6Ghz, 16GB DDR4, 256GB M.2 SSD, 1080"
+51,738,S1,Ours_dual_conditioned_mas,1,T,B07QYCZ3P5,year 2019,AI,R51 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+51,738,S1,Ours_dual_conditioned_mas,2,T,B07QYCZ3P5,Core i7,AI,R51 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+51,738,S1,Ours_dual_conditioned_mas,3,T,B07QYCZ3P5,RAM 16 GB,AI,R51 [18] metadata.details.Ram Memory Installed Size,16 GB
+51,738,S1,Ours_dual_conditioned_mas,4,T,B07QYCZ3P5,Razer rather than Apple,AI,R51 [17] title,"Razer Blade 15 Gaming Laptop 2019: Intel Core i7-9750H 6 Core, NVIDIA GeForce RTX 2070 Max"
+53,1556,S1,B2_single_agent_retrieval,1,T,B08MVBTSGH,RAM 16 GB,AI,R53 [3] metadata.details.Ram Memory Installed Size,16 GB
+53,1556,S1,B2_single_agent_retrieval,2,T,B08MVBTSGH,storage 512 GB,AI,R53 [4] metadata.details.Hard Disk Size,512 GB
+53,1556,S1,B2_single_agent_retrieval,3,T,B08MVBTSGH,Pentium Gold 5405U,AI,R53 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+53,1556,S1,B2_single_agent_retrieval,4,T,B08MVBTSGH,FHD,AI,R53 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+53,1556,S1,B2_single_agent_retrieval,5,T,B08MVBTSGH,touch,AI,R53 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+54,1556,S1,B3_fixed_sequential_mas,1,T,B08MVBTSGH,RAM 16 GB,AI,R54 [3] metadata.details.Ram Memory Installed Size,16 GB
+54,1556,S1,B3_fixed_sequential_mas,2,T,B08MVBTSGH,storage 512 GB,AI,R54 [4] metadata.details.Hard Disk Size,512 GB
+54,1556,S1,B3_fixed_sequential_mas,3,T,B08MVBTSGH,Pentium Gold 5405U,AI,R54 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+54,1556,S1,B3_fixed_sequential_mas,4,T,B08MVBTSGH,FHD,AI,R54 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+54,1556,S1,B3_fixed_sequential_mas,5,T,B08MVBTSGH,touch,AI,R54 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+55,1556,S1,B4_query_adaptive_mas,1,T,B08MVBTSGH,RAM 16 GB,AI,R55 [3] metadata.details.Ram Memory Installed Size,16 GB
+55,1556,S1,B4_query_adaptive_mas,2,T,B08MVBTSGH,storage 512 GB,AI,R55 [4] metadata.details.Hard Disk Size,512 GB
+55,1556,S1,B4_query_adaptive_mas,3,T,B08MVBTSGH,Pentium Gold 5405U,AI,R55 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+55,1556,S1,B4_query_adaptive_mas,4,T,B08MVBTSGH,FHD,AI,R55 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+55,1556,S1,B4_query_adaptive_mas,5,T,B08MVBTSGH,touch,AI,R55 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+56,1556,S1,Ours_dual_conditioned_mas,1,T,B08MVBTSGH,RAM 16 GB,AI,R56 [3] metadata.details.Ram Memory Installed Size,16 GB
+56,1556,S1,Ours_dual_conditioned_mas,2,T,B08MVBTSGH,storage 512 GB,AI,R56 [4] metadata.details.Hard Disk Size,512 GB
+56,1556,S1,Ours_dual_conditioned_mas,3,T,B08MVBTSGH,Pentium Gold 5405U,AI,R56 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+56,1556,S1,Ours_dual_conditioned_mas,4,T,B08MVBTSGH,FHD,AI,R56 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+56,1556,S1,Ours_dual_conditioned_mas,5,T,B08MVBTSGH,touch,AI,R56 [1] title,"Lenovo Flex 2-in-1 Convertible Laptop, 14"" FHD Touchscreen, Intel Pentium Gold 5405U Proce"
+58,984,S1,B2_single_agent_retrieval,1,T,B01B1YYLSK,renewed,AI,R58 [10] title,Apple 13.3in MF841LL/A MacBook Pro Notebook Computer with Retina Display (Renewed)
+58,984,S1,B2_single_agent_retrieval,2,T,B01B1YYLSK,display 13.3 in,AI,R58 [13] metadata.details.Standing screen display size,13.3 Inches
+58,984,S1,B2_single_agent_retrieval,3,T,B01B1YYLSK,RAM 8 GB,AI,R58 [11] metadata.details.RAM,8 GB LPDDR3
+58,984,S1,B2_single_agent_retrieval,4,T,B01B1YYLSK,battery figure 10 h,AI,R58 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+58,984,S1,B2_single_agent_retrieval,5,T,B01B1YYLSK,battery figure 12 h,AI,R58 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+59,984,S1,B3_fixed_sequential_mas,1,T,B01B1YYLSK,renewed,AI,R59 [10] title,Apple 13.3in MF841LL/A MacBook Pro Notebook Computer with Retina Display (Renewed)
+59,984,S1,B3_fixed_sequential_mas,2,T,B01B1YYLSK,display 13.3 in,AI,R59 [13] metadata.details.Standing screen display size,13.3 Inches
+59,984,S1,B3_fixed_sequential_mas,3,T,B01B1YYLSK,RAM 8 GB,AI,R59 [11] metadata.details.RAM,8 GB LPDDR3
+59,984,S1,B3_fixed_sequential_mas,4,T,B01B1YYLSK,battery figure 10 h,AI,R59 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+59,984,S1,B3_fixed_sequential_mas,5,T,B01B1YYLSK,battery figure 12 h,AI,R59 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+60,984,S1,B4_query_adaptive_mas,1,T,B01B1YYLSK,renewed,AI,R60 [10] title,Apple 13.3in MF841LL/A MacBook Pro Notebook Computer with Retina Display (Renewed)
+60,984,S1,B4_query_adaptive_mas,2,T,B01B1YYLSK,display 13.3 in,AI,R60 [13] metadata.details.Standing screen display size,13.3 Inches
+60,984,S1,B4_query_adaptive_mas,3,T,B01B1YYLSK,RAM 8 GB,AI,R60 [11] metadata.details.RAM,8 GB LPDDR3
+60,984,S1,B4_query_adaptive_mas,4,T,B01B1YYLSK,battery figure 10 h,AI,R60 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+60,984,S1,B4_query_adaptive_mas,5,T,B01B1YYLSK,battery figure 12 h,AI,R60 [12] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+61,984,S1,Ours_dual_conditioned_mas,1,T,B01B1YYLSK,renewed,AI,R61 [9] title,Apple 13.3in MF841LL/A MacBook Pro Notebook Computer with Retina Display (Renewed)
+61,984,S1,Ours_dual_conditioned_mas,2,T,B01B1YYLSK,display 13.3 in,AI,R61 [12] metadata.details.Standing screen display size,13.3 Inches
+61,984,S1,Ours_dual_conditioned_mas,3,T,B01B1YYLSK,RAM 8 GB,AI,R61 [10] metadata.details.RAM,8 GB LPDDR3
+61,984,S1,Ours_dual_conditioned_mas,4,T,B01B1YYLSK,battery figure 10 h,AI,R61 [11] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+61,984,S1,Ours_dual_conditioned_mas,5,T,B01B1YYLSK,battery figure 12 h,AI,R61 [11] metadata.details.Average Battery Life (in hours),"10.0, 12.0 Hours"
+63,1901,S1,B2_single_agent_retrieval,1,T,B08T8V8DX4,CPU i7-10750H,AI,R63 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+63,1901,S1,B2_single_agent_retrieval,2,T,B08T8V8DX4,generation 10,AI,R63 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+63,1901,S1,B2_single_agent_retrieval,3,T,B08T8V8DX4,RAM 16 GB,AI,R63 [2] metadata.details.Ram Memory Installed Size,16 GB
+63,1901,S1,B2_single_agent_retrieval,4,T,B08T8V8DX4,storage 1 TB,AI,R63 [3] metadata.details.Hard Disk Size,1 TB
+63,1901,S1,B2_single_agent_retrieval,5,T,B08T8V8DX4,SSD,AI,R63 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+63,1901,S1,B2_single_agent_retrieval,6,T,B08T8V8DX4,NVMe,AI,R63 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+63,1901,S1,B2_single_agent_retrieval,7,T,B08T8V8DX4,display 15.6 in,AI,R63 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+64,1901,S1,B3_fixed_sequential_mas,1,T,B08T8V8DX4,CPU i7-10750H,AI,R64 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+64,1901,S1,B3_fixed_sequential_mas,2,T,B08T8V8DX4,generation 10,AI,R64 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+64,1901,S1,B3_fixed_sequential_mas,3,T,B08T8V8DX4,RAM 16 GB,AI,R64 [2] metadata.details.Ram Memory Installed Size,16 GB
+64,1901,S1,B3_fixed_sequential_mas,4,T,B08T8V8DX4,storage 1 TB,AI,R64 [3] metadata.details.Hard Disk Size,1 TB
+64,1901,S1,B3_fixed_sequential_mas,5,T,B08T8V8DX4,SSD,AI,R64 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+64,1901,S1,B3_fixed_sequential_mas,6,T,B08T8V8DX4,NVMe,AI,R64 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+64,1901,S1,B3_fixed_sequential_mas,7,T,B08T8V8DX4,display 15.6 in,AI,R64 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+65,1901,S1,B4_query_adaptive_mas,1,T,B08T8V8DX4,CPU i7-10750H,AI,R65 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+65,1901,S1,B4_query_adaptive_mas,2,T,B08T8V8DX4,generation 10,AI,R65 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+65,1901,S1,B4_query_adaptive_mas,3,T,B08T8V8DX4,RAM 16 GB,AI,R65 [2] metadata.details.Ram Memory Installed Size,16 GB
+65,1901,S1,B4_query_adaptive_mas,4,T,B08T8V8DX4,storage 1 TB,AI,R65 [3] metadata.details.Hard Disk Size,1 TB
+65,1901,S1,B4_query_adaptive_mas,5,T,B08T8V8DX4,SSD,AI,R65 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+65,1901,S1,B4_query_adaptive_mas,6,T,B08T8V8DX4,NVMe,AI,R65 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+65,1901,S1,B4_query_adaptive_mas,7,T,B08T8V8DX4,display 15.6 in,AI,R65 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+66,1901,S1,Ours_dual_conditioned_mas,1,T,B08T8V8DX4,CPU i7-10750H,AI,R66 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+66,1901,S1,Ours_dual_conditioned_mas,2,T,B08T8V8DX4,generation 10,AI,R66 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+66,1901,S1,Ours_dual_conditioned_mas,3,T,B08T8V8DX4,RAM 16 GB,AI,R66 [2] metadata.details.Ram Memory Installed Size,16 GB
+66,1901,S1,Ours_dual_conditioned_mas,4,T,B08T8V8DX4,storage 1 TB,AI,R66 [3] metadata.details.Hard Disk Size,1 TB
+66,1901,S1,Ours_dual_conditioned_mas,5,T,B08T8V8DX4,SSD,AI,R66 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+66,1901,S1,Ours_dual_conditioned_mas,6,T,B08T8V8DX4,NVMe,AI,R66 [4] metadata.features[2],16G DDR4 1TB M.2 PCIe NVMe Solid State Drive
+66,1901,S1,Ours_dual_conditioned_mas,7,T,B08T8V8DX4,display 15.6 in,AI,R66 [1] title,"Latest Dell Inspiron 15 7000 7501 Business Laptop, Intel Core i7-10750H, 15.6-Inch FHD Tou"
+68,2418,S1,B2_single_agent_retrieval,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R68,No explicit inch unit in the supplied field.
+68,2418,S1,B2_single_agent_retrieval,2,T,B0BC1BJ5FT,resolution 2.8K,AI,R68 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+68,2418,S1,B2_single_agent_retrieval,3,T,B0BC1BJ5FT,OLED,AI,R68 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+68,2418,S1,B2_single_agent_retrieval,4,T,B0BC1BJ5FT,refresh 120 Hz,AI,R68 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+68,2418,S1,B2_single_agent_retrieval,5,T,B0BC1BJ5FT,14 cores,AI,R68 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+68,2418,S1,B2_single_agent_retrieval,6,T,B0BC1BJ5FT,Intel generation 12,AI,R68 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+69,2418,S1,B3_fixed_sequential_mas,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R69,No explicit inch unit in the supplied field.
+69,2418,S1,B3_fixed_sequential_mas,2,T,B0BC1BJ5FT,OLED,AI,R69 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+69,2418,S1,B3_fixed_sequential_mas,3,T,B0BC1BJ5FT,14 cores,AI,R69 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+69,2418,S1,B3_fixed_sequential_mas,4,T,B0BC1BJ5FT,Intel generation 12,AI,R69 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+70,2418,S1,B4_query_adaptive_mas,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R70,No explicit inch unit in the supplied field.
+70,2418,S1,B4_query_adaptive_mas,2,T,B0BC1BJ5FT,resolution 2.8K,AI,R70 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+70,2418,S1,B4_query_adaptive_mas,3,T,B0BC1BJ5FT,OLED,AI,R70 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+70,2418,S1,B4_query_adaptive_mas,4,T,B0BC1BJ5FT,refresh 120 Hz,AI,R70 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+70,2418,S1,B4_query_adaptive_mas,5,T,B0BC1BJ5FT,14 cores,AI,R70 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+70,2418,S1,B4_query_adaptive_mas,6,T,B0BC1BJ5FT,Intel generation 12,AI,R70 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+71,2418,S1,Ours_dual_conditioned_mas,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R71,No explicit inch unit in the supplied field.
+71,2418,S1,Ours_dual_conditioned_mas,2,T,B0BC1BJ5FT,resolution 2.8K,AI,R71 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+71,2418,S1,Ours_dual_conditioned_mas,3,T,B0BC1BJ5FT,OLED,AI,R71 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+71,2418,S1,Ours_dual_conditioned_mas,4,T,B0BC1BJ5FT,refresh 120 Hz,AI,R71 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+71,2418,S1,Ours_dual_conditioned_mas,5,T,B0BC1BJ5FT,14 cores,AI,R71 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+71,2418,S1,Ours_dual_conditioned_mas,6,T,B0BC1BJ5FT,Intel generation 12,AI,R71 [1] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+73,1362,S1,B2_single_agent_retrieval,1,T,B0BPHMBPKV,display 15.6 in,AI,R73 [2] metadata.details.Standing screen display size,15.6 Inches
+73,1362,S1,B2_single_agent_retrieval,2,T,B0BPHMBPKV,touch,AI,R73 [1] title,"Lenovo Ideapad 5 15.6"" FHD Touchscreen Laptop, AMD Ryzen 5625U(6 Cores, Up to 4.3GHz), 16G"
+73,1362,S1,B2_single_agent_retrieval,3,T,B0BPHMBPKV,1920 x 1080,AI,R73 [3] metadata.details.Screen Resolution,1920 x 1080 pixels
+74,1362,S1,B3_fixed_sequential_mas,1,T,B0BPHMBPKV,display 15.6 in,AI,R74 [2] metadata.details.Standing screen display size,15.6 Inches
+74,1362,S1,B3_fixed_sequential_mas,2,T,B0BPHMBPKV,touch,AI,R74 [1] title,"Lenovo Ideapad 5 15.6"" FHD Touchscreen Laptop, AMD Ryzen 5625U(6 Cores, Up to 4.3GHz), 16G"
+74,1362,S1,B3_fixed_sequential_mas,3,T,B0BPHMBPKV,1920 x 1080,AI,R74 [3] metadata.details.Screen Resolution,1920 x 1080 pixels
+75,1362,S1,B4_query_adaptive_mas,1,T,B0BPHMBPKV,display 15.6 in,AI,R75 [2] metadata.details.Standing screen display size,15.6 Inches
+75,1362,S1,B4_query_adaptive_mas,2,T,B0BPHMBPKV,touch,AI,R75 [1] title,"Lenovo Ideapad 5 15.6"" FHD Touchscreen Laptop, AMD Ryzen 5625U(6 Cores, Up to 4.3GHz), 16G"
+75,1362,S1,B4_query_adaptive_mas,3,T,B0BPHMBPKV,1920 x 1080,AI,R75 [3] metadata.details.Screen Resolution,1920 x 1080 pixels
+76,1362,S1,Ours_dual_conditioned_mas,1,T,B0BPHMBPKV,display 15.6 in,AI,R76 [2] metadata.details.Standing screen display size,15.6 Inches
+76,1362,S1,Ours_dual_conditioned_mas,2,T,B0BPHMBPKV,touch,AI,R76 [1] title,"Lenovo Ideapad 5 15.6"" FHD Touchscreen Laptop, AMD Ryzen 5625U(6 Cores, Up to 4.3GHz), 16G"
+76,1362,S1,Ours_dual_conditioned_mas,3,T,B0BPHMBPKV,1920 x 1080,AI,R76 [3] metadata.details.Screen Resolution,1920 x 1080 pixels
+78,2064,S1,B2_single_agent_retrieval,1,T,B083XLX3WR,display 17.3 in,AI,R78 [14] title,"Dell Inspiron 17 3793 Laptop 17.3"" Full HD,10th Gen Intel i5-1035G1, 8GB RAM, 512GB SSD, W"
+78,2064,S1,B2_single_agent_retrieval,2,T,B083XLX3WR,1920 x 1080,AI,R78 [16] metadata.details.Screen Resolution,1920 x 1080 pixels
+79,2064,S1,B3_fixed_sequential_mas,1,T,B083XLX3WR,display 17.3 in,AI,R79 [14] title,"Dell Inspiron 17 3793 Laptop 17.3"" Full HD,10th Gen Intel i5-1035G1, 8GB RAM, 512GB SSD, W"
+79,2064,S1,B3_fixed_sequential_mas,2,T,B083XLX3WR,1920 x 1080,AI,R79 [16] metadata.details.Screen Resolution,1920 x 1080 pixels
+80,2064,S1,B4_query_adaptive_mas,1,T,B083XLX3WR,display 17.3 in,AI,R80 [14] title,"Dell Inspiron 17 3793 Laptop 17.3"" Full HD,10th Gen Intel i5-1035G1, 8GB RAM, 512GB SSD, W"
+80,2064,S1,B4_query_adaptive_mas,2,T,B083XLX3WR,1920 x 1080,AI,R80 [16] metadata.details.Screen Resolution,1920 x 1080 pixels
+81,2064,S1,Ours_dual_conditioned_mas,1,T,B083XLX3WR,display 17.3 in,AI,R81 [13] title,"Dell Inspiron 17 3793 Laptop 17.3"" Full HD,10th Gen Intel i5-1035G1, 8GB RAM, 512GB SSD, W"
+81,2064,S1,Ours_dual_conditioned_mas,2,T,B083XLX3WR,1920 x 1080,AI,R81 [15] metadata.details.Screen Resolution,1920 x 1080 pixels
+83,2328,S1,B2_single_agent_retrieval,1,T,B0C7ZNQSYV,HP brand,AI,R83 [5] title,"HP Newest 14"" Ultral Light Student Laptop, Intel N4120 Quad-Core(> N4020), 4GB RAM, 128GB"
+83,2328,S1,B2_single_agent_retrieval,2,T,B0C7ZNQSYV,display 14 in,AI,R83 [6] metadata.details.Standing screen display size,14 Inches
+84,2328,S1,B3_fixed_sequential_mas,1,T,B0C7ZNQSYV,HP brand,AI,R84 [5] title,"HP Newest 14"" Ultral Light Student Laptop, Intel N4120 Quad-Core(> N4020), 4GB RAM, 128GB"
+84,2328,S1,B3_fixed_sequential_mas,2,T,B0C7ZNQSYV,display 14 in,AI,R84 [6] metadata.details.Standing screen display size,14 Inches
+85,2328,S1,B4_query_adaptive_mas,1,T,B0C7ZNQSYV,HP brand,AI,R85 [5] title,"HP Newest 14"" Ultral Light Student Laptop, Intel N4120 Quad-Core(> N4020), 4GB RAM, 128GB"
+85,2328,S1,B4_query_adaptive_mas,2,T,B0C7ZNQSYV,display 14 in,AI,R85 [6] metadata.details.Standing screen display size,14 Inches
+86,2328,S1,Ours_dual_conditioned_mas,1,T,B0C7ZNQSYV,HP brand,AI,R86 [5] title,"HP Newest 14"" Ultral Light Student Laptop, Intel N4120 Quad-Core(> N4020), 4GB RAM, 128GB"
+86,2328,S1,Ours_dual_conditioned_mas,2,T,B0C7ZNQSYV,display 14 in,AI,R86 [6] metadata.details.Standing screen display size,14 Inches
+88,1725,S1,B2_single_agent_retrieval,1,T,B006MB7DII,black,AI,R88 [6] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+88,1725,S1,B2_single_agent_retrieval,2,T,B006MB7DII,display 15.5 in,AI,R88 [7] metadata.details.Standing screen display size,15.5 Inches
+89,1725,S1,B3_fixed_sequential_mas,1,T,B006MB7DII,black,AI,R89 [6] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+89,1725,S1,B3_fixed_sequential_mas,2,T,B006MB7DII,display 15.5 in,AI,R89 [7] metadata.details.Standing screen display size,15.5 Inches
+90,1725,S1,B4_query_adaptive_mas,1,T,B006MB7DII,black,AI,R90 [5] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+91,1725,S1,Ours_dual_conditioned_mas,1,T,B006MB7DII,black,AI,R91 [5] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+93,2030,S1,B2_single_agent_retrieval,1,T,B094WBZ3P9,HP brand,AI,R93 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+93,2030,S1,B2_single_agent_retrieval,2,T,B094WBZ3P9,Chromebook,AI,R93 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+93,2030,S1,B2_single_agent_retrieval,3,T,B094WBZ3P9,display 14 in,AI,R93 [14] metadata.details.Standing screen display size,14 Inches
+93,2030,S1,B2_single_agent_retrieval,4,T,B094WBZ3P9,HD,AI,R93 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+94,2030,S1,B3_fixed_sequential_mas,1,T,B094WBZ3P9,HP brand,AI,R94 [15] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+94,2030,S1,B3_fixed_sequential_mas,2,T,B094WBZ3P9,Chromebook,AI,R94 [15] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+94,2030,S1,B3_fixed_sequential_mas,3,T,B094WBZ3P9,display 14 in,AI,R94 [16] metadata.details.Standing screen display size,14 Inches
+95,2030,S1,B4_query_adaptive_mas,1,T,B094WBZ3P9,HP brand,AI,R95 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+95,2030,S1,B4_query_adaptive_mas,2,T,B094WBZ3P9,Chromebook,AI,R95 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+95,2030,S1,B4_query_adaptive_mas,3,T,B094WBZ3P9,display 14 in,AI,R95 [14] metadata.details.Standing screen display size,14 Inches
+95,2030,S1,B4_query_adaptive_mas,4,T,B094WBZ3P9,HD,AI,R95 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+96,2030,S1,Ours_dual_conditioned_mas,1,T,B094WBZ3P9,HP brand,AI,R96 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+96,2030,S1,Ours_dual_conditioned_mas,2,T,B094WBZ3P9,Chromebook,AI,R96 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+96,2030,S1,Ours_dual_conditioned_mas,3,T,B094WBZ3P9,display 14 in,AI,R96 [14] metadata.details.Standing screen display size,14 Inches
+96,2030,S1,Ours_dual_conditioned_mas,4,T,B094WBZ3P9,HD,AI,R96 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD (1366 x 768"
+98,1260,S1,B2_single_agent_retrieval,1,T,B08BX3KN2G,display 14 in,AI,R98 [2] metadata.details.Standing screen display size,14 Inches
+98,1260,S1,B2_single_agent_retrieval,2,T,B08BX3KN2G,1920 x 1080,AI,R98 [3] metadata.details.Max Screen Resolution,1920 x 1080 Pixels
+98,1260,S1,B2_single_agent_retrieval,3,T,B08BX3KN2G,IPS,AI,R98 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+98,1260,S1,B2_single_agent_retrieval,4,T,B08BX3KN2G,anti-glare,AI,R98 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+99,1260,S1,B3_fixed_sequential_mas,1,T,B08BX3KN2G,display 14 in,AI,R99 [2] metadata.details.Standing screen display size,14 Inches
+99,1260,S1,B3_fixed_sequential_mas,2,T,B08BX3KN2G,1920 x 1080,AI,R99 [3] metadata.details.Max Screen Resolution,1920 x 1080 Pixels
+99,1260,S1,B3_fixed_sequential_mas,3,T,B08BX3KN2G,IPS,AI,R99 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+99,1260,S1,B3_fixed_sequential_mas,4,T,B08BX3KN2G,anti-glare,AI,R99 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+100,1260,S1,B4_query_adaptive_mas,1,T,B08BX3KN2G,display 14 in,AI,R100 [2] metadata.details.Standing screen display size,14 Inches
+100,1260,S1,B4_query_adaptive_mas,2,T,B08BX3KN2G,1920 x 1080,AI,R100 [3] metadata.details.Max Screen Resolution,1920 x 1080 Pixels
+100,1260,S1,B4_query_adaptive_mas,3,T,B08BX3KN2G,IPS,AI,R100 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+100,1260,S1,B4_query_adaptive_mas,4,T,B08BX3KN2G,anti-glare,AI,R100 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+101,1260,S1,Ours_dual_conditioned_mas,1,T,B08BX3KN2G,display 14 in,AI,R101 [2] metadata.details.Standing screen display size,14 Inches
+101,1260,S1,Ours_dual_conditioned_mas,2,T,B08BX3KN2G,1920 x 1080,AI,R101 [3] metadata.details.Max Screen Resolution,1920 x 1080 Pixels
+101,1260,S1,Ours_dual_conditioned_mas,3,T,B08BX3KN2G,IPS,AI,R101 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+101,1260,S1,Ours_dual_conditioned_mas,4,T,B08BX3KN2G,anti-glare,AI,R101 [1] title,"Lenovo Latest X1 Carbon GEN 7 14"" FHD IPS Anti-Glare Display Laptop, 10th Generation Intel"
+103,1726,S2,B2_single_agent_retrieval,1,T,B0C44QSB6J,weight 2.65 lb,AI,R103 [3] metadata.details.Item Weight,2.65 pounds
+103,1726,S2,B2_single_agent_retrieval,2,T,B0C44QSB6J,display 14 in,AI,R103 [2] metadata.details.Standing screen display size,14 Inches
+103,1726,S2,B2_single_agent_retrieval,3,T,B0C44QSB6J,4K,AI,R103 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+103,1726,S2,B2_single_agent_retrieval,4,T,B0C44QSB6J,touch,AI,R103 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+103,1726,S2,B2_single_agent_retrieval,5,T,B0C44QSB6J,buyer praises low weight,AI,R103 [5] amazon_reviews_2023,I love this light weight full feature and powerful computer.
+104,1726,S2,B3_fixed_sequential_mas,1,T,B0C44QSB6J,weight 2.65 lb,AI,R104 [3] metadata.details.Item Weight,2.65 pounds
+104,1726,S2,B3_fixed_sequential_mas,2,T,B0C44QSB6J,display 14 in,AI,R104 [2] metadata.details.Standing screen display size,14 Inches
+104,1726,S2,B3_fixed_sequential_mas,3,T,B0C44QSB6J,4K,AI,R104 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+104,1726,S2,B3_fixed_sequential_mas,4,T,B0C44QSB6J,touch,AI,R104 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5 14"" 4K UHD Touchscreen (Intel 4-Core i7-1195G7, 16GB R"
+104,1726,S2,B3_fixed_sequential_mas,5,T,B0C44QSB6J,buyer praises low weight,AI,R104 [5] amazon_reviews_2023,I love this light weight full feature and powerful computer.
+108,1527,S2,B2_single_agent_retrieval,1,T,B0BXFLPBS3,Intel generation 13,AI,R108 [13] title,"Acer Swift 14 Intel Evo Thin & Light Laptop | 14"" WXGA IPS 100% sRGB Touch | 13th Gen Inte"
+108,1527,S2,B2_single_agent_retrieval,2,T,B0BXFLPBS3,LPDDR5,AI,R108 [14] metadata.details.RAM,Lpddr 5
+109,1527,S2,B3_fixed_sequential_mas,1,T,B0BXFLPBS3,Intel generation 13,AI,R109 [13] title,"Acer Swift 14 Intel Evo Thin & Light Laptop | 14"" WXGA IPS 100% sRGB Touch | 13th Gen Inte"
+109,1527,S2,B3_fixed_sequential_mas,2,T,B0BXFLPBS3,LPDDR5,AI,R109 [14] metadata.details.RAM,Lpddr 5
+113,1360,S2,B2_single_agent_retrieval,1,T,B0B281HBHP,display 15.6 in,AI,R113 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+113,1360,S2,B2_single_agent_retrieval,2,T,B0B281HBHP,Ryzen 5 5500U,AI,R113 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+113,1360,S2,B2_single_agent_retrieval,3,T,B0B281HBHP,6 cores,AI,R113 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+113,1360,S2,B2_single_agent_retrieval,4,T,B0B281HBHP,storage 512 GB,AI,R113 [7] metadata.details.Hard Drive,512 GB SSD
+113,1360,S2,B2_single_agent_retrieval,5,T,B0B281HBHP,SSD,AI,R113 [7] metadata.details.Hard Drive,512 GB SSD
+113,1360,S2,B2_single_agent_retrieval,6,T,B0B281HBHP,1920 x 1080,AI,R113 [8] metadata.details.Screen Resolution,1920 x 1080 pixels
+113,1360,S2,B2_single_agent_retrieval,7,T,B0B281HBHP,IPS,AI,R113 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+114,1360,S2,B3_fixed_sequential_mas,1,T,B0B281HBHP,display 15.6 in,AI,R114 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+114,1360,S2,B3_fixed_sequential_mas,2,T,B0B281HBHP,Ryzen 5 5500U,AI,R114 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+114,1360,S2,B3_fixed_sequential_mas,3,T,B0B281HBHP,6 cores,AI,R114 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+114,1360,S2,B3_fixed_sequential_mas,4,T,B0B281HBHP,storage 512 GB,AI,R114 [7] metadata.details.Hard Drive,512 GB SSD
+114,1360,S2,B3_fixed_sequential_mas,5,T,B0B281HBHP,SSD,AI,R114 [7] metadata.details.Hard Drive,512 GB SSD
+114,1360,S2,B3_fixed_sequential_mas,6,T,B0B281HBHP,1920 x 1080,AI,R114 [8] metadata.details.Screen Resolution,1920 x 1080 pixels
+114,1360,S2,B3_fixed_sequential_mas,7,T,B0B281HBHP,IPS,AI,R114 [5] title,"HP Newest 15.6"" Laptop, 6-core AMD Ryzen 5-5500U, 15.6"" FHD (1920 x 1080) IPS Display, 9hr"
+118,1401,S2,B2_single_agent_retrieval,1,T,B0BC1H614V,Intel generation 12,AI,R118 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+118,1401,S2,B2_single_agent_retrieval,2,T,B0BC1H614V,Core i7,AI,R118 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+118,1401,S2,B2_single_agent_retrieval,3,T,B0BC1H614V,display 14.5 in,AI,R118 [7] metadata.details.Standing screen display size,14.5 Inches
+118,1401,S2,B2_single_agent_retrieval,4,T,B0BC1H614V,OLED,AI,R118 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+118,1401,S2,B2_single_agent_retrieval,5,T,B0BC1H614V,weight 3.52 lb,AI,R118 [6] metadata.details.Item Weight,3.52 pounds
+119,1401,S2,B3_fixed_sequential_mas,1,T,B0BC1H614V,Intel generation 12,AI,R119 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+119,1401,S2,B3_fixed_sequential_mas,2,T,B0BC1H614V,Core i7,AI,R119 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+119,1401,S2,B3_fixed_sequential_mas,3,T,B0BC1H614V,display 14.5 in,AI,R119 [7] metadata.details.Standing screen display size,14.5 Inches
+119,1401,S2,B3_fixed_sequential_mas,4,T,B0BC1H614V,OLED,AI,R119 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+119,1401,S2,B3_fixed_sequential_mas,5,T,B0BC1H614V,weight 3.52 lb,AI,R119 [6] metadata.details.Item Weight,3.52 pounds
+123,851,S2,B2_single_agent_retrieval,1,T,B09QY33Z2S,display 11.6 in,AI,R123 [14] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+123,851,S2,B2_single_agent_retrieval,2,T,B09QY33Z2S,weight 2.36 lb,AI,R123 [17] metadata.details.Item Weight,2.36 pounds
+123,851,S2,B2_single_agent_retrieval,3,T,B09QY33Z2S,RAM 4 GB,AI,R123 [15] metadata.details.Ram Memory Installed Size,4 GB
+123,851,S2,B2_single_agent_retrieval,4,T,B09QY33Z2S,storage 32 GB,AI,R123 [14] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+123,851,S2,B2_single_agent_retrieval,5,T,B09QY33Z2S,battery 15.45 h,AI,R123 [16] metadata.details.Average Battery Life (in hours),15.45 Hours
+124,851,S2,B3_fixed_sequential_mas,1,T,B09QY33Z2S,display 11.6 in,AI,R124 [14] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+124,851,S2,B3_fixed_sequential_mas,2,T,B09QY33Z2S,weight 2.36 lb,AI,R124 [17] metadata.details.Item Weight,2.36 pounds
+124,851,S2,B3_fixed_sequential_mas,3,T,B09QY33Z2S,RAM 4 GB,AI,R124 [15] metadata.details.Ram Memory Installed Size,4 GB
+124,851,S2,B3_fixed_sequential_mas,4,T,B09QY33Z2S,storage 32 GB,AI,R124 [14] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+124,851,S2,B3_fixed_sequential_mas,5,T,B09QY33Z2S,battery 15.45 h,AI,R124 [16] metadata.details.Average Battery Life (in hours),15.45 Hours
+128,2046,S2,B2_single_agent_retrieval,1,T,B09VYX2N26,display 15.6 in,AI,R128 [19] metadata.details.Standing screen display size,15.6 Inches
+128,2046,S2,B2_single_agent_retrieval,2,T,B09VYX2N26,FHD,AI,R128 [18] title,"Lenovo IdeaPad 5i Business Laptop, 15.6"" FHD Touchscreen Display, Intel Core i7-1165G7, Wi"
+128,2046,S2,B2_single_agent_retrieval,3,T,B09VYX2N26,touch,AI,R128 [18] title,"Lenovo IdeaPad 5i Business Laptop, 15.6"" FHD Touchscreen Display, Intel Core i7-1165G7, Wi"
+128,2046,S2,B2_single_agent_retrieval,4,T,B09VYX2N26,weight 3.87 lb,AI,R128 [20] metadata.details.Item Weight,3.87 pounds
+129,2046,S2,B3_fixed_sequential_mas,1,T,B09VYX2N26,display 15.6 in,AI,R129 [19] metadata.details.Standing screen display size,15.6 Inches
+129,2046,S2,B3_fixed_sequential_mas,2,T,B09VYX2N26,FHD,AI,R129 [18] title,"Lenovo IdeaPad 5i Business Laptop, 15.6"" FHD Touchscreen Display, Intel Core i7-1165G7, Wi"
+129,2046,S2,B3_fixed_sequential_mas,3,T,B09VYX2N26,touch,AI,R129 [18] title,"Lenovo IdeaPad 5i Business Laptop, 15.6"" FHD Touchscreen Display, Intel Core i7-1165G7, Wi"
+129,2046,S2,B3_fixed_sequential_mas,4,T,B09VYX2N26,weight 3.87 lb,AI,R129 [20] metadata.details.Item Weight,3.87 pounds
+133,1099,S2,B2_single_agent_retrieval,1,T,B0CDDYKF2G,weight 2.37 lb,AI,R133 [6] metadata.details.Item Weight,2.37 pounds
+133,1099,S2,B2_single_agent_retrieval,2,T,B0CDDYKF2G,display 11.6 in,AI,R133 [7] metadata.details.Standing screen display size,11.6 Inches
+134,1099,S2,B3_fixed_sequential_mas,1,T,B0CDDYKF2G,weight 2.37 lb,AI,R134 [6] metadata.details.Item Weight,2.37 pounds
+134,1099,S2,B3_fixed_sequential_mas,2,T,B0CDDYKF2G,buyer reports slim build,AI,R134 [9] amazon_reviews_2023,It’s super slim and light and the keyboard is easy to use.
+134,1099,S2,B3_fixed_sequential_mas,3,T,B0CDDYKF2G,buyer reports low weight,AI,R134 [9] amazon_reviews_2023,It’s super slim and light and the keyboard is easy to use.
+138,2007,S2,B2_single_agent_retrieval,1,T,B01FX0UD6M,display 13.3 in,AI,R138 [15] metadata.details.Standing screen display size,13.3 Inches
+138,2007,S2,B2_single_agent_retrieval,2,T,B01FX0UD6M,1920 x 1080,AI,R138 [17] metadata.details.Screen Resolution,1920 x 1080 pixels
+138,2007,S2,B2_single_agent_retrieval,3,T,B01FX0UD6M,battery 8.5 h,AI,R138 [16] metadata.details.Average Battery Life (in hours),8.5 Hours
+138,2007,S2,B2_single_agent_retrieval,4,T,B01FX0UD6M,largest listed Chromebook display,AI,R138 [15] metadata.details.Standing screen display size,13.3 Inches
+138,2007,S2,B2_single_agent_retrieval,5,T,B09QY33Z2S,longer battery 15.45 h,AI,R138 [3] metadata.details.Average Battery Life (in hours),15.45 Hours
+138,2007,S2,B2_single_agent_retrieval,6,T,B09QY33Z2S,smaller screen 11.6 in,AI,R138 [2] metadata.details.Standing screen display size,11.6 Inches
+139,2007,S2,B3_fixed_sequential_mas,1,T,B01FX0UD6M,display 13.3 in,AI,R139 [15] metadata.details.Standing screen display size,13.3 Inches
+139,2007,S2,B3_fixed_sequential_mas,2,T,B01FX0UD6M,1920 x 1080,AI,R139 [17] metadata.details.Screen Resolution,1920 x 1080 pixels
+139,2007,S2,B3_fixed_sequential_mas,3,T,B01FX0UD6M,battery 8.5 h,AI,R139 [16] metadata.details.Average Battery Life (in hours),8.5 Hours
+139,2007,S2,B3_fixed_sequential_mas,4,T,B01FX0UD6M,largest listed Chromebook display,AI,R139 [15] metadata.details.Standing screen display size,13.3 Inches
+139,2007,S2,B3_fixed_sequential_mas,5,T,B09QY33Z2S,longer battery 15.45 h,AI,R139 [3] metadata.details.Average Battery Life (in hours),15.45 Hours
+139,2007,S2,B3_fixed_sequential_mas,6,T,B09QY33Z2S,smaller screen 11.6 in,AI,R139 [2] metadata.details.Standing screen display size,11.6 Inches
+140,2007,S2,B4_query_adaptive_mas,1,U,B01FX0UD6M,display 13.3 in,AI,R140 [14] metadata.details.Standing screen display size,13.3 Inches
+140,2007,S2,B4_query_adaptive_mas,2,U,B01FX0UD6M,1920 x 1080,AI,R140 [16] metadata.details.Screen Resolution,1920 x 1080 pixels
+140,2007,S2,B4_query_adaptive_mas,3,U,B01FX0UD6M,battery 8.5 h,AI,R140 [15] metadata.details.Average Battery Life (in hours),8.5 Hours
+141,2007,S2,Ours_dual_conditioned_mas,1,U,B01FX0UD6M,display 13.3 in,AI,R141 [14] metadata.details.Standing screen display size,13.3 Inches
+141,2007,S2,Ours_dual_conditioned_mas,2,U,B01FX0UD6M,1920 x 1080,AI,R141 [16] metadata.details.Screen Resolution,1920 x 1080 pixels
+141,2007,S2,Ours_dual_conditioned_mas,3,U,B01FX0UD6M,battery 8.5 h,AI,R141 [15] metadata.details.Average Battery Life (in hours),8.5 Hours
+143,2239,S2,B2_single_agent_retrieval,1,T,B0C5HDGPZN,thickness 0.71 in,AI,R143 [2] metadata.features[4],| 0.71 Inch Thin | Cuertns HDMI Cable | Windows 11 S | WIFI 5 | Upto 11 Hours Battery Life | HDMI | Webcam |
+143,2239,S2,B2_single_agent_retrieval,2,T,B0C5HDGPZN,weight 5 lb,AI,R143 [3] metadata.details.Item Weight,5 pounds
+143,2239,S2,B2_single_agent_retrieval,3,T,B0C5HDGPZN,up to 11 h,AI,R143 [2] metadata.features[4],| 0.71 Inch Thin | Cuertns HDMI Cable | Windows 11 S | WIFI 5 | Upto 11 Hours Battery Life | HDMI | Webcam |
+143,2239,S2,B2_single_agent_retrieval,4,T,B0C5HDGPZN,buyer reports fast operation,AI,R143 [5] amazon_reviews_2023,Awesome machine very fast and light.
+143,2239,S2,B2_single_agent_retrieval,5,T,B0C5HDGPZN,buyer reports low weight,AI,R143 [5] amazon_reviews_2023,Awesome machine very fast and light.
+144,2239,S2,B3_fixed_sequential_mas,1,T,B0C5HDGPZN,thickness 0.71 in,AI,R144 [2] metadata.features[4],| 0.71 Inch Thin | Cuertns HDMI Cable | Windows 11 S | WIFI 5 | Upto 11 Hours Battery Life | HDMI | Webcam |
+144,2239,S2,B3_fixed_sequential_mas,2,T,B0C5HDGPZN,weight 5 lb,AI,R144 [3] metadata.details.Item Weight,5 pounds
+144,2239,S2,B3_fixed_sequential_mas,3,T,B0C5HDGPZN,up to 11 h,AI,R144 [2] metadata.features[4],| 0.71 Inch Thin | Cuertns HDMI Cable | Windows 11 S | WIFI 5 | Upto 11 Hours Battery Life | HDMI | Webcam |
+144,2239,S2,B3_fixed_sequential_mas,4,T,B0C5HDGPZN,buyer reports fast operation,AI,R144 [5] amazon_reviews_2023,Awesome machine very fast and light.
+144,2239,S2,B3_fixed_sequential_mas,5,T,B0C5HDGPZN,buyer reports low weight,AI,R144 [5] amazon_reviews_2023,Awesome machine very fast and light.
+148,1677,S2,B2_single_agent_retrieval,1,T,B000AAPY8S,weight 3 lb,AI,R148 [10] metadata.details.Item Weight,3 pounds
+148,1677,S2,B2_single_agent_retrieval,2,T,B000AAPY8S,display 15.4 in,AI,R148 [11] metadata.details.Standing screen display size,15.4 Inches
+148,1677,S2,B2_single_agent_retrieval,3,T,B000AAPY8S,lowest listed weight,AI,R148 [10] metadata.details.Item Weight,3 pounds
+149,1677,S2,B3_fixed_sequential_mas,1,T,B000AAPY8S,weight 3 lb,AI,R149 [10] metadata.details.Item Weight,3 pounds
+149,1677,S2,B3_fixed_sequential_mas,2,T,B000AAPY8S,display 15.4 in,AI,R149 [11] metadata.details.Standing screen display size,15.4 Inches
+149,1677,S2,B3_fixed_sequential_mas,3,T,B000AAPY8S,lowest listed weight,AI,R149 [10] metadata.details.Item Weight,3 pounds
+153,2437,S2,B2_single_agent_retrieval,1,T,B09YYHKWPH,Celeron N4020,AI,R153 [1] title,"HP 14 Laptop, Intel Celeron N4020, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+153,2437,S2,B2_single_agent_retrieval,2,T,B09YYHKWPH,RAM 4 GB,AI,R153 [2] metadata.details.Ram Memory Installed Size,4 GB
+153,2437,S2,B2_single_agent_retrieval,3,T,B09YYHKWPH,storage 64 GB,AI,R153 [1] title,"HP 14 Laptop, Intel Celeron N4020, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+154,2437,S2,B3_fixed_sequential_mas,1,T,B09YYHKWPH,Celeron N4020,AI,R154 [1] title,"HP 14 Laptop, Intel Celeron N4020, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+154,2437,S2,B3_fixed_sequential_mas,2,T,B09YYHKWPH,RAM 4 GB,AI,R154 [2] metadata.details.Ram Memory Installed Size,4 GB
+154,2437,S2,B3_fixed_sequential_mas,3,T,B09YYHKWPH,storage 64 GB,AI,R154 [1] title,"HP 14 Laptop, Intel Celeron N4020, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+158,2125,S2,B2_single_agent_retrieval,1,T,B009GVAKRM,weight 5.51 lb,AI,R158 [6] metadata.details.Item Weight,5.51 pounds
+158,2125,S2,B2_single_agent_retrieval,2,T,B009GVAKRM,lowest listed weight,AI,R158 [6] metadata.details.Item Weight,5.51 pounds
+159,2125,S2,B3_fixed_sequential_mas,1,T,B009GVAKRM,weight 5.51 lb,AI,R159 [6] metadata.details.Item Weight,5.51 pounds
+159,2125,S2,B3_fixed_sequential_mas,2,T,B009GVAKRM,lowest listed weight,AI,R159 [6] metadata.details.Item Weight,5.51 pounds
+163,1283,S2,B2_single_agent_retrieval,1,T,B0098O6K3U,display 15 in,AI,R163 [6] metadata.details.Standing screen display size,15 Inches
+163,1283,S2,B2_single_agent_retrieval,2,T,B0098O6K3U,RAM 8 GB,AI,R163 [7] metadata.details.Ram Memory Installed Size,8 GB
+163,1283,S2,B2_single_agent_retrieval,3,T,B0098O6K3U,weight 3.63 lb,AI,R163 [8] metadata.details.Item Weight,3.63 pounds
+163,1283,S2,B2_single_agent_retrieval,4,T,B0098O6K3U,clock 1.9 GHz,AI,R163 [5] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+163,1283,S2,B2_single_agent_retrieval,5,T,B0098O6K3U,CPU i7-3517U,AI,R163 [5] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+164,1283,S2,B3_fixed_sequential_mas,1,T,B0098O6K3U,display 15 in,AI,R164 [7] metadata.details.Standing screen display size,15 Inches
+164,1283,S2,B3_fixed_sequential_mas,2,T,B0098O6K3U,RAM 8 GB,AI,R164 [8] metadata.details.Ram Memory Installed Size,8 GB
+164,1283,S2,B3_fixed_sequential_mas,3,T,B0098O6K3U,weight 3.63 lb,AI,R164 [9] metadata.details.Item Weight,3.63 pounds
+164,1283,S2,B3_fixed_sequential_mas,4,T,B0098O6K3U,clock 1.9 GHz,AI,R164 [6] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+164,1283,S2,B3_fixed_sequential_mas,5,T,B0098O6K3U,CPU i7-3517U,AI,R164 [6] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+168,1935,S2,B2_single_agent_retrieval,1,T,B0851JTSJS,storage 512 GB,AI,R168 [4] metadata.details.Hard Disk Size,512 GB
+168,1935,S2,B2_single_agent_retrieval,2,T,B0851JTSJS,display 17.3 in,AI,R168 [2] metadata.details.Standing screen display size,17.3 Inches
+168,1935,S2,B2_single_agent_retrieval,3,T,B0851JTSJS,144 Hz,AI,R168 [1] title,"Gigabyte [2020] AERO 17 YB Thin+Light Performance Laptop, 17.3"" 144Hz FHD IPS Display, GeF"
+168,1935,S2,B2_single_agent_retrieval,4,T,B0851JTSJS,FHD,AI,R168 [1] title,"Gigabyte [2020] AERO 17 YB Thin+Light Performance Laptop, 17.3"" 144Hz FHD IPS Display, GeF"
+168,1935,S2,B2_single_agent_retrieval,5,T,B0851JTSJS,weight 5.5 lb,AI,R168 [3] metadata.details.Item Weight,5.5 pounds
+169,1935,S2,B3_fixed_sequential_mas,1,T,B0851JTSJS,storage 512 GB,AI,R169 [4] metadata.details.Hard Disk Size,512 GB
+169,1935,S2,B3_fixed_sequential_mas,2,T,B0851JTSJS,display 17.3 in,AI,R169 [2] metadata.details.Standing screen display size,17.3 Inches
+169,1935,S2,B3_fixed_sequential_mas,3,T,B0851JTSJS,144 Hz,AI,R169 [1] title,"Gigabyte [2020] AERO 17 YB Thin+Light Performance Laptop, 17.3"" 144Hz FHD IPS Display, GeF"
+169,1935,S2,B3_fixed_sequential_mas,4,T,B0851JTSJS,FHD,AI,R169 [1] title,"Gigabyte [2020] AERO 17 YB Thin+Light Performance Laptop, 17.3"" 144Hz FHD IPS Display, GeF"
+169,1935,S2,B3_fixed_sequential_mas,5,T,B0851JTSJS,weight 5.5 lb,AI,R169 [3] metadata.details.Item Weight,5.5 pounds
+173,1273,S2,B2_single_agent_retrieval,1,T,B097B2R643,FHD+,AI,R173 [5] title,"Razer Book 13 Intel Core i7-1165G7 4 Core, Intel Iris Xe, 13.4"" FHD+Touch (1920x1200), 16G"
+173,1273,S2,B2_single_agent_retrieval,2,T,B097B2R643,display 13.4 in,AI,R173 [5] title,"Razer Book 13 Intel Core i7-1165G7 4 Core, Intel Iris Xe, 13.4"" FHD+Touch (1920x1200), 16G"
+173,1273,S2,B2_single_agent_retrieval,3,T,B097B2R643,touch,AI,R173 [5] title,"Razer Book 13 Intel Core i7-1165G7 4 Core, Intel Iris Xe, 13.4"" FHD+Touch (1920x1200), 16G"
+173,1273,S2,B2_single_agent_retrieval,4,T,B097B2R643,price 799,AI,R173 [8] metadata.price,799.0
+173,1273,S2,B2_single_agent_retrieval,5,T,B097B2R643,weight 6.38 lb,AI,R173 [7] metadata.details.Item Weight,6.38 pounds
+174,1273,S2,B3_fixed_sequential_mas,1,T,B097B2R643,FHD+,AI,R174 [5] title,"Razer Book 13 Intel Core i7-1165G7 4 Core, Intel Iris Xe, 13.4"" FHD+Touch (1920x1200), 16G"
+174,1273,S2,B3_fixed_sequential_mas,2,T,B097B2R643,touch,AI,R174 [5] title,"Razer Book 13 Intel Core i7-1165G7 4 Core, Intel Iris Xe, 13.4"" FHD+Touch (1920x1200), 16G"
+174,1273,S2,B3_fixed_sequential_mas,3,T,B097B2R643,price 799,AI,R174 [8] metadata.price,799.0
+174,1273,S2,B3_fixed_sequential_mas,4,T,B097B2R643,weight 6.38 lb,AI,R174 [7] metadata.details.Item Weight,6.38 pounds
+178,514,S2,B2_single_agent_retrieval,1,T,B00B588I2I,display 14 in,AI,R178 [19] metadata.details.Standing screen display size,14 Inches
+178,514,S2,B2_single_agent_retrieval,2,T,B00B588I2I,touch,AI,R178 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+178,514,S2,B2_single_agent_retrieval,3,T,B00B588I2I,Core i5,AI,R178 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+178,514,S2,B2_single_agent_retrieval,4,T,B00B588I2I,RAM 4 GB,AI,R178 [20] metadata.details.RAM,4 GB DDR3
+178,514,S2,B2_single_agent_retrieval,5,T,B00B588I2I,weight 4.19 lb,AI,R178 [21] metadata.details.Item Weight,4.19 pounds
+178,514,S2,B2_single_agent_retrieval,6,T,B00B588I2I,Mineral Ash Black,AI,R178 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+178,514,S2,B2_single_agent_retrieval,7,T,B00B588I2I,buyer reports heavier than expected,AI,R178 [22] amazon_reviews_2023,"Weight was listed, so I cant list as a negative, but its slightly heavier than anticipated."
+179,514,S2,B3_fixed_sequential_mas,1,T,B00B588I2I,display 14 in,AI,R179 [19] metadata.details.Standing screen display size,14 Inches
+179,514,S2,B3_fixed_sequential_mas,2,T,B00B588I2I,touch,AI,R179 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+179,514,S2,B3_fixed_sequential_mas,3,T,B00B588I2I,Core i5,AI,R179 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+179,514,S2,B3_fixed_sequential_mas,4,T,B00B588I2I,RAM 4 GB,AI,R179 [20] metadata.details.RAM,4 GB DDR3
+179,514,S2,B3_fixed_sequential_mas,5,T,B00B588I2I,weight 4.19 lb,AI,R179 [21] metadata.details.Item Weight,4.19 pounds
+179,514,S2,B3_fixed_sequential_mas,6,T,B00B588I2I,Mineral Ash Black,AI,R179 [18] title,"Samsung ATIV Book 5 14-Inch Touchscreen Ultrabook (Core i5, Mineral Ash Black)"
+179,514,S2,B3_fixed_sequential_mas,7,T,B00B588I2I,buyer reports heavier than expected,AI,R179 [22] amazon_reviews_2023,"Weight was listed, so I cant list as a negative, but its slightly heavier than anticipated."
+183,2024,S2,B2_single_agent_retrieval,1,T,B07Q462H85,RAM 8 GB,AI,R183 [2] metadata.details.Ram Memory Installed Size,8 GB
+183,2024,S2,B2_single_agent_retrieval,2,T,B07Q462H85,lowest listed weight,AI,R183 [3] metadata.details.Item Weight,3.27 pounds
+183,2024,S2,B2_single_agent_retrieval,3,T,B07Q462H85,price USD 629.60,AI,R183 [4] metadata.price,629.6
+183,2024,S2,B2_single_agent_retrieval,4,T,B07Q462H85,weight 3.27 lb,AI,R183 [3] metadata.details.Item Weight,3.27 pounds
+183,2024,S2,B2_single_agent_retrieval,5,T,B07Q462H85,display 17.3 in,AJ,R183,No explicit inch unit in the supplied field.
+184,2024,S2,B3_fixed_sequential_mas,1,T,B07Q462H85,RAM 8 GB,AI,R184 [2] metadata.details.Ram Memory Installed Size,8 GB
+184,2024,S2,B3_fixed_sequential_mas,2,T,B07Q462H85,lowest listed weight,AI,R184 [3] metadata.details.Item Weight,3.27 pounds
+184,2024,S2,B3_fixed_sequential_mas,3,T,B07Q462H85,price USD 629.60,AI,R184 [4] metadata.price,629.6
+184,2024,S2,B3_fixed_sequential_mas,4,T,B07Q462H85,weight 3.27 lb,AI,R184 [3] metadata.details.Item Weight,3.27 pounds
+184,2024,S2,B3_fixed_sequential_mas,5,T,B07Q462H85,display 17.3 in,AJ,R184,No explicit inch unit in the supplied field.
+188,2126,S2,B2_single_agent_retrieval,1,T,B0BC1BJ5FT,weight 3.59 lb,AI,R188 [11] metadata.features[5],"90W adapter through Thunderbolt 4, Thin & Light Design- 0.7 inches / 3.59 lbs."
+188,2126,S2,B2_single_agent_retrieval,2,T,B0BC1BJ5FT,RAM 12 GB,AI,R188 [10] metadata.details.Ram Memory Installed Size,12 GB
+188,2126,S2,B2_single_agent_retrieval,3,T,B0BC1BJ5FT,lowest listed weight,AI,R188 [11] metadata.features[5],"90W adapter through Thunderbolt 4, Thin & Light Design- 0.7 inches / 3.59 lbs."
+188,2126,S2,B2_single_agent_retrieval,4,T,B0BC1BJ5FT,most listed RAM,AI,R188 [10] metadata.details.Ram Memory Installed Size,12 GB
+189,2126,S2,B3_fixed_sequential_mas,1,T,B0BC1BJ5FT,weight 3.59 lb,AI,R189 [11] metadata.features[5],"90W adapter through Thunderbolt 4, Thin & Light Design- 0.7 inches / 3.59 lbs."
+189,2126,S2,B3_fixed_sequential_mas,2,T,B0BC1BJ5FT,RAM 12 GB,AI,R189 [10] metadata.details.Ram Memory Installed Size,12 GB
+189,2126,S2,B3_fixed_sequential_mas,3,T,B0BC1BJ5FT,lowest listed weight,AI,R189 [11] metadata.features[5],"90W adapter through Thunderbolt 4, Thin & Light Design- 0.7 inches / 3.59 lbs."
+189,2126,S2,B3_fixed_sequential_mas,4,T,B0BC1BJ5FT,most listed RAM,AI,R189 [10] metadata.details.Ram Memory Installed Size,12 GB
+193,1104,S2,B2_single_agent_retrieval,1,T,B09QM5LH6S,display 15.6 in,AI,R193 [20] metadata.details.Standing screen display size,15.6 Inches
+193,1104,S2,B2_single_agent_retrieval,2,T,B09QM5LH6S,FHD,AI,R193 [17] title,"2022 Newest HP 15.6'' FHD Touchscreen Laptop, 11th Gen Intel Core i5-1135G7 up to 4.2 GHz("
+193,1104,S2,B2_single_agent_retrieval,3,T,B09QM5LH6S,touch,AI,R193 [17] title,"2022 Newest HP 15.6'' FHD Touchscreen Laptop, 11th Gen Intel Core i5-1135G7 up to 4.2 GHz("
+193,1104,S2,B2_single_agent_retrieval,4,T,B09QM5LH6S,storage 1 TB,AI,R193 [19] metadata.details.Hard Disk Size,1 TB
+193,1104,S2,B2_single_agent_retrieval,5,T,B09QM5LH6S,battery up to 9 h 15 min,AI,R193 [18] metadata.description[0],combo jack 1 AC Smart pin BATTERY:3-cell 41 WHr Li-ion battery (up to 9 hrs 15 min battery life) DIMENSIONS (W
+194,1104,S2,B3_fixed_sequential_mas,1,T,B09QM5LH6S,display 15.6 in,AI,R194 [20] metadata.details.Standing screen display size,15.6 Inches
+194,1104,S2,B3_fixed_sequential_mas,2,T,B09QM5LH6S,FHD,AI,R194 [17] title,"2022 Newest HP 15.6'' FHD Touchscreen Laptop, 11th Gen Intel Core i5-1135G7 up to 4.2 GHz("
+194,1104,S2,B3_fixed_sequential_mas,3,T,B09QM5LH6S,touch,AI,R194 [17] title,"2022 Newest HP 15.6'' FHD Touchscreen Laptop, 11th Gen Intel Core i5-1135G7 up to 4.2 GHz("
+194,1104,S2,B3_fixed_sequential_mas,4,T,B09QM5LH6S,storage 1 TB,AI,R194 [19] metadata.details.Hard Disk Size,1 TB
+194,1104,S2,B3_fixed_sequential_mas,5,T,B09QM5LH6S,battery up to 9 h 15 min,AI,R194 [18] metadata.description[0],combo jack 1 AC Smart pin BATTERY:3-cell 41 WHr Li-ion battery (up to 9 hrs 15 min battery life) DIMENSIONS (W
+198,685,S2,B2_single_agent_retrieval,1,T,B08XBN2H5X,price USD 379.99,AI,R198 [3] metadata.price,379.99
+198,685,S2,B2_single_agent_retrieval,2,T,B08XBN2H5X,display 14 in,AI,R198 [4] metadata.details.Standing screen display size,14 Inches
+198,685,S2,B2_single_agent_retrieval,3,T,B08XBN2H5X,battery 9 h,AI,R198 [2] metadata.details.Average Battery Life (in hours),9 Hours
+198,685,S2,B2_single_agent_retrieval,4,T,B08XBN2H5X,only listed price,AI,R198 [3] metadata.price,379.99
+199,685,S2,B3_fixed_sequential_mas,1,T,B08XBN2H5X,price USD 379.99,AI,R199 [3] metadata.price,379.99
+199,685,S2,B3_fixed_sequential_mas,2,T,B08XBN2H5X,display 14 in,AI,R199 [4] metadata.details.Standing screen display size,14 Inches
+199,685,S2,B3_fixed_sequential_mas,3,T,B08XBN2H5X,battery 9 h,AI,R199 [2] metadata.details.Average Battery Life (in hours),9 Hours
+199,685,S2,B3_fixed_sequential_mas,4,T,B08XBN2H5X,only listed price,AI,R199 [3] metadata.price,379.99
+204,1005,S3,B3_fixed_sequential_mas,1,T,B08X7K49QZ,touch,AI,R204 [1] title,"HP Pavilion 15 Laptop,  Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB SSD, Backl"
+206,1005,S3,Ours_dual_conditioned_mas,1,T,B08X7K49QZ,touch,AI,R206 [1] title,"HP Pavilion 15 Laptop,  Touchscreen, AMD Ryzen 5 5500U Processor, 32GB RAM, 1TB SSD, Backl"
+209,863,S3,B3_fixed_sequential_mas,1,T,B000DZUZOI,Sony rather than Apple,AI,R209 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+209,863,S3,B3_fixed_sequential_mas,2,T,B000DZUZOI,RAM 512 MB,AI,R209 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+209,863,S3,B3_fixed_sequential_mas,3,T,B000DZUZOI,disk 100 GB,AI,R209 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+209,863,S3,B3_fixed_sequential_mas,4,T,B000DZUZOI,buyer praises ports,AI,R209 [15] amazon_reviews_2023,"PROS:
+
+-VERY CRISP screen with 1280x800 native resolution
+
+-Great number of ports on connections, including"
+210,863,S3,B4_query_adaptive_mas,1,T,B000DZUZOI,Sony rather than Apple,AI,R210 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+210,863,S3,B4_query_adaptive_mas,2,T,B000DZUZOI,RAM 512 MB,AI,R210 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+210,863,S3,B4_query_adaptive_mas,3,T,B000DZUZOI,disk 100 GB,AI,R210 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+210,863,S3,B4_query_adaptive_mas,4,T,B000DZUZOI,buyer praises ports,AI,R210 [15] amazon_reviews_2023,"PROS:
+
+-VERY CRISP screen with 1280x800 native resolution
+
+-Great number of ports on connections, including"
+211,863,S3,Ours_dual_conditioned_mas,1,T,B000DZUZOI,Sony rather than Apple,AI,R211 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+211,863,S3,Ours_dual_conditioned_mas,2,T,B000DZUZOI,RAM 512 MB,AI,R211 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+211,863,S3,Ours_dual_conditioned_mas,3,T,B000DZUZOI,disk 100 GB,AI,R211 [13] title,"Sony VAIO VGN-FS840/W  Laptop (Intel Pentium M Processor 740, 512 MB RAM, 100 GB Hard Driv"
+211,863,S3,Ours_dual_conditioned_mas,4,T,B000DZUZOI,buyer praises ports,AI,R211 [15] amazon_reviews_2023,"PROS:
+
+-VERY CRISP screen with 1280x800 native resolution
+
+-Great number of ports on connections, including"
+214,1878,S3,B3_fixed_sequential_mas,1,T,B00FB45WGC,display 13.3 in,AI,R214 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+214,1878,S3,B3_fixed_sequential_mas,2,T,B00FB45WGC,convertible,AI,R214 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+214,1878,S3,B3_fixed_sequential_mas,3,T,B00FB45WGC,touch,AI,R214 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+216,1878,S3,Ours_dual_conditioned_mas,1,T,B00FB45WGC,display 13.3 in,AI,R216 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+216,1878,S3,Ours_dual_conditioned_mas,2,T,B00FB45WGC,convertible,AI,R216 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+216,1878,S3,Ours_dual_conditioned_mas,3,T,B00FB45WGC,touch,AI,R216 [9] title,Sony VAIO SVD1322DCXW 13.3-Inch Convertible 2 in 1 Touchscreen Ultrabook (White)
+219,1720,S3,B3_fixed_sequential_mas,1,T,B07F2NCJCD,year 2017,AI,R219 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+219,1720,S3,B3_fixed_sequential_mas,2,T,B07F2NCJCD,display 12 in,AI,R219 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+219,1720,S3,B3_fixed_sequential_mas,3,T,B07F2NCJCD,Core m3,AI,R219 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+219,1720,S3,B3_fixed_sequential_mas,4,T,B07F2NCJCD,RAM 8 GB,AI,R219 [7] metadata.details.RAM,8 GB LPDDR3
+219,1720,S3,B3_fixed_sequential_mas,5,T,B07F2NCJCD,storage 256 GB,AI,R219 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+219,1720,S3,B3_fixed_sequential_mas,6,T,B07F2NCJCD,SSD,AI,R219 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+221,1720,S3,Ours_dual_conditioned_mas,1,T,B07F2NCJCD,year 2017,AI,R221 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+221,1720,S3,Ours_dual_conditioned_mas,2,T,B07F2NCJCD,display 12 in,AI,R221 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+221,1720,S3,Ours_dual_conditioned_mas,3,T,B07F2NCJCD,Core m3,AI,R221 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+221,1720,S3,Ours_dual_conditioned_mas,4,T,B07F2NCJCD,RAM 8 GB,AI,R221 [7] metadata.details.RAM,8 GB LPDDR3
+221,1720,S3,Ours_dual_conditioned_mas,5,T,B07F2NCJCD,storage 256 GB,AI,R221 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+221,1720,S3,Ours_dual_conditioned_mas,6,T,B07F2NCJCD,SSD,AI,R221 [5] title,"2017 Apple MacBook Laptop with Core m3 (M3-7Y32) (12-inch, 8GB RAM, 256 GB SSD Storage) -"
+224,2030,S3,B3_fixed_sequential_mas,1,T,B094WBZ3P9,title ends in Touchscr,AI,R224 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD () Touchscr"
+226,2030,S3,Ours_dual_conditioned_mas,1,T,B094WBZ3P9,title ends in Touchscr,AI,R226 [13] title,"HP Chromebook 14 Laptop, Intel Celeron Processor, 4 GB RAM, 32 GB eMMC, 14” HD () Touchscr"
+228,984,S3,B2_single_agent_retrieval,1,T,B07B9NT91K,display 13.3 in,AI,R228 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+228,984,S3,B2_single_agent_retrieval,2,T,B07B9NT91K,Retina,AI,R228 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+228,984,S3,B2_single_agent_retrieval,3,T,B07B9NT91K,Core i7,AI,R228 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+228,984,S3,B2_single_agent_retrieval,4,T,B07B9NT91K,storage 512 GB,AI,R228 [7] metadata.details.Hard Drive,512 GB SSD
+228,984,S3,B2_single_agent_retrieval,5,T,B07B9NT91K,SSD,AI,R228 [7] metadata.details.Hard Drive,512 GB SSD
+229,984,S3,B3_fixed_sequential_mas,1,T,B07B9NT91K,display 13.3 in,AI,R229 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+229,984,S3,B3_fixed_sequential_mas,2,T,B07B9NT91K,Retina,AI,R229 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+229,984,S3,B3_fixed_sequential_mas,3,T,B07B9NT91K,Core i7,AI,R229 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+229,984,S3,B3_fixed_sequential_mas,4,T,B07B9NT91K,storage 512 GB,AI,R229 [7] metadata.details.Hard Drive,512 GB SSD
+229,984,S3,B3_fixed_sequential_mas,5,T,B07B9NT91K,SSD,AI,R229 [7] metadata.details.Hard Drive,512 GB SSD
+230,984,S3,B4_query_adaptive_mas,1,T,B07B9NT91K,display 13.3 in,AI,R230 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+230,984,S3,B4_query_adaptive_mas,2,T,B07B9NT91K,Retina,AI,R230 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+230,984,S3,B4_query_adaptive_mas,3,T,B07B9NT91K,Core i7,AI,R230 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+230,984,S3,B4_query_adaptive_mas,4,T,B07B9NT91K,storage 512 GB,AI,R230 [7] metadata.details.Hard Drive,512 GB SSD
+230,984,S3,B4_query_adaptive_mas,5,T,B07B9NT91K,SSD,AI,R230 [7] metadata.details.Hard Drive,512 GB SSD
+231,984,S3,Ours_dual_conditioned_mas,1,T,B07B9NT91K,display 13.3 in,AI,R231 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+231,984,S3,Ours_dual_conditioned_mas,2,T,B07B9NT91K,Retina,AI,R231 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+231,984,S3,Ours_dual_conditioned_mas,3,T,B07B9NT91K,Core i7,AI,R231 [5] title,"Apple MacBook Pro 13.3-Inch Laptop with Retina Display, Intel Core i7 3.1GHz, 512GB Flash"
+231,984,S3,Ours_dual_conditioned_mas,4,T,B07B9NT91K,storage 512 GB,AI,R231 [7] metadata.details.Hard Drive,512 GB SSD
+231,984,S3,Ours_dual_conditioned_mas,5,T,B07B9NT91K,SSD,AI,R231 [7] metadata.details.Hard Drive,512 GB SSD
+233,1725,S3,B2_single_agent_retrieval,1,T,B006MB7DII,black,AI,R233 [5] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+234,1725,S3,B3_fixed_sequential_mas,1,T,B006MB7DII,black,AI,R234 [5] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+236,1725,S3,Ours_dual_conditioned_mas,1,T,B006MB7DII,black,AI,R236 [5] title,Sony VAIO VPCEH37FX/B 15.5-Inch Laptop (Black)
+239,2328,S3,B3_fixed_sequential_mas,1,T,B09XWMPBM5,year 2022,AI,R239 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+239,2328,S3,B3_fixed_sequential_mas,2,T,B09XWMPBM5,HP brand,AI,R239 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+240,2328,S3,B4_query_adaptive_mas,1,T,B09XWMPBM5,year 2022,AI,R240 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+240,2328,S3,B4_query_adaptive_mas,2,T,B09XWMPBM5,HP brand,AI,R240 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+241,2328,S3,Ours_dual_conditioned_mas,1,T,B09XWMPBM5,year 2022,AI,R241 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+241,2328,S3,Ours_dual_conditioned_mas,2,T,B09XWMPBM5,HP brand,AI,R241 [13] title,"HP 2022 Stream  HD Display,Intel Celeron N4120 Quad-Core Processor,4GB DDR4 Memory,128GB S"
+249,2418,S3,B3_fixed_sequential_mas,1,T,B07W16Y5MF,GTX 1660 Ti,AI,R249 [9] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+251,2418,S3,Ours_dual_conditioned_mas,1,T,B07W16Y5MF,GTX 1660 Ti,AI,R251 [9] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+259,582,S3,B3_fixed_sequential_mas,1,T,B07X2ZMQ28,UHD,AI,R259 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+259,582,S3,B3_fixed_sequential_mas,2,T,B07X2ZMQ28,touch,AI,R259 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+259,582,S3,B3_fixed_sequential_mas,3,T,B07X2ZMQ28,CPU i9-9980HK,AI,R259 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+259,582,S3,B3_fixed_sequential_mas,4,T,B07X2ZMQ28,RAM 32 GB,AI,R259 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+259,582,S3,B3_fixed_sequential_mas,5,T,B07X2ZMQ28,storage 1 TB,AI,R259 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+259,582,S3,B3_fixed_sequential_mas,6,T,B07X2ZMQ28,SSD,AI,R259 [11] metadata.details.Hard Drive,SSD
+259,582,S3,B3_fixed_sequential_mas,7,T,B07X2ZMQ28,RTX 2080,AI,R259 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+260,582,S3,B4_query_adaptive_mas,1,T,B07X2ZMQ28,UHD,AI,R260 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+260,582,S3,B4_query_adaptive_mas,2,T,B07X2ZMQ28,touch,AI,R260 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+260,582,S3,B4_query_adaptive_mas,3,T,B07X2ZMQ28,CPU i9-9980HK,AI,R260 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+260,582,S3,B4_query_adaptive_mas,4,T,B07X2ZMQ28,RAM 32 GB,AI,R260 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+260,582,S3,B4_query_adaptive_mas,5,T,B07X2ZMQ28,storage 1 TB,AI,R260 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+260,582,S3,B4_query_adaptive_mas,6,T,B07X2ZMQ28,SSD,AI,R260 [11] metadata.details.Hard Drive,SSD
+260,582,S3,B4_query_adaptive_mas,7,T,B07X2ZMQ28,RTX 2080,AI,R260 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+261,582,S3,Ours_dual_conditioned_mas,1,T,B07X2ZMQ28,UHD,AI,R261 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+261,582,S3,Ours_dual_conditioned_mas,2,T,B07X2ZMQ28,touch,AI,R261 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+261,582,S3,Ours_dual_conditioned_mas,3,T,B07X2ZMQ28,CPU i9-9980HK,AI,R261 [9] title,"Acer Predator Triton 900  Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, , 1TB SS"
+261,582,S3,Ours_dual_conditioned_mas,4,T,B07X2ZMQ28,RAM 32 GB,AI,R261 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+261,582,S3,Ours_dual_conditioned_mas,5,T,B07X2ZMQ28,storage 1 TB,AI,R261 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+261,582,S3,Ours_dual_conditioned_mas,6,T,B07X2ZMQ28,SSD,AI,R261 [11] metadata.details.Hard Drive,SSD
+261,582,S3,Ours_dual_conditioned_mas,7,T,B07X2ZMQ28,RTX 2080,AI,R261 [12] metadata.title,"UHD Touchscreen Gaming Laptop, Intel Core i9-9980HK 2.4GHz, 32GB RAM, 1TB SSD, NVIDIA GeForce RTX 2080 8GB, Wi"
+262,704,S3,B1_single_llm,1,T,MacBook Air,runs macOS rather than iOS,AJ,R262,No product evidence supplied.
+262,704,S3,B1_single_llm,2,T,MacBook Pro,runs macOS rather than iOS,AJ,R262,No product evidence supplied.
+264,704,S3,B3_fixed_sequential_mas,1,T,B07C65293B,display 13.3 in,AI,R264 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+264,704,S3,B3_fixed_sequential_mas,2,T,B07C65293B,Retina,AI,R264 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+264,704,S3,B3_fixed_sequential_mas,3,T,B07C65293B,RAM 8 GB,AI,R264 [14] metadata.details.RAM,8 GB
+266,704,S3,Ours_dual_conditioned_mas,1,T,B07C65293B,display 13.3 in,AI,R266 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+266,704,S3,Ours_dual_conditioned_mas,2,T,B07C65293B,Retina,AI,R266 [13] title,"Apple MacBook Pro 13.3-Inch Laptop 2.6GHz (MGX82LL/A) Retina, 8GB Memory, 256GB Solid Stat"
+266,704,S3,Ours_dual_conditioned_mas,3,T,B07C65293B,RAM 8 GB,AI,R266 [14] metadata.details.RAM,8 GB
+273,989,S3,B2_single_agent_retrieval,1,T,B09479KMGB,Celeron N4120,AI,R273 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+273,989,S3,B2_single_agent_retrieval,2,T,B09479KMGB,HP brand,AI,R273 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+273,989,S3,B2_single_agent_retrieval,3,T,B09479KMGB,display 14 in,AI,R273 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+273,989,S3,B2_single_agent_retrieval,4,T,B09479KMGB,HD,AI,R273 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+273,989,S3,B2_single_agent_retrieval,5,T,B09479KMGB,touch,AI,R273 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+274,989,S3,B3_fixed_sequential_mas,1,T,B09479KMGB,Celeron N4120,AI,R274 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+274,989,S3,B3_fixed_sequential_mas,2,T,B09479KMGB,HP brand,AI,R274 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+274,989,S3,B3_fixed_sequential_mas,3,T,B09479KMGB,display 14 in,AI,R274 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+274,989,S3,B3_fixed_sequential_mas,4,T,B09479KMGB,HD,AI,R274 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+274,989,S3,B3_fixed_sequential_mas,5,T,B09479KMGB,touch,AI,R274 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+276,989,S3,Ours_dual_conditioned_mas,1,T,B09479KMGB,Celeron N4120,AI,R276 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+276,989,S3,Ours_dual_conditioned_mas,2,T,B09479KMGB,HP brand,AI,R276 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+276,989,S3,Ours_dual_conditioned_mas,3,T,B09479KMGB,display 14 in,AI,R276 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+276,989,S3,Ours_dual_conditioned_mas,4,T,B09479KMGB,HD,AI,R276 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+276,989,S3,Ours_dual_conditioned_mas,5,T,B09479KMGB,touch,AI,R276 [1] title,"HP 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB Storage, 14-inch HD Touchscreen, Window"
+284,1056,S3,B3_fixed_sequential_mas,1,T,B09ZYWNQ9N,year 2022,AI,R284 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+284,1056,S3,B3_fixed_sequential_mas,2,T,B09ZYWNQ9N,storage 1 TB,AI,R284 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+284,1056,S3,B3_fixed_sequential_mas,3,T,B09ZYWNQ9N,SSD,AI,R284 [20] metadata.details.Hard Drive,SSD
+285,1056,S3,B4_query_adaptive_mas,1,T,B09ZYWNQ9N,year 2022,AI,R285 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+285,1056,S3,B4_query_adaptive_mas,2,T,B09ZYWNQ9N,storage 1 TB,AI,R285 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+285,1056,S3,B4_query_adaptive_mas,3,T,B09ZYWNQ9N,SSD,AI,R285 [20] metadata.details.Hard Drive,SSD
+286,1056,S3,Ours_dual_conditioned_mas,1,T,B09ZYWNQ9N,year 2022,AI,R286 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+286,1056,S3,Ours_dual_conditioned_mas,2,T,B09ZYWNQ9N,storage 1 TB,AI,R286 [17] title,"2022 HP Pavilion  Laptop, Intel Core i5-1135G7 (Beats i7-1065G7), Iris Xe Graphics, , 1TB"
+286,1056,S3,Ours_dual_conditioned_mas,3,T,B09ZYWNQ9N,SSD,AI,R286 [20] metadata.details.Hard Drive,SSD
+289,1001,S3,B3_fixed_sequential_mas,1,T,B0873BXHK1,display 17.3 in,AJ,R289,No explicit inch unit in the supplied field.
+289,1001,S3,B3_fixed_sequential_mas,2,T,B0873BXHK1,CPU i7-1065G7,AI,R289 [1] title,Dell Inspiron 17 17.3 i3793-7275SLV-PUS 10th Gen Intel Core i7-1065G7 16GB RAM 2TB HDD + 2
+289,1001,S3,B3_fixed_sequential_mas,3,T,B0873BXHK1,RAM 16 GB,AI,R289 [2] metadata.details.RAM,16 GB DDR4
+289,1001,S3,B3_fixed_sequential_mas,4,T,B0873BXHK1,DDR4,AI,R289 [3] metadata.details.Computer Memory Type,DDR4 SDRAM
+289,1001,S3,B3_fixed_sequential_mas,5,T,B0873BXHK1,Inspiron 17 family,AI,R289 [1] title,Dell Inspiron 17 17.3 i3793-7275SLV-PUS 10th Gen Intel Core i7-1065G7 16GB RAM 2TB HDD + 2
+291,1001,S3,Ours_dual_conditioned_mas,1,T,B0873BXHK1,display 17.3 in,AJ,R291,No explicit inch unit in the supplied field.
+291,1001,S3,Ours_dual_conditioned_mas,2,T,B0873BXHK1,CPU i7-1065G7,AI,R291 [1] title,Dell Inspiron 17 17.3 i3793-7275SLV-PUS 10th Gen Intel Core i7-1065G7 16GB RAM 2TB HDD + 2
+291,1001,S3,Ours_dual_conditioned_mas,3,T,B0873BXHK1,RAM 16 GB,AI,R291 [2] metadata.details.RAM,16 GB DDR4
+291,1001,S3,Ours_dual_conditioned_mas,4,T,B0873BXHK1,DDR4,AI,R291 [3] metadata.details.Computer Memory Type,DDR4 SDRAM
+291,1001,S3,Ours_dual_conditioned_mas,5,T,B0873BXHK1,Inspiron 17 family,AI,R291 [1] title,Dell Inspiron 17 17.3 i3793-7275SLV-PUS 10th Gen Intel Core i7-1065G7 16GB RAM 2TB HDD + 2
+299,1359,S3,B3_fixed_sequential_mas,1,T,B082335Z98,display 15.4 in,AI,R299 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+299,1359,S3,B3_fixed_sequential_mas,2,T,B082335Z98,storage 256 GB,AI,R299 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+301,1359,S3,Ours_dual_conditioned_mas,1,T,B082335Z98,display 15.4 in,AI,R301 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+301,1359,S3,Ours_dual_conditioned_mas,2,T,B082335Z98,storage 256 GB,AI,R301 [17] title,"Apple Macbook Pro MGXC2LL/A - 15.4in Laptop (2.5GHz Intel Core i7, 16GB DDR3L RAM, 256GB S"
+304,1272,S4,B3_fixed_sequential_mas,1,T,B09XGDBND9,display 14 in,AI,R304 [17] title,"Apple 2021 MacBook Pro (14-inch, M1 Max chip with 10‑core CPU and 32‑core GPU, 64GB RAM, )"
+304,1272,S4,B3_fixed_sequential_mas,2,T,B09XGDBND9,year 2021,AI,R304 [17] title,"Apple 2021 MacBook Pro (14-inch, M1 Max chip with 10‑core CPU and 32‑core GPU, 64GB RAM, )"
+304,1272,S4,B3_fixed_sequential_mas,3,T,B09XGDBND9,M1 Max,AI,R304 [17] title,"Apple 2021 MacBook Pro (14-inch, M1 Max chip with 10‑core CPU and 32‑core GPU, 64GB RAM, )"
+304,1272,S4,B3_fixed_sequential_mas,4,T,B09XGDBND9,RAM 64 GB,AI,R304 [18] metadata.details.RAM,64 GB SODIMM
+314,796,S4,B3_fixed_sequential_mas,1,T,B0C3HB29F7,display 15.6 in,AI,R314 [14] metadata.details.Standing screen display size,15.6 Inches
+314,796,S4,B3_fixed_sequential_mas,2,T,B0C3HB29F7,RAM 20 GB,AI,R314 [13] title,"Acer Aspire 3 Slim Laptop, 15.6 inch FHD Display, 11th Gen Intel Core i3-1115G4, 20GB DDR4"
+318,2126,S4,B2_single_agent_retrieval,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R318,No explicit inch unit in the supplied field.
+318,2126,S4,B2_single_agent_retrieval,2,T,B0BC1BJ5FT,OLED,AI,R318 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+318,2126,S4,B2_single_agent_retrieval,3,T,B0BC1BJ5FT,14 cores,AI,R318 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+318,2126,S4,B2_single_agent_retrieval,4,T,B0BC1BJ5FT,Intel processor,AI,R318 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+318,2126,S4,B2_single_agent_retrieval,5,T,B0BC1BJ5FT,storage 512 GB,AI,R318 [12] metadata.details.Hard Drive,512 GB SSD
+318,2126,S4,B2_single_agent_retrieval,6,T,B0BC1BJ5FT,SSD,AI,R318 [12] metadata.details.Hard Drive,512 GB SSD
+319,2126,S4,B3_fixed_sequential_mas,1,T,B0BC1BJ5FT,display 14.5 in,AJ,R319,No explicit inch unit in the supplied field.
+319,2126,S4,B3_fixed_sequential_mas,2,T,B0BC1BJ5FT,OLED,AI,R319 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+319,2126,S4,B3_fixed_sequential_mas,3,T,B0BC1BJ5FT,14 cores,AI,R319 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+319,2126,S4,B3_fixed_sequential_mas,4,T,B0BC1BJ5FT,Intel processor,AI,R319 [9] title,"Asus 2022 Latest Vivobook S 14X 14.5 OLED 2.8K 120Hz Laptop, 14 Cores Intel Evo 12th Gen i"
+319,2126,S4,B3_fixed_sequential_mas,5,T,B0BC1BJ5FT,storage 512 GB,AI,R319 [12] metadata.details.Hard Drive,512 GB SSD
+319,2126,S4,B3_fixed_sequential_mas,6,T,B0BC1BJ5FT,SSD,AI,R319 [12] metadata.details.Hard Drive,512 GB SSD
+324,1283,S4,B3_fixed_sequential_mas,1,T,B0098O6K3U,display 15 in,AI,R324 [5] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+324,1283,S4,B3_fixed_sequential_mas,2,T,B0098O6K3U,clock 1.9 GHz,AI,R324 [5] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+324,1283,S4,B3_fixed_sequential_mas,3,T,B0098O6K3U,CPU i7-3517U,AI,R324 [5] title,"Samsung Series 9 NP900X4C-A07US 15-Inch Ultrabook (1.9 GHz Intel Core i7-3517U Processor,"
+324,1283,S4,B3_fixed_sequential_mas,4,T,B0098O6K3U,buyer describes light weight,AI,R324 [7] amazon_reviews_2023,This laptop still provides me with the best compromise of features of lightweight and power going.
+334,2270,S4,B3_fixed_sequential_mas,1,T,B08N9TZPW3,display 15.6 in,AI,R334 [9] title,"GIGABYTE AORUS  (KB) Performance Gaming Laptop, 15.6-inch 240Hz , GeForce RTX 2060, 10th G"
+334,2270,S4,B3_fixed_sequential_mas,2,T,B08N9TZPW3,240 Hz,AI,R334 [9] title,"GIGABYTE AORUS  (KB) Performance Gaming Laptop, 15.6-inch 240Hz , GeForce RTX 2060, 10th G"
+334,2270,S4,B3_fixed_sequential_mas,3,T,B08N9TZPW3,RTX 2060,AI,R334 [9] title,"GIGABYTE AORUS  (KB) Performance Gaming Laptop, 15.6-inch 240Hz , GeForce RTX 2060, 10th G"
+334,2270,S4,B3_fixed_sequential_mas,4,T,B08N9TZPW3,RAM 16 GB,AI,R334 [10] metadata.details.RAM,16 GB DDR4
+338,1726,S4,B2_single_agent_retrieval,1,T,B0C44QSB6J,touch,AI,R338 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5  Touchscreen (Intel 4-Core i7-1195G7, 16GB RAM, 1TB PC"
+338,1726,S4,B2_single_agent_retrieval,2,T,B0C44QSB6J,buyer describes light weight,AI,R338 [3] amazon_reviews_2023,I love this light weight full feature and powerful computer.
+338,1726,S4,B2_single_agent_retrieval,3,T,B0C44QSB6J,buyer praises screen,AI,R338 [2] amazon_reviews_2023,The screen is incredible!
+339,1726,S4,B3_fixed_sequential_mas,1,T,B0C44QSB6J,touch,AI,R339 [1] title,"Lenovo IdeaPad Slim 9 9i Pro 14ITL5  Touchscreen (Intel 4-Core i7-1195G7, 16GB RAM, 1TB PC"
+339,1726,S4,B3_fixed_sequential_mas,2,T,B0C44QSB6J,buyer describes light weight,AI,R339 [3] amazon_reviews_2023,I love this light weight full feature and powerful computer.
+339,1726,S4,B3_fixed_sequential_mas,3,T,B0C44QSB6J,buyer praises screen,AI,R339 [2] amazon_reviews_2023,The screen is incredible!
+344,1527,S4,B3_fixed_sequential_mas,1,T,B0BXFLPBS3,Intel generation 13,AI,R344 [13] title,"Acer Swift 14 Intel Evo Thin & Light Laptop | 14"" WXGA IPS 100% sRGB Touch | 13th Gen Inte"
+348,851,S4,B2_single_agent_retrieval,1,T,B09QY33Z2S,display 11.6 in,AI,R348 [14] metadata.details.Standing screen display size,11.6 Inches
+348,851,S4,B2_single_agent_retrieval,2,T,B09QY33Z2S,smallest listed screen,AI,R348 [14] metadata.details.Standing screen display size,11.6 Inches
+348,851,S4,B2_single_agent_retrieval,3,T,B09QY33Z2S,storage 32 GB,AI,R348 [13] title,"HP Chromebook 11a Laptop, MediaTek MT8183, , 32 GB eMMC, 11.6” HD Anti-Glare Display, Chro"
+348,851,S4,B2_single_agent_retrieval,4,T,B09QY33Z2S,eMMC,AI,R348 [13] title,"HP Chromebook 11a Laptop, MediaTek MT8183, , 32 GB eMMC, 11.6” HD Anti-Glare Display, Chro"
+349,851,S4,B3_fixed_sequential_mas,1,T,B09QY33Z2S,display 11.6 in,AI,R349 [14] metadata.details.Standing screen display size,11.6 Inches
+349,851,S4,B3_fixed_sequential_mas,2,T,B09QY33Z2S,smallest listed screen,AI,R349 [14] metadata.details.Standing screen display size,11.6 Inches
+349,851,S4,B3_fixed_sequential_mas,3,T,B09QY33Z2S,storage 32 GB,AI,R349 [13] title,"HP Chromebook 11a Laptop, MediaTek MT8183, , 32 GB eMMC, 11.6” HD Anti-Glare Display, Chro"
+349,851,S4,B3_fixed_sequential_mas,4,T,B09QY33Z2S,eMMC,AI,R349 [13] title,"HP Chromebook 11a Laptop, MediaTek MT8183, , 32 GB eMMC, 11.6” HD Anti-Glare Display, Chro"
+353,2007,S4,B2_single_agent_retrieval,1,T,B09QY33Z2S,RAM 4 GB,AI,R353 [3] metadata.details.Ram Memory Installed Size,4 GB
+353,2007,S4,B2_single_agent_retrieval,2,T,B09QY33Z2S,display 11.6 in,AI,R353 [1] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+353,2007,S4,B2_single_agent_retrieval,3,T,B09QY33Z2S,anti-glare,AI,R353 [1] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+354,2007,S4,B3_fixed_sequential_mas,1,T,B09QY33Z2S,RAM 4 GB,AI,R354 [3] metadata.details.Ram Memory Installed Size,4 GB
+354,2007,S4,B3_fixed_sequential_mas,2,T,B09QY33Z2S,display 11.6 in,AI,R354 [1] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+354,2007,S4,B3_fixed_sequential_mas,3,T,B09QY33Z2S,anti-glare,AI,R354 [1] title,"HP Chromebook 11a Laptop, MediaTek MT8183, 4 GB RAM, 32 GB eMMC, 11.6” HD Anti-Glare Displ"
+364,1099,S4,B3_fixed_sequential_mas,1,T,B0CDDYKF2G,display 11.6 in,AI,R364 [7] metadata.details.Standing screen display size,11.6 Inches
+364,1099,S4,B3_fixed_sequential_mas,2,T,B0CDDYKF2G,buyer reports slim build,AI,R364 [6] amazon_reviews_2023,It’s super slim and light and the keyboard is easy to use.
+364,1099,S4,B3_fixed_sequential_mas,3,T,B0CDDYKF2G,buyer reports low weight,AI,R364 [6] amazon_reviews_2023,It’s super slim and light and the keyboard is easy to use.
+369,1104,S4,B3_fixed_sequential_mas,1,T,B000A3V8SA,storage 100 GB,AJ,R369,The title ends at 100 GB. The component is unspecified.
+369,1104,S4,B3_fixed_sequential_mas,2,T,B000A3V8SA,only stated storage capacity,AJ,R369,The title ends at 100 GB. The component is unspecified.
+378,2046,S4,B2_single_agent_retrieval,1,T,B09VYX2N26,touch,AI,R378 [17] title,"Lenovo IdeaPad 5i Business Laptop,  Touchscreen Display, Intel Core i7-1165G7, Windows 11"
+379,2046,S4,B3_fixed_sequential_mas,1,T,B09VYX2N26,touch,AI,R379 [17] title,"Lenovo IdeaPad 5i Business Laptop,  Touchscreen Display, Intel Core i7-1165G7, Windows 11"
+383,2166,S4,B2_single_agent_retrieval,1,T,B07W16Y5MF,advertised thin,AI,R383 [13] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+383,2166,S4,B2_single_agent_retrieval,2,T,B07W16Y5MF,advertised light,AI,R383 [13] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+384,2166,S4,B3_fixed_sequential_mas,1,T,B07W16Y5MF,advertised thin,AI,R384 [13] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+384,2166,S4,B3_fixed_sequential_mas,2,T,B07W16Y5MF,advertised light,AI,R384 [13] title,"Gigabyte AERO 17 SA Thin+Light Performance Laptop,  144Hz , GeForce GTX 1660 Ti, Intel Cor"
+389,1677,S4,B3_fixed_sequential_mas,1,T,B08P4JK77Y,advertised thin,AI,R389 [17] title,"GIGABYTE [2020] AERO 15 OLED KB Thin+Light High Performance Laptop, 15.6"" 4K UHD OLED Disp"
+389,1677,S4,B3_fixed_sequential_mas,2,T,B08P4JK77Y,advertised light,AI,R389 [17] title,"GIGABYTE [2020] AERO 15 OLED KB Thin+Light High Performance Laptop, 15.6"" 4K UHD OLED Disp"
+389,1677,S4,B3_fixed_sequential_mas,3,T,B08P4JK77Y,display 15.6 in,AI,R389 [18] metadata.details.Standing screen display size,15.6 Inches
+389,1677,S4,B3_fixed_sequential_mas,4,T,B08P4JK77Y,smallest of Thin+Light group,AI,R389 [18] metadata.details.Standing screen display size,15.6 Inches
+393,2437,S4,B2_single_agent_retrieval,1,T,B0947BQR7F,Celeron N4020,AI,R393 [17] title,"HP 14 Laptop, Intel Celeron N4020, , 64 GB Storage, 14-inch HD Touchscreen, Windows 11 Hom"
+393,2437,S4,B2_single_agent_retrieval,2,T,B0947BQR7F,storage 64 GB,AI,R393 [17] title,"HP 14 Laptop, Intel Celeron N4020, , 64 GB Storage, 14-inch HD Touchscreen, Windows 11 Hom"
+393,2437,S4,B2_single_agent_retrieval,3,T,B0947BQR7F,buyer used 128 GB card for music,AI,R393 [18] amazon_reviews_2023,I copied my music to a 128GB memory card.
+394,2437,S4,B3_fixed_sequential_mas,1,T,B0947BQR7F,Celeron N4020,AI,R394 [17] title,"HP 14 Laptop, Intel Celeron N4020, , 64 GB Storage, 14-inch HD Touchscreen, Windows 11 Hom"
+394,2437,S4,B3_fixed_sequential_mas,2,T,B0947BQR7F,storage 64 GB,AI,R394 [17] title,"HP 14 Laptop, Intel Celeron N4020, , 64 GB Storage, 14-inch HD Touchscreen, Windows 11 Hom"
+394,2437,S4,B3_fixed_sequential_mas,3,T,B0947BQR7F,buyer used 128 GB card for music,AI,R394 [18] amazon_reviews_2023,I copied my music to a 128GB memory card.
+398,1401,S4,B2_single_agent_retrieval,1,T,B0BC1H614V,Intel generation 12,AI,R398 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+398,1401,S4,B2_single_agent_retrieval,2,T,B0BC1H614V,Core i7,AI,R398 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+398,1401,S4,B2_single_agent_retrieval,3,T,B0BC1H614V,display 14.5 in,AI,R398 [6] metadata.details.Standing screen display size,14.5 Inches
+398,1401,S4,B2_single_agent_retrieval,4,T,B0BC1H614V,OLED,AI,R398 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+399,1401,S4,B3_fixed_sequential_mas,1,T,B0BC1H614V,Intel generation 12,AI,R399 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+399,1401,S4,B3_fixed_sequential_mas,2,T,B0BC1H614V,Core i7,AI,R399 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"
+399,1401,S4,B3_fixed_sequential_mas,3,T,B0BC1H614V,display 14.5 in,AI,R399 [6] metadata.details.Standing screen display size,14.5 Inches
+399,1401,S4,B3_fixed_sequential_mas,4,T,B0BC1H614V,OLED,AI,R399 [5] title,"ASUS 2022 Vivobook S 14X 14.5 OLED 2.8K 120Hz 16:10 600nits Laptop, Intel Evo 12th Gen i7-"

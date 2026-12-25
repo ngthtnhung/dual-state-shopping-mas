@@ -3,17 +3,26 @@
 /models/
 /checkpoints/
 /reports/*
+!/reports/citation-study/
 !/reports/figures/
+!/reports/phase1-summary/
 !/reports/phase2-evaluation/
 !/reports/phase3/
 !/reports/phase3-ablation/
+!/reports/phase3-sol/
+!/reports/phase3-sol-ablation/
 !/reports/phase4/
+!/reports/phase4-sol/
 /outputs/
 /research_report.md
 *.xlsx
 *.csv
 
 # Keep only finalized research report artifacts; ignore report work files.
+/reports/citation-study/*
+!/reports/citation-study/audit.csv
+!/reports/citation-study/audit.json
+
 /reports/figures/*
 !/reports/figures/fig0_dual_state_architecture.pdf
 !/reports/figures/fig0_dual_state_architecture.png
@@ -29,7 +38,17 @@
 !/reports/figures/fig5_matched_ablation_cost.png
 !/reports/figures/fig6_paired_tests.pdf
 !/reports/figures/fig6_paired_tests.png
+!/reports/figures/paired/
+/reports/figures/paired/*
+!/reports/figures/paired/figure_5_1.png
+!/reports/figures/paired/figure_5_2.png
+!/reports/figures/paired/figure_5_3.png
+!/reports/figures/paired/figure_5_4.png
+!/reports/figures/paired/figure_5_5.png
 
+/reports/phase1-summary/*
+!/reports/phase1-summary/catalog_coverage.json
+!/reports/phase1-summary/phase1_training_summary.json
 /reports/phase2-evaluation/*
 !/reports/phase2-evaluation/phase2_evaluation.json
 !/reports/phase2-evaluation/phase2_evaluation_cases.csv
@@ -41,12 +60,25 @@
 !/reports/phase3-ablation/phase3_baseline_results.json
 !/reports/phase3-ablation/phase3_baseline_summary.csv
 !/reports/phase3-ablation/phase3_frozen_cases.jsonl
+/reports/phase3-sol/*
+!/reports/phase3-sol/phase3_baseline_results.json
+/reports/phase3-sol-ablation/*
+!/reports/phase3-sol-ablation/phase3_baseline_results.json
 /reports/phase4/*
 !/reports/phase4/phase4_annotation.xlsx
 !/reports/phase4/phase4_annotation_completed.csv
 !/reports/phase4/phase4_annotation_completed.xlsx
 !/reports/phase4/phase4_annotation_analysis.json
 !/reports/phase4/phase4_annotation_summary.csv
+/reports/phase4-sol/*
+!/reports/phase4-sol/Annotation_Sol_scored.csv
+!/reports/phase4-sol/Annotation_400_Sol_scored.xlsx
+!/reports/phase4-sol/annotation_analysis.json
+!/reports/phase4-sol/annotation_summary.csv
+!/reports/phase4-sol/Claim_audit.csv
+!/reports/phase4-sol/comparison.csv
+!/reports/phase4-sol/paired_ids.csv
+!/reports/phase4-sol/summary.json
 
 # Local editor and workspace state.
 /ecommerce.code-workspace

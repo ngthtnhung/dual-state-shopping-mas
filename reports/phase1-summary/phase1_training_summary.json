@@ -1,0 +1,67 @@
+{
+  "base_model": "sentence-transformers/paraphrase-mpnet-base-v2",
+  "labels": [
+    "positive",
+    "negative",
+    "neutral",
+    "conflict"
+  ],
+  "source_train_examples": 2358,
+  "labeled_source_train_examples": 2358,
+  "source_train_examples_excluded_missing_text_or_span": 0,
+  "train_examples": 1870,
+  "validation_examples": 488,
+  "validation_split": "5-fold stratified group split by source sentence text",
+  "seed": 42,
+  "unlabeled_source_test_examples_excluded": 654,
+  "validation_metrics": {
+    "accuracy": 0.7807377049180327,
+    "macro_f1": 0.6402927220965033,
+    "per_class": {
+      "positive": {
+        "precision": 0.885,
+        "recall": 0.8894472361809045,
+        "f1-score": 0.8872180451127819,
+        "support": 199.0
+      },
+      "negative": {
+        "precision": 0.815028901734104,
+        "recall": 0.7966101694915254,
+        "f1-score": 0.8057142857142857,
+        "support": 177.0
+      },
+      "neutral": {
+        "precision": 0.5825242718446602,
+        "recall": 0.5825242718446602,
+        "f1-score": 0.5825242718446602,
+        "support": 103.0
+      },
+      "conflict": {
+        "precision": 0.25,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.2857142857142857,
+        "support": 9.0
+      },
+      "accuracy": 0.7807377049180327,
+      "macro avg": {
+        "precision": 0.633138293394691,
+        "recall": 0.6504787527126058,
+        "f1-score": 0.6402927220965033,
+        "support": 488.0
+      },
+      "weighted avg": {
+        "precision": 0.7840678598502796,
+        "recall": 0.7807377049180327,
+        "f1-score": 0.7822525576235672,
+        "support": 488.0
+      }
+    }
+  },
+  "model_dir": "models\\setfit-absa-laptops",
+  "source_train_label_counts": {
+    "neutral": 460,
+    "positive": 987,
+    "negative": 866,
+    "conflict": 45
+  }
+}
