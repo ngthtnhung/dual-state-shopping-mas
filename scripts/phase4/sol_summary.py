@@ -8,7 +8,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
 root = Path('outputs/sol-study')
-original = json.loads(Path('reports/phase3/phase3_baseline_results.json').read_bytes())
+original = json.loads(Path('results/phase3/phase3_baseline_results.json').read_bytes())
 new = json.loads((root/'complete.json').read_bytes())
 names = original['baselines']
 systems = names + [n for n in dict.fromkeys(r['baseline'] for r in new['results']) if n not in names]

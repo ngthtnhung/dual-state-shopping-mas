@@ -559,12 +559,12 @@ def main() -> None:
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path("reports/phase3/phase3_baseline_results.json"),
+        default=Path("results/phase3/phase3_baseline_results.json"),
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("reports/phase4/phase4_annotation.xlsx"),
+        default=Path("results/phase4/phase4_annotation.xlsx"),
     )
     args = parser.parse_args()
     row_count = create_annotation_workbook(args.input, args.output)

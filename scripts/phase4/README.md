@@ -4,9 +4,9 @@ Run these commands from the repository root. Use CPython 3.12.12 on Windows x64 
 
 ## Generate the figures from the completed annotations
 
-With the dependencies and input files below in place, run `python -m scripts.phase4.generate_charts --recompute` from the repository root. This verifies the label CSV and ablation JSON against the manifest, rebuilds the analysis JSON and summary CSV, and writes the following figures to `reports/figures/`. No language model calls are needed.
+With the dependencies and input files below in place, run `python -m scripts.phase4.generate_charts --recompute` from the repository root. This verifies the label CSV and ablation JSON against the manifest, rebuilds the analysis JSON and summary CSV, and writes the following figures to `results/figures/`. No language model calls are needed.
 
-The unified cross-model summary (`Llama 3` + `GPT-6.2 Sol`) and all finalized artifacts are consolidated under [`reports/`](../../reports/) — see [`reports/combined_results.json`](../../reports/combined_results.json), [`reports/combined_summary.csv`](../../reports/combined_summary.csv), and [`reports/combined_ablation.csv`](../../reports/combined_ablation.csv).
+The unified cross-model summary (`Llama 3` + `GPT-6.2 Sol`) and all finalized artifacts are consolidated under [`results/`](../../results/) — see [`results/combined_results.json`](../../results/combined_results.json), [`results/combined_summary.csv`](../../results/combined_summary.csv), and [`results/combined_ablation.csv`](../../results/combined_ablation.csv).
 
 | Figure | Filename prefix | Question |
 |---|---|---|
@@ -23,10 +23,10 @@ The following frozen files from the original run are committed at their reposito
 
 | Artifact | Path | Use |
 |---|---|---|
-| Frozen baseline output | `reports/phase3/phase3_baseline_results.json` | Rebuild the workbook template and recover complete evidence |
-| Matched ablation output | `reports/phase3-ablation/phase3_baseline_results.json` | Reproduce routing and cost figures |
-| Completed labels | `reports/phase4/phase4_annotation_completed.csv` | Recompute Phase 4 statistics |
-| Completed workbook | `reports/phase4/phase4_annotation_completed.xlsx` | Read the rubric, formulas, and annotation notes |
+| Frozen baseline output | `results/phase3/phase3_baseline_results.json` | Rebuild the workbook template and recover complete evidence |
+| Matched ablation output | `results/phase3-ablation/phase3_baseline_results.json` | Reproduce routing and cost figures |
+| Completed labels | `results/phase4/phase4_annotation_completed.csv` | Recompute Phase 4 statistics |
+| Completed workbook | `results/phase4/phase4_annotation_completed.xlsx` | Read the rubric, formulas, and annotation notes |
 
 ```powershell
 Get-Content scripts/phase4/inputs.sha256 | ForEach-Object {
@@ -50,8 +50,8 @@ Run analysis and plotting against the saved inputs. The commands write to `outpu
 
 ```powershell
 $out = 'outputs/phase4-reproduced'
-& $phase4Python -m scripts.phase4.analyze_annotations --input reports/phase4/phase4_annotation_completed.csv --output-json "$out/phase4_annotation_analysis.json" --output-csv "$out/phase4_annotation_summary.csv"
-& $phase4Python -m scripts.phase4.generate_charts --phase4-analysis "$out/phase4_annotation_analysis.json" --ablation-results reports/phase3-ablation/phase3_baseline_results.json --output-dir "$out/figures"
+& $phase4Python -m scripts.phase4.analyze_annotations --input results/phase4/phase4_annotation_completed.csv --output-json "$out/phase4_annotation_analysis.json" --output-csv "$out/phase4_annotation_summary.csv"
+& $phase4Python -m scripts.phase4.generate_charts --phase4-analysis "$out/phase4_annotation_analysis.json" --ablation-results results/phase3-ablation/phase3_baseline_results.json --output-dir "$out/figures"
 ```
 
 Expect 400 labels, 80 rows per system, 100 rows per stratum, and six figures in PNG and PDF. Use the new analysis JSON and summary CSV when citing this label snapshot. The default analysis checks the input digest against `inputs.sha256` and requires a label for each response. When supplying a separate export for exploration, use a different input and output path. The analysis distinguishes structural violations from review flags that require human interpretation.
@@ -59,7 +59,7 @@ Expect 400 labels, 80 rows per system, 100 rows per stratum, and six figures in 
 To rebuild a blank workbook with the rubric, use a separate output path. For independent labeling, export only the **Annotation** sheet as UTF-8 CSV, with the cached EGP values and all headers. Keep the original workbook to retain formulas and notes. Inspect the Phase 3 JSON when Excel truncates evidence in column R.
 
 ```powershell
-& $phase4Python -m scripts.phase4.prepare_annotation_workbook --input reports/phase3/phase3_baseline_results.json --output "$out/phase4_annotation_template.xlsx"
+& $phase4Python -m scripts.phase4.prepare_annotation_workbook --input results/phase3/phase3_baseline_results.json --output "$out/phase4_annotation_template.xlsx"
 ```
 
 ## Rerun model generation

@@ -48,21 +48,21 @@ This repository implements a 4-phase experimental framework:
 
 ## Key Experimental Results
 
-All results below match the finalized graduation project report and are consolidated into a single unified output under [`reports/`](./reports/):
+All results below match the finalized graduation project report and are consolidated into a single unified output under [`results/`](./results/):
 
-- **Unified single-file outputs (Llama 3 + GPT-6.2 Sol):** [`reports/combined_results.json`](./reports/combined_results.json) (all phases, ablation, cross-model comparison, paired tests, citation audit, and candidate IDs), [`reports/combined_summary.csv`](./reports/combined_summary.csv) (40 rows: 5 systems × 4 strata × 2 models), and [`reports/combined_ablation.csv`](./reports/combined_ablation.csv) (8 rows: 4 ablation variants × 2 models). Regenerate with `python -m scripts.phase4.build_combined_results`.
+- **Unified single-file outputs (Llama 3 + GPT-6.2 Sol):** [`results/combined_results.json`](./results/combined_results.json) (all phases, ablation, cross-model comparison, paired tests, citation audit, and candidate IDs), [`results/combined_summary.csv`](./results/combined_summary.csv) (40 rows: 5 systems × 4 strata × 2 models), and [`results/combined_ablation.csv`](./results/combined_ablation.csv) (8 rows: 4 ablation variants × 2 models). Regenerate with `python -m scripts.phase4.build_combined_results`.
 
-### 1. Phase 1 Component Validation (`reports/phase1-summary/`)
+### 1. Phase 1 Component Validation (`results/phase1-summary/`)
 
-- **Catalog & Review Linkage** ([`catalog_coverage.json`](./reports/phase1-summary/catalog_coverage.json)): **32,945** unique laptop `parent_asin` listings (filtered from 1,610,012 Amazon Electronics metadata records) linked to **464,185** reviews (from 43,886,944 records), with **0** missing `parent_asin` or variant `asin` keys. Attribute mention coverage across listings: RAM **99.31%** (32,719), Display **98.96%** (32,604), Weight/Portability **94.46%** (31,119), Battery **78.83%** (25,969).
+- **Catalog & Review Linkage** ([`catalog_coverage.json`](./results/phase1-summary/catalog_coverage.json)): **32,945** unique laptop `parent_asin` listings (filtered from 1,610,012 Amazon Electronics metadata records) linked to **464,185** reviews (from 43,886,944 records), with **0** missing `parent_asin` or variant `asin` keys. Attribute mention coverage across listings: RAM **99.31%** (32,719), Display **98.96%** (32,604), Weight/Portability **94.46%** (31,119), Battery **78.83%** (25,969).
 - **VACOS_NLQ v2 Queries**: **1,695** processed laptop queries (**1,426** with vague spans; 23 uncategorized spans retained as `UNKNOWN`).
-- **SetFit ABSA** ([`phase1_training_summary.json`](./reports/phase1-summary/phase1_training_summary.json)): `paraphrase-mpnet-base-v2` trained on **1,870** pairs and evaluated on **488** held-out SemEval-2014 laptop validation pairs (5-fold `StratifiedGroupKFold` by sentence, seed 42): **78.07% accuracy** (381/488), **0.640 macro-F1** (weighted-F1 **0.782**). Per-class F1: Positive **0.887** (n=199), Negative **0.806** (n=177), Neutral **0.583** (n=103), Conflict **0.286** (n=9).
+- **SetFit ABSA** ([`phase1_training_summary.json`](./results/phase1-summary/phase1_training_summary.json)): `paraphrase-mpnet-base-v2` trained on **1,870** pairs and evaluated on **488** held-out SemEval-2014 laptop validation pairs (5-fold `StratifiedGroupKFold` by sentence, seed 42): **78.07% accuracy** (381/488), **0.640 macro-F1** (weighted-F1 **0.782**). Per-class F1: Positive **0.887** (n=199), Negative **0.806** (n=177), Neutral **0.583** (n=103), Conflict **0.286** (n=9).
 
-### 2. Phase 2 Calibration & Routing Validation (`reports/phase2-evaluation/`)
+### 2. Phase 2 Calibration & Routing Validation (`results/phase2-evaluation/`)
 
 Grid calibration over 80 calibration queries selected **`(U_Q >= 0.5, Comp_meta >= 0.5, H_norm >= 0.3)`** maximizing precision-weighted `F0.5` (**0.9009**; precision 0.9756, recall 0.6897, F1 0.8081, calibration Probe Waste 2.44%). On **104** held-out scenario runs (`S1`: 27, `S2`: 25, `S3`: 27, `S4`: 25), the policy achieved **100% / 100% / 100% / 100%** routing compliance with **0.00%** routing Probe Waste, **52/52** planned Spec/Review dispatches, and **1.962 s** mean routing latency (p50 1.744 s, p95 3.613 s; FTS5 index build 33.448 s separate).
 
-### 3. Five-System Benchmark: Llama 3 vs. GPT-6.2 Sol (`reports/phase3*`, `reports/phase4*`)
+### 3. Five-System Benchmark: Llama 3 vs. GPT-6.2 Sol (`results/phase3*`, `results/phase4*`)
 
 Five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20 per stratum, 50 distinct query IDs) under two model configurations: **Llama 3** (`llama3:latest` via local Ollama) and **GPT-6.2 Sol** (via OpenAI API), yielding **400 annotated records per configuration**:
 
@@ -76,14 +76,14 @@ Five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20
 
 *\*CSR uses **33** parser-extracted explicit-constraint rows for Llama 3 and **60** direct-read explicit-request rows for GPT-6.2 Sol. Llama 3 tool calls: B1 0, B2 113, B3 320, B4 124, Proposed **80** (−75% vs. B3). Configurations also differed in retrieval, masking, and prompt instructions, so higher EGP on Sol cannot be attributed to the model alone.*
 
-![Response Quality by System (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_3.png)
+![Response Quality by System (Llama 3 vs. GPT-6.2 Sol)](./results/figures/paired/figure_5_3.png)
 
-![Mean Computational Cost per Scenario (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_4.png)
+![Mean Computational Cost per Scenario (Llama 3 vs. GPT-6.2 Sol)](./results/figures/paired/figure_5_4.png)
 
-![Grounding Precision and Unsupported Claims by Stratum (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_5.png)
+![Grounding Precision and Unsupported Claims by Stratum (Llama 3 vs. GPT-6.2 Sol)](./results/figures/paired/figure_5_5.png)
 
 - **Paired Tests (Llama 3, exact McNemar with Holm adjustment across `m = 32` contrasts):** Only `Proposed vs. B1` on `S4` recommendation coverage remained significant after Holm correction (**20.0% vs. 100.0%**, 0 vs. 16 discordant pairs, exact `p = 0.000031`, Holm **`p = 0.000977`**). No adjusted `UCR` contrast reached the 5% level.
-- **Paired Cross-Model Coverage** ([`reports/combined_results.json`](./reports/combined_results.json), [`reports/phase4/comparison.csv`](./reports/phase4/comparison.csv)): The proposed system named a laptop in both configurations in 22 scenarios, only with Llama 3 in 19, only with Sol in 14, and in neither in 25.
+- **Paired Cross-Model Coverage** ([`results/combined_results.json`](./results/combined_results.json), [`results/phase4/comparison.csv`](./results/phase4/comparison.csv)): The proposed system named a laptop in both configurations in 22 scenarios, only with Llama 3 in 19, only with Sol in 14, and in neither in 25.
 
 ### 4. Matched Ablation Study (80 scenarios, seed 42)
 
@@ -96,15 +96,15 @@ Five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20
 
 Removing the catalog gate triggered **20/20** unhelpful clarification questions in `S4`. Removing early exit raised specialist calls by **50%** (`80 → 120` on Llama 3, `82 → 120` on Sol) and missed every `S1` route. Removing review analysis and conflict checks preserved routing accuracy but eliminated `S3` disclosures (**4 → 0** on Llama 3; **5 → 0** on Sol).
 
-![Routing by Stratum and Decisions in S4 across Ablations](./reports/figures/paired/figure_5_1.png)
+![Routing by Stratum and Decisions in S4 across Ablations](./results/figures/paired/figure_5_1.png)
 
-![Resource Use Across Ablation Configurations](./reports/figures/paired/figure_5_2.png)
+![Resource Use Across Ablation Configurations](./results/figures/paired/figure_5_2.png)
 
-### 5. Query-Aware Citation Window & Paired Candidate IDs (`reports/citation-study/`, `reports/phase4/`)
+### 5. Query-Aware Citation Window & Paired Candidate IDs (`results/citation-study/`, `results/phase4/`)
 
-Prioritizing requested attributes in the citation window ([`audit.json`](./reports/citation-study/audit.json)) increased attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)** in `S1`, and from **3.7% (`5/135`)** to **63.0% (`85/135`)** in `S3`. Among scenarios where both configurations issued a `RECOMMEND` action ([`paired_ids.csv`](./reports/phase4/paired_ids.csv)), matched candidate IDs rose from **4/44 → 44/44** (B2), **4/71 → 71/71** (B3), **1/25 → 25/25** (B4), and **0/35 → 35/35** (Dual State).
+Prioritizing requested attributes in the citation window ([`audit.json`](./results/citation-study/audit.json)) increased attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)** in `S1`, and from **3.7% (`5/135`)** to **63.0% (`85/135`)** in `S3`. Among scenarios where both configurations issued a `RECOMMEND` action ([`paired_ids.csv`](./results/phase4/paired_ids.csv)), matched candidate IDs rose from **4/44 → 44/44** (B2), **4/71 → 71/71** (B3), **1/25 → 25/25** (B4), and **0/35 → 35/35** (Dual State).
 
-![Share of paired recommendation actions containing a matching candidate identifier](./reports/figures/paired/paired_ids.png)
+![Share of paired recommendation actions containing a matching candidate identifier](./results/figures/paired/paired_ids.png)
 
 *The figure uses only scenarios with a recommendation action in both configurations. Coverage in the table above also counts identifiable model names and follow-up answers.*
 
@@ -120,7 +120,7 @@ An interactive full-stack showcase web application (**FastAPI** backend in `back
 
 ## System Architecture
 
-![Dual-Conditioned Adaptive MAS Architecture](./reports/figures/fig0_dual_state_architecture.png)
+![Dual-Conditioned Adaptive MAS Architecture](./results/figures/fig0_dual_state_architecture.png)
 
 ### Execution Loop & Routing Gates
 
@@ -162,7 +162,7 @@ dual-state-shopping-mas/
 ├── requirements.txt                               # Python dependencies for pipeline, training, and tests
 ├── requirements-windows-cpu.constraints.txt       # Verified Windows x64 CPU dependency constraints
 ├── .gitignore                                     # Excludes datasets, weights, local outputs, and report work files
-├── reports/                                       # All finalized experimental results (Llama 3 + GPT-6.2 Sol)
+├── results/                                       # All finalized experimental results (Llama 3 + GPT-6.2 Sol)
 │   ├── combined_results.json                      # Unified single-file summary (Phases 1-4, ablation, cross-model)
 │   ├── combined_summary.csv                       # Unified 40-row summary table (5 systems × 4 strata × 2 models)
 │   ├── combined_ablation.csv                      # Unified 8-row ablation table (4 variants × 2 models)
@@ -357,7 +357,7 @@ python -m scripts.phase4.sol_summary
 python -m scripts.phase4.sol_plot
 ```
 
-The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from the committed completed CSV exports, run `python -m scripts.phase4.compare_models` (reads `reports/phase4/phase4_annotation_completed.csv` and `reports/phase4/phase4_sol_scored.csv`). To rebuild the unified single-file outputs (`reports/combined_results.json`, `reports/combined_summary.csv`, `reports/combined_ablation.csv`), run `python -m scripts.phase4.build_combined_results`. To regenerate the five paired thesis figures (Figures 5.1–5.5) offline into `reports/figures/paired/`, run `python -m scripts.phase4.paired_charts`.
+The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from the committed completed CSV exports, run `python -m scripts.phase4.compare_models` (reads `results/phase4/phase4_annotation_completed.csv` and `results/phase4/phase4_sol_scored.csv`). To rebuild the unified single-file outputs (`results/combined_results.json`, `results/combined_summary.csv`, `results/combined_ablation.csv`), run `python -m scripts.phase4.build_combined_results`. To regenerate the five paired thesis figures (Figures 5.1–5.5) offline into `results/figures/paired/`, run `python -m scripts.phase4.paired_charts`.
 
 See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
@@ -369,7 +369,7 @@ With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, 
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
-All finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the unified summary outputs (`reports/combined_results.json`, `reports/combined_summary.csv`, `reports/combined_ablation.csv`), the citation-window audit, and all paired report figures (Figures 5.1–5.5 and `paired_ids.png`) are consolidated under [`reports/`](./reports/). Raw datasets and trained model weights remain external.
+All finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the unified summary outputs (`results/combined_results.json`, `results/combined_summary.csv`, `results/combined_ablation.csv`), the citation-window audit, and all paired report figures (Figures 5.1–5.5 and `paired_ids.png`) are consolidated under [`results/`](./results/). Raw datasets and trained model weights remain external.
 
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell
@@ -379,7 +379,7 @@ All finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the 
 
 2. **Analyze completed response annotations and run paired statistical tests**:
    ```powershell
-   python -m scripts.phase4.analyze_annotations --input reports/phase4/phase4_annotation_completed.csv --output-json outputs/phase4-reproduced/phase4_annotation_analysis.json --output-csv outputs/phase4-reproduced/phase4_annotation_summary.csv
+   python -m scripts.phase4.analyze_annotations --input results/phase4/phase4_annotation_completed.csv --output-json outputs/phase4-reproduced/phase4_annotation_analysis.json --output-csv outputs/phase4-reproduced/phase4_annotation_summary.csv
    ```
    Performs structural QA validation and computes paired per-stratum exact McNemar tests with Holm-Bonferroni correction.
 

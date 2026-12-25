@@ -116,15 +116,15 @@ def group(records, systems, cases):
 
 def generate(output_dir, sol_dir=None):
     if sol_dir is None:
-        sol_csv = Path("reports/phase4/phase4_sol_scored.csv")
-        sol_main_json = Path("reports/phase3/phase3_sol_results.json")
-        sol_ablation_json = Path("reports/phase3-ablation/phase3_sol_results.json")
+        sol_csv = Path("results/phase4/phase4_sol_scored.csv")
+        sol_main_json = Path("results/phase3/phase3_sol_results.json")
+        sol_ablation_json = Path("results/phase3-ablation/phase3_sol_results.json")
     else:
         sol_csv = sol_dir / "review/Annotation_Sol_scored.csv"
         sol_main_json = sol_dir / "main/phase3_baseline_results.json"
         sol_ablation_json = sol_dir / "ablation/phase3_baseline_results.json"
     paths = [
-        Path("reports/phase4/phase4_annotation_completed.csv"),
+        Path("results/phase4/phase4_annotation_completed.csv"),
         sol_csv,
     ]
     scores = [read_scores(f) for f in paths]
@@ -146,12 +146,12 @@ def generate(output_dir, sol_dir=None):
 
     main_runs = [
         load(p, SYSTEMS)
-        for p in [Path("reports/phase3/phase3_baseline_results.json"), sol_main_json]
+        for p in [Path("results/phase3/phase3_baseline_results.json"), sol_main_json]
     ]
     variants = [
         load(p, VARIANTS)
         for p in [
-            Path("reports/phase3-ablation/phase3_baseline_results.json"),
+            Path("results/phase3-ablation/phase3_baseline_results.json"),
             sol_ablation_json,
         ]
     ]
@@ -305,7 +305,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sol-dir", type=Path, default=None)
     parser.add_argument(
-        "--output-dir", type=Path, default=Path("reports/figures/paired")
+        "--output-dir", type=Path, default=Path("results/figures/paired")
     )
     args = parser.parse_args()
     generate(args.output_dir, args.sol_dir)

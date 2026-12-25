@@ -7,7 +7,7 @@ from scripts.phase2.catalog_profiler import CatalogProfiler
 from scripts.phase3 import benchmark as b
 
 ROOT = Path("outputs/sol-study")
-OLD = Path("reports/phase3/phase3_baseline_results.json")
+OLD = Path("results/phase3/phase3_baseline_results.json")
 
 
 def prepare():

@@ -674,7 +674,7 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("reports/figures"),
+        default=Path("results/figures"),
     )
     args = parser.parse_args()
     paths = generate_diagram(args.output_dir)

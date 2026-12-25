@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .compare_models import compare, read_scores
 
-REPORTS = Path("reports")
+RESULTS = Path("results")
 SYSTEMS = [
     "B1_single_llm",
     "B2_single_agent_retrieval",
@@ -154,22 +154,22 @@ def _summarize_paired_ids(path: Path) -> dict:
 
 
 def build() -> None:
-    p1_cov = _load_json(REPORTS / "phase1-summary/catalog_coverage.json")
-    p1_absa = _load_json(REPORTS / "phase1-summary/phase1_training_summary.json")
-    p2 = _load_json(REPORTS / "phase2-evaluation/phase2_evaluation.json")
-    citation = _load_json(REPORTS / "citation-study/audit.json")
+    p1_cov = _load_json(RESULTS / "phase1-summary/catalog_coverage.json")
+    p1_absa = _load_json(RESULTS / "phase1-summary/phase1_training_summary.json")
+    p2 = _load_json(RESULTS / "phase2-evaluation/phase2_evaluation.json")
+    citation = _load_json(RESULTS / "citation-study/audit.json")
 
-    p3_llama = _summarize_phase3(REPORTS / "phase3/phase3_baseline_results.json", SYSTEMS)
-    p3_sol = _summarize_phase3(REPORTS / "phase3/phase3_sol_results.json", SYSTEMS)
-    ab_llama = _summarize_phase3(REPORTS / "phase3-ablation/phase3_baseline_results.json", ABLATORS)
-    ab_sol = _summarize_phase3(REPORTS / "phase3-ablation/phase3_sol_results.json", ABLATORS)
+    p3_llama = _summarize_phase3(RESULTS / "phase3/phase3_baseline_results.json", SYSTEMS)
+    p3_sol = _summarize_phase3(RESULTS / "phase3/phase3_sol_results.json", SYSTEMS)
+    ab_llama = _summarize_phase3(RESULTS / "phase3-ablation/phase3_baseline_results.json", ABLATORS)
+    ab_sol = _summarize_phase3(RESULTS / "phase3-ablation/phase3_sol_results.json", ABLATORS)
 
     comparison = compare(
-        read_scores(REPORTS / "phase4/phase4_annotation_completed.csv"),
-        read_scores(REPORTS / "phase4/phase4_sol_scored.csv"),
+        read_scores(RESULTS / "phase4/phase4_annotation_completed.csv"),
+        read_scores(RESULTS / "phase4/phase4_sol_scored.csv"),
     )
 
-    p4_llama_analysis = _load_json(REPORTS / "phase4/phase4_annotation_analysis.json")
+    p4_llama_analysis = _load_json(RESULTS / "phase4/phase4_annotation_analysis.json")
     paired_tests = [
         t
         for t in p4_llama_analysis.get("paired_tests", [])
@@ -224,20 +224,20 @@ def build() -> None:
         "phase4_cross_model_quality": comparison,
         "phase4_significant_paired_tests_llama3": paired_tests,
         "citation_window_audit": citation,
-        "paired_candidate_ids": _summarize_paired_ids(REPORTS / "phase4/paired_ids.csv"),
+        "paired_candidate_ids": _summarize_paired_ids(RESULTS / "phase4/paired_ids.csv"),
     }
 
-    out_json = REPORTS / "combined_results.json"
+    out_json = RESULTS / "combined_results.json"
     out_json.write_text(json.dumps(combined, indent=2), encoding="utf-8")
     n_sum = _build_combined_summary_csv(
-        REPORTS / "phase4/phase4_annotation_summary.csv",
-        REPORTS / "phase4/phase4_sol_summary.csv",
-        REPORTS / "combined_summary.csv",
+        RESULTS / "phase4/phase4_annotation_summary.csv",
+        RESULTS / "phase4/phase4_sol_summary.csv",
+        RESULTS / "combined_summary.csv",
     )
-    n_ab = _build_combined_ablation_csv(ab_llama, ab_sol, REPORTS / "combined_ablation.csv")
+    n_ab = _build_combined_ablation_csv(ab_llama, ab_sol, RESULTS / "combined_ablation.csv")
     print(f"Wrote {out_json} ({out_json.stat().st_size:,} bytes)")
-    print(f"Wrote reports/combined_summary.csv ({n_sum} rows)")
-    print(f"Wrote reports/combined_ablation.csv ({n_ab} rows)")
+    print(f"Wrote results/combined_summary.csv ({n_sum} rows)")
+    print(f"Wrote results/combined_ablation.csv ({n_ab} rows)")
 
 
 if __name__ == "__main__":

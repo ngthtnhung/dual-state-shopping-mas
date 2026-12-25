@@ -434,7 +434,7 @@ def _write_summary_csv(path: Path, summary: dict[str, Any]) -> None:
         )
 
 
-DEFAULT_INPUT = Path("reports/phase4/phase4_annotation_completed.csv")
+DEFAULT_INPUT = Path("results/phase4/phase4_annotation_completed.csv")
 
 
 def verify_snapshot(path: Path, key: str = DEFAULT_INPUT.as_posix()) -> None:
@@ -474,12 +474,12 @@ def main() -> None:
     parser.add_argument(
         "--output-json",
         type=Path,
-        default=Path("reports/phase4/phase4_annotation_analysis.json"),
+        default=Path("results/phase4/phase4_annotation_analysis.json"),
     )
     parser.add_argument(
         "--output-csv",
         type=Path,
-        default=Path("reports/phase4/phase4_annotation_summary.csv"),
+        default=Path("results/phase4/phase4_annotation_summary.csv"),
     )
     args = parser.parse_args()
     if args.input.resolve() == DEFAULT_INPUT.resolve():

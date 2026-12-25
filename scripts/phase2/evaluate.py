@@ -634,7 +634,7 @@ def main() -> None:
     parser.add_argument("--sample-size", type=int, default=160)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--top-k", type=int, default=40)
-    parser.add_argument("--output-dir", type=Path, default=Path("reports/phase2-evaluation"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/phase2-evaluation"))
     parser.add_argument("--with-review-model", action="store_true")
     parser.add_argument("--review-scan-limit", type=int, default=5000)
     parser.add_argument("--uncertainty-grid", nargs="+", type=float, default=DEFAULT_UNCERTAINTY_GRID)

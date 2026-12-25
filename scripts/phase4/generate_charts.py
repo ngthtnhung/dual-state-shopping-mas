@@ -250,9 +250,9 @@ def _paired(a, folder):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render the complete Phase 4 evaluation.")
-    parser.add_argument("--phase4-analysis", type=Path, default=Path("reports/phase4/phase4_annotation_analysis.json"))
-    parser.add_argument("--ablation-results", type=Path, default=Path("reports/phase3-ablation/phase3_baseline_results.json"))
-    parser.add_argument("--output-dir", type=Path, default=Path("reports/figures"))
+    parser.add_argument("--phase4-analysis", type=Path, default=Path("results/phase4/phase4_annotation_analysis.json"))
+    parser.add_argument("--ablation-results", type=Path, default=Path("results/phase3-ablation/phase3_baseline_results.json"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/figures"))
     parser.add_argument("--recompute", action="store_true",
                         help="Verify the frozen inputs and refresh the analysis from the canonical CSV first.")
     args = parser.parse_args()
@@ -261,7 +261,7 @@ def main() -> None:
         from scripts.phase4.analyze_annotations import DEFAULT_INPUT, verify_snapshot, write_analysis
 
         verify_snapshot(DEFAULT_INPUT)
-        verify_snapshot(args.ablation_results, "reports/phase3-ablation/phase3_baseline_results.json")
+        verify_snapshot(args.ablation_results, "results/phase3-ablation/phase3_baseline_results.json")
         analysis = write_analysis(DEFAULT_INPUT, args.phase4_analysis,
                                   args.phase4_analysis.with_name("phase4_annotation_summary.csv"))
     else:
