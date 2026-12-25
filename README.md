@@ -48,7 +48,9 @@ This repository implements a 4-phase experimental framework:
 
 ## Key Experimental Results
 
-All results below match the finalized graduation project report and are derived from the committed artifacts under [`reports/`](./reports/) and [`docs/`](./docs/).
+All results below match the finalized graduation project report and are consolidated into a single unified output under [`reports/`](./reports/):
+
+- **Unified single-file outputs (Llama 3 + GPT-6.2 Sol):** [`reports/combined_results.json`](./reports/combined_results.json) (all phases, ablation, cross-model comparison, paired tests, citation audit, and candidate IDs), [`reports/combined_summary.csv`](./reports/combined_summary.csv) (40 rows: 5 systems × 4 strata × 2 models), and [`reports/combined_ablation.csv`](./reports/combined_ablation.csv) (8 rows: 4 ablation variants × 2 models). Regenerate with `python -m scripts.phase4.build_combined_results`.
 
 ### 1. Phase 1 Component Validation (`reports/phase1-summary/`)
 
@@ -81,7 +83,7 @@ Five systems were evaluated on the same **80 frozen scenarios** (`S1`–`S4`, 20
 ![Grounding Precision and Unsupported Claims by Stratum (Llama 3 vs. GPT-6.2 Sol)](./reports/figures/paired/figure_5_5.png)
 
 - **Paired Tests (Llama 3, exact McNemar with Holm adjustment across `m = 32` contrasts):** Only `Proposed vs. B1` on `S4` recommendation coverage remained significant after Holm correction (**20.0% vs. 100.0%**, 0 vs. 16 discordant pairs, exact `p = 0.000031`, Holm **`p = 0.000977`**). No adjusted `UCR` contrast reached the 5% level.
-- **Paired Cross-Model Coverage** ([`docs/model_comparison.json`](./docs/model_comparison.json), [`reports/phase4-sol/comparison.csv`](./reports/phase4-sol/comparison.csv)): The proposed system named a laptop in both configurations in 22 scenarios, only with Llama 3 in 19, only with Sol in 14, and in neither in 25.
+- **Paired Cross-Model Coverage** ([`reports/combined_results.json`](./reports/combined_results.json), [`reports/phase4/comparison.csv`](./reports/phase4/comparison.csv)): The proposed system named a laptop in both configurations in 22 scenarios, only with Llama 3 in 19, only with Sol in 14, and in neither in 25.
 
 ### 4. Matched Ablation Study (80 scenarios, seed 42)
 
@@ -98,11 +100,11 @@ Removing the catalog gate triggered **20/20** unhelpful clarification questions 
 
 ![Resource Use Across Ablation Configurations](./reports/figures/paired/figure_5_2.png)
 
-### 5. Query-Aware Citation Window & Paired Candidate IDs (`reports/citation-study/`, `reports/phase4-sol/`)
+### 5. Query-Aware Citation Window & Paired Candidate IDs (`reports/citation-study/`, `reports/phase4/`)
 
-Prioritizing requested attributes in the citation window ([`audit.json`](./reports/citation-study/audit.json)) increased attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)** in `S1`, and from **3.7% (`5/135`)** to **63.0% (`85/135`)** in `S3`. Among scenarios where both configurations issued a `RECOMMEND` action ([`paired_ids.csv`](./reports/phase4-sol/paired_ids.csv)), matched candidate IDs rose from **4/44 → 44/44** (B2), **4/71 → 71/71** (B3), **1/25 → 25/25** (B4), and **0/35 → 35/35** (Dual State).
+Prioritizing requested attributes in the citation window ([`audit.json`](./reports/citation-study/audit.json)) increased attribute-evidence coverage from **38.7% (`89/230`)** to **81.7% (`188/230`)** in `S1`, and from **3.7% (`5/135`)** to **63.0% (`85/135`)** in `S3`. Among scenarios where both configurations issued a `RECOMMEND` action ([`paired_ids.csv`](./reports/phase4/paired_ids.csv)), matched candidate IDs rose from **4/44 → 44/44** (B2), **4/71 → 71/71** (B3), **1/25 → 25/25** (B4), and **0/35 → 35/35** (Dual State).
 
-![Share of paired recommendation actions containing a matching candidate identifier](docs/figures/paired_ids.png)
+![Share of paired recommendation actions containing a matching candidate identifier](./reports/figures/paired/paired_ids.png)
 
 *The figure uses only scenarios with a recommendation action in both configurations. Coverage in the table above also counts identifiable model names and follow-up answers.*
 
@@ -118,7 +120,7 @@ An interactive full-stack showcase web application (**FastAPI** backend in `back
 
 ## System Architecture
 
-![Dual-Conditioned Adaptive MAS Architecture](./docs/figures/fig0_dual_state_architecture.png)
+![Dual-Conditioned Adaptive MAS Architecture](./reports/figures/fig0_dual_state_architecture.png)
 
 ### Execution Loop & Routing Gates
 
@@ -160,22 +162,19 @@ dual-state-shopping-mas/
 ├── requirements.txt                               # Python dependencies for pipeline, training, and tests
 ├── requirements-windows-cpu.constraints.txt       # Verified Windows x64 CPU dependency constraints
 ├── .gitignore                                     # Excludes datasets, weights, local outputs, and report work files
-├── reports/                                       # Finalized experimental results matching the thesis report
+├── reports/                                       # All finalized experimental results (Llama 3 + GPT-6.2 Sol)
+│   ├── combined_results.json                      # Unified single-file summary (Phases 1-4, ablation, cross-model)
+│   ├── combined_summary.csv                       # Unified 40-row summary table (5 systems × 4 strata × 2 models)
+│   ├── combined_ablation.csv                      # Unified 8-row ablation table (4 variants × 2 models)
 │   ├── phase1-summary/                            # Catalog coverage & SetFit ABSA validation summaries (JSON)
 │   ├── phase2-evaluation/                         # Calibration grid & 104-run S1-S4 routing evaluation
-│   ├── phase3/                                    # Llama 3 5-system benchmark (400 records)
-│   ├── phase3-ablation/                           # Llama 3 matched ablation (320 records)
-│   ├── phase3-sol/                                # GPT-6.2 Sol 5-system benchmark (400 records)
-│   ├── phase3-sol-ablation/                       # GPT-6.2 Sol matched ablation (320 records)
-│   ├── phase4/                                    # Llama 3 completed annotations, workbook & McNemar analysis
-│   ├── phase4-sol/                                # GPT-6.2 Sol finalized review scores, claim audit & paired CSVs
+│   ├── phase3/                                    # 5-system benchmark results (Llama 3 + phase3_sol_results.json)
+│   ├── phase3-ablation/                           # Matched ablation results (Llama 3 + phase3_sol_results.json)
+│   ├── phase4/                                    # Completed annotations, workbooks, McNemar & Sol claim audit
 │   ├── citation-study/                            # Query-aware citation window coverage audit (S1 & S3)
-│   └── figures/                                   # Architecture diagram, Llama-3 figures & paired/ (Figures 5.1-5.5)
+│   └── figures/                                   # Architecture diagram (fig0), Llama-3 charts (fig1-6) & paired/ (5.1-5.6)
 ├── docs/                                          # Technical documentation & OpenAPI specification
 │   ├── openapi.json                               # Synced FastAPI OpenAPI 3.1 schema (10 endpoints)
-│   ├── model_comparison.json                      # Cross-model aggregate comparison summary (Llama 3 vs. Sol)
-│   ├── figures/                                   # Synced README architecture & paired ID figures
-│   ├── phase4-results/                            # Published Phase 4 aggregate analysis & figures
 │   ├── web-app-architecture.html                  # Interactive system & web architecture overview
 │   ├── WEB_APP_GUIDE.md                           # Web application setup & runtime guide
 │   └── phase1-artifacts.sha256                    # SHA-256 manifest for Phase 1 artifacts & model weights
@@ -221,6 +220,7 @@ dual-state-shopping-mas/
 │       ├── analyze_annotations.py                 # Annotation QA validator & paired exact McNemar tests
 │       ├── generate_charts.py                     # Publication figure generator (PNG/PDF)
 │       ├── generate_architecture_diagram.py       # System architecture diagram generator
+│       ├── build_combined_results.py              # Builds unified combined_results.json & combined CSVs
 │       ├── compare_models.py                      # Cross-model paired score validator & aggregator
 │       ├── paired_charts.py                       # Paired Llama 3 vs. GPT-6.2 Sol figure generator (Figures 5.1-5.5)
 │       └── sol_plot.py / sol_summary.py           # Sol postprocessing & paired ID chart generator
@@ -357,7 +357,7 @@ python -m scripts.phase4.sol_summary
 python -m scripts.phase4.sol_plot
 ```
 
-The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from the committed completed CSV exports, run `python -m scripts.phase4.compare_models` (reads `reports/phase4/phase4_annotation_completed.csv` and `reports/phase4-sol/Annotation_Sol_scored.csv`). To regenerate the five paired thesis figures (Figures 5.1–5.5) offline into `reports/figures/paired/`, run `python -m scripts.phase4.paired_charts`. Both scripts verify the scenario pairing and claim counts before writing output.
+The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from the committed completed CSV exports, run `python -m scripts.phase4.compare_models` (reads `reports/phase4/phase4_annotation_completed.csv` and `reports/phase4/phase4_sol_scored.csv`). To rebuild the unified single-file outputs (`reports/combined_results.json`, `reports/combined_summary.csv`, `reports/combined_ablation.csv`), run `python -m scripts.phase4.build_combined_results`. To regenerate the five paired thesis figures (Figures 5.1–5.5) offline into `reports/figures/paired/`, run `python -m scripts.phase4.paired_charts`.
 
 See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
@@ -369,7 +369,7 @@ With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, 
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
-The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from the frozen Llama 3 inputs. Finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the citation-window audit, and all paired report figures (Figures 5.1–5.5) are tracked under [`reports/`](./reports/); raw datasets and trained model weights remain external.
+All finalized Phase 1–4 results for both **Llama 3** and **GPT-6.2 Sol**, the unified summary outputs (`reports/combined_results.json`, `reports/combined_summary.csv`, `reports/combined_ablation.csv`), the citation-window audit, and all paired report figures (Figures 5.1–5.5 and `paired_ids.png`) are consolidated under [`reports/`](./reports/). Raw datasets and trained model weights remain external.
 
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell

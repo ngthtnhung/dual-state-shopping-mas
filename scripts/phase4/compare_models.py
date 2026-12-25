@@ -54,7 +54,7 @@ def compare(left, right):
 
 
 if __name__ == "__main__":
-    sol_csv = Path("reports/phase4-sol/Annotation_Sol_scored.csv")
+    sol_csv = Path("reports/phase4/phase4_sol_scored.csv")
     if not sol_csv.exists():
         sol_csv = Path("outputs/sol-study/review/Annotation_Sol_scored.csv")
     comparison = compare(

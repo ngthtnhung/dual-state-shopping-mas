@@ -6,7 +6,7 @@ Run these commands from the repository root. Use CPython 3.12.12 on Windows x64 
 
 With the dependencies and input files below in place, run `python -m scripts.phase4.generate_charts --recompute` from the repository root. This verifies the label CSV and ablation JSON against the manifest, rebuilds the analysis JSON and summary CSV, and writes the following figures to `reports/figures/`. No language model calls are needed.
 
-The verified aggregate analysis, summary CSV, and figures are published in [`docs/phase4-results/`](../../docs/phase4-results/README.md). Full benchmark and annotation snapshots remain separate from Git.
+The unified cross-model summary (`Llama 3` + `GPT-6.2 Sol`) and all finalized artifacts are consolidated under [`reports/`](../../reports/) — see [`reports/combined_results.json`](../../reports/combined_results.json), [`reports/combined_summary.csv`](../../reports/combined_summary.csv), and [`reports/combined_ablation.csv`](../../reports/combined_ablation.csv).
 
 | Figure | Filename prefix | Question |
 |---|---|---|

@@ -1,0 +1,772 @@
+{
+  "schema_version": 1,
+  "models": [
+    "llama3:latest (Ollama)",
+    "gpt-6.2-sol (OpenAI API)"
+  ],
+  "note": "Llama 3 and GPT-6.2 Sol ran on the same 80 scenarios (S1-S4, 20/stratum, seed 42). The two configurations also differed in retrieval, masking, citation instructions, and CSR denominators (33 parsed constraints for Llama 3 vs. 60 direct-read requests for Sol), so claim-grounding differences cannot be attributed to the model alone.",
+  "phase1": {
+    "catalog_coverage": {
+      "selection_rule": "An exact category path component equal to Laptop, Laptops, or Laptop Computers (case-insensitive).",
+      "coverage_method": "Keyword evidence in title, features, description, or details; this is metadata text coverage, not verified value extraction.",
+      "metadata_records_read": 1610012,
+      "unique_laptop_parent_asins": 32945,
+      "catalog_rows_written": 32945,
+      "metadata_records_missing_parent_asin": 0,
+      "reviews_read": 43886944,
+      "reviews_linked_by_parent_asin": 464185,
+      "reviews_missing_parent_asin": 0,
+      "linked_reviews_missing_asin": 0,
+      "catalog_coverage": {
+        "display": {
+          "products_with_signal": 32604,
+          "product_count": 32945,
+          "coverage_percent": 98.96
+        },
+        "ram": {
+          "products_with_signal": 32719,
+          "product_count": 32945,
+          "coverage_percent": 99.31
+        },
+        "battery": {
+          "products_with_signal": 25969,
+          "product_count": 32945,
+          "coverage_percent": 78.83
+        },
+        "weight_portability": {
+          "products_with_signal": 31119,
+          "product_count": 32945,
+          "coverage_percent": 94.46
+        }
+      },
+      "outputs": {
+        "catalog": "dataset\\processed\\amazon-laptops\\laptops_catalog.jsonl",
+        "parent_asins": "dataset\\processed\\amazon-laptops\\laptop_parent_asins.txt",
+        "reviews": "dataset\\processed\\amazon-laptops\\laptops_reviews.jsonl.gz"
+      }
+    },
+    "setfit_absa": {
+      "base_model": "sentence-transformers/paraphrase-mpnet-base-v2",
+      "train_examples": 1870,
+      "validation_examples": 488,
+      "seed": 42,
+      "accuracy": 0.7807,
+      "macro_f1": 0.6403,
+      "weighted_f1": 0.7823,
+      "per_class": {
+        "positive": {
+          "precision": 0.885,
+          "recall": 0.8894,
+          "f1": 0.8872,
+          "support": 199
+        },
+        "negative": {
+          "precision": 0.815,
+          "recall": 0.7966,
+          "f1": 0.8057,
+          "support": 177
+        },
+        "neutral": {
+          "precision": 0.5825,
+          "recall": 0.5825,
+          "f1": 0.5825,
+          "support": 103
+        },
+        "conflict": {
+          "precision": 0.25,
+          "recall": 0.3333,
+          "f1": 0.2857,
+          "support": 9
+        }
+      }
+    }
+  },
+  "phase2": {
+    "chosen_thresholds": {
+      "ambiguity_threshold": 0.5,
+      "minimum_clarification_coverage": 0.5,
+      "minimum_catalog_entropy": 0.3
+    },
+    "calibration_metrics": {
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    "evaluation_scenario_runs": 104,
+    "strata_counts": {
+      "S1": 27,
+      "S2": 25,
+      "S3": 27,
+      "S4": 25
+    },
+    "catalog_index_build_seconds": 33.447718
+  },
+  "phase3_main": {
+    "llama3": {
+      "model": "llama3:latest",
+      "seed": 42,
+      "case_count": 80,
+      "systems": {
+        "B1_single_llm": {
+          "cases": 80,
+          "routing_correct": null,
+          "routing_accuracy": null,
+          "routing_by_stratum": {
+            "S1": null,
+            "S2": null,
+            "S3": null,
+            "S4": null
+          },
+          "agent_calls_total": 0,
+          "tool_calls_total": 0,
+          "generation_calls_total": 80,
+          "prompt_tokens_total": 13756,
+          "output_tokens_total": 26711,
+          "mean_tokens_per_case": 505.84,
+          "mean_latency_seconds": 9.0083,
+          "actions": {
+            "RECOMMEND": 0,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 0
+          }
+        },
+        "B2_single_agent_retrieval": {
+          "cases": 80,
+          "routing_correct": 37,
+          "routing_accuracy": 0.4625,
+          "routing_by_stratum": {
+            "S1": 0.85,
+            "S2": 0.0,
+            "S3": 0.3,
+            "S4": 0.7
+          },
+          "agent_calls_total": 33,
+          "tool_calls_total": 113,
+          "generation_calls_total": 160,
+          "prompt_tokens_total": 183234,
+          "output_tokens_total": 16999,
+          "mean_tokens_per_case": 2502.91,
+          "mean_latency_seconds": 9.7918,
+          "actions": {
+            "RECOMMEND": 51,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 29
+          }
+        },
+        "B3_fixed_sequential_mas": {
+          "cases": 80,
+          "routing_correct": 24,
+          "routing_accuracy": 0.3,
+          "routing_by_stratum": {
+            "S1": 0.0,
+            "S2": 0.0,
+            "S3": 1.0,
+            "S4": 0.2
+          },
+          "agent_calls_total": 160,
+          "tool_calls_total": 320,
+          "generation_calls_total": 80,
+          "prompt_tokens_total": 168206,
+          "output_tokens_total": 14076,
+          "mean_tokens_per_case": 2278.53,
+          "mean_latency_seconds": 6.6218,
+          "actions": {
+            "RECOMMEND": 72,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 8
+          }
+        },
+        "B4_query_adaptive_mas": {
+          "cases": 80,
+          "routing_correct": 38,
+          "routing_accuracy": 0.475,
+          "routing_by_stratum": {
+            "S1": 0.4,
+            "S2": 1.0,
+            "S3": 0.5,
+            "S4": 0.0
+          },
+          "agent_calls_total": 44,
+          "tool_calls_total": 124,
+          "generation_calls_total": 105,
+          "prompt_tokens_total": 123742,
+          "output_tokens_total": 18363,
+          "mean_tokens_per_case": 1776.31,
+          "mean_latency_seconds": 7.8038,
+          "actions": {
+            "RECOMMEND": 26,
+            "ASK_CLARIFICATION": 40,
+            "ABSTAIN_DISCLOSE": 14
+          }
+        },
+        "Ours_dual_conditioned_mas": {
+          "cases": 80,
+          "routing_correct": 80,
+          "routing_accuracy": 1.0,
+          "routing_by_stratum": {
+            "S1": 1.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 80,
+          "tool_calls_total": 80,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 143156,
+          "output_tokens_total": 16833,
+          "mean_tokens_per_case": 1999.86,
+          "mean_latency_seconds": 7.2578,
+          "actions": {
+            "RECOMMEND": 36,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 24
+          }
+        }
+      }
+    },
+    "gpt_6_2_sol": {
+      "model": "gpt-6.2-sol",
+      "seed": 42,
+      "case_count": 80,
+      "systems": {
+        "B1_single_llm": {
+          "cases": 80,
+          "routing_correct": null,
+          "routing_accuracy": null,
+          "routing_by_stratum": {
+            "S1": null,
+            "S2": null,
+            "S3": null,
+            "S4": null
+          },
+          "agent_calls_total": 0,
+          "tool_calls_total": 0,
+          "generation_calls_total": 80,
+          "prompt_tokens_total": 19768,
+          "output_tokens_total": 4806,
+          "mean_tokens_per_case": 307.18,
+          "mean_latency_seconds": 2.3032,
+          "actions": {
+            "RECOMMEND": 0,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 0
+          }
+        },
+        "B2_single_agent_retrieval": {
+          "cases": 80,
+          "routing_correct": 32,
+          "routing_accuracy": 0.4,
+          "routing_by_stratum": {
+            "S1": 0.8,
+            "S2": 0.0,
+            "S3": 0.2,
+            "S4": 0.6
+          },
+          "agent_calls_total": 34,
+          "tool_calls_total": 114,
+          "generation_calls_total": 160,
+          "prompt_tokens_total": 56027,
+          "output_tokens_total": 6766,
+          "mean_tokens_per_case": 784.91,
+          "mean_latency_seconds": 3.8391,
+          "actions": {
+            "RECOMMEND": 51,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 29
+          }
+        },
+        "B3_fixed_sequential_mas": {
+          "cases": 80,
+          "routing_correct": 24,
+          "routing_accuracy": 0.3,
+          "routing_by_stratum": {
+            "S1": 0.0,
+            "S2": 0.0,
+            "S3": 1.0,
+            "S4": 0.2
+          },
+          "agent_calls_total": 160,
+          "tool_calls_total": 320,
+          "generation_calls_total": 80,
+          "prompt_tokens_total": 61190,
+          "output_tokens_total": 6514,
+          "mean_tokens_per_case": 846.3,
+          "mean_latency_seconds": 2.3179,
+          "actions": {
+            "RECOMMEND": 71,
+            "ASK_CLARIFICATION": 0,
+            "ABSTAIN_DISCLOSE": 9
+          }
+        },
+        "B4_query_adaptive_mas": {
+          "cases": 80,
+          "routing_correct": 38,
+          "routing_accuracy": 0.475,
+          "routing_by_stratum": {
+            "S1": 0.4,
+            "S2": 1.0,
+            "S3": 0.5,
+            "S4": 0.0
+          },
+          "agent_calls_total": 44,
+          "tool_calls_total": 124,
+          "generation_calls_total": 105,
+          "prompt_tokens_total": 42470,
+          "output_tokens_total": 4746,
+          "mean_tokens_per_case": 590.2,
+          "mean_latency_seconds": 2.5462,
+          "actions": {
+            "RECOMMEND": 25,
+            "ASK_CLARIFICATION": 40,
+            "ABSTAIN_DISCLOSE": 15
+          }
+        },
+        "Ours_dual_conditioned_mas": {
+          "cases": 80,
+          "routing_correct": 79,
+          "routing_accuracy": 0.9875,
+          "routing_by_stratum": {
+            "S1": 0.95,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 82,
+          "tool_calls_total": 82,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 43813,
+          "output_tokens_total": 5065,
+          "mean_tokens_per_case": 610.98,
+          "mean_latency_seconds": 2.3563,
+          "actions": {
+            "RECOMMEND": 35,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 25
+          }
+        }
+      }
+    }
+  },
+  "phase3_ablation": {
+    "llama3": {
+      "model": "llama3:latest",
+      "seed": 42,
+      "case_count": 80,
+      "systems": {
+        "Ours_dual_conditioned_mas": {
+          "cases": 80,
+          "routing_correct": 80,
+          "routing_accuracy": 1.0,
+          "routing_by_stratum": {
+            "S1": 1.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 80,
+          "tool_calls_total": 80,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 143156,
+          "output_tokens_total": 17513,
+          "mean_tokens_per_case": 2008.36,
+          "mean_latency_seconds": 5.4617,
+          "actions": {
+            "RECOMMEND": 36,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 24
+          }
+        },
+        "Ours_wo_catalog_gate": {
+          "cases": 80,
+          "routing_correct": 60,
+          "routing_accuracy": 0.75,
+          "routing_by_stratum": {
+            "S1": 1.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 0.0
+          },
+          "agent_calls_total": 40,
+          "tool_calls_total": 40,
+          "generation_calls_total": 105,
+          "prompt_tokens_total": 121716,
+          "output_tokens_total": 19852,
+          "mean_tokens_per_case": 1769.6,
+          "mean_latency_seconds": 5.1037,
+          "actions": {
+            "RECOMMEND": 36,
+            "ASK_CLARIFICATION": 40,
+            "ABSTAIN_DISCLOSE": 4
+          }
+        },
+        "Ours_wo_early_exit": {
+          "cases": 80,
+          "routing_correct": 60,
+          "routing_accuracy": 0.75,
+          "routing_by_stratum": {
+            "S1": 0.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 120,
+          "tool_calls_total": 120,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 143156,
+          "output_tokens_total": 17219,
+          "mean_tokens_per_case": 2004.69,
+          "mean_latency_seconds": 4.6611,
+          "actions": {
+            "RECOMMEND": 34,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 26
+          }
+        },
+        "Ours_wo_review_conflict": {
+          "cases": 80,
+          "routing_correct": 80,
+          "routing_accuracy": 1.0,
+          "routing_by_stratum": {
+            "S1": 1.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 40,
+          "tool_calls_total": 40,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 144383,
+          "output_tokens_total": 17360,
+          "mean_tokens_per_case": 2021.79,
+          "mean_latency_seconds": 4.7756,
+          "actions": {
+            "RECOMMEND": 35,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 20
+          }
+        }
+      }
+    },
+    "gpt_6_2_sol": {
+      "model": "gpt-6.2-sol",
+      "seed": 42,
+      "case_count": 80,
+      "systems": {
+        "Ours_dual_conditioned_mas": {
+          "cases": 80,
+          "routing_correct": 79,
+          "routing_accuracy": 0.9875,
+          "routing_by_stratum": {
+            "S1": 0.95,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 82,
+          "tool_calls_total": 82,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 43813,
+          "output_tokens_total": 5065,
+          "mean_tokens_per_case": 610.98,
+          "mean_latency_seconds": 2.3563,
+          "actions": {
+            "RECOMMEND": 35,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 25
+          }
+        },
+        "Ours_wo_catalog_gate": {
+          "cases": 80,
+          "routing_correct": 59,
+          "routing_accuracy": 0.7375,
+          "routing_by_stratum": {
+            "S1": 0.95,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 0.0
+          },
+          "agent_calls_total": 42,
+          "tool_calls_total": 42,
+          "generation_calls_total": 105,
+          "prompt_tokens_total": 47309,
+          "output_tokens_total": 5174,
+          "mean_tokens_per_case": 656.04,
+          "mean_latency_seconds": 2.6093,
+          "actions": {
+            "RECOMMEND": 35,
+            "ASK_CLARIFICATION": 40,
+            "ABSTAIN_DISCLOSE": 5
+          }
+        },
+        "Ours_wo_early_exit": {
+          "cases": 80,
+          "routing_correct": 60,
+          "routing_accuracy": 0.75,
+          "routing_by_stratum": {
+            "S1": 0.0,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 120,
+          "tool_calls_total": 120,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 44803,
+          "output_tokens_total": 5101,
+          "mean_tokens_per_case": 623.8,
+          "mean_latency_seconds": 2.3684,
+          "actions": {
+            "RECOMMEND": 35,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 25
+          }
+        },
+        "Ours_wo_review_conflict": {
+          "cases": 80,
+          "routing_correct": 79,
+          "routing_accuracy": 0.9875,
+          "routing_by_stratum": {
+            "S1": 0.95,
+            "S2": 1.0,
+            "S3": 1.0,
+            "S4": 1.0
+          },
+          "agent_calls_total": 41,
+          "tool_calls_total": 41,
+          "generation_calls_total": 91,
+          "prompt_tokens_total": 42228,
+          "output_tokens_total": 5030,
+          "mean_tokens_per_case": 590.73,
+          "mean_latency_seconds": 2.3714,
+          "actions": {
+            "RECOMMEND": 33,
+            "ASK_CLARIFICATION": 20,
+            "ABSTAIN_DISCLOSE": 20
+          }
+        }
+      }
+    }
+  },
+  "phase4_cross_model_quality": {
+    "B1_single_llm": {
+      "Llama 3": {
+        "responses": 80,
+        "named": 75,
+        "unsupported_responses": 80,
+        "claims": 1241,
+        "supported": 0,
+        "egp_micro": 0.0
+      },
+      "GPT-6.2 Sol": {
+        "responses": 80,
+        "named": 0,
+        "unsupported_responses": 2,
+        "claims": 4,
+        "supported": 0,
+        "egp_micro": 0.0
+      },
+      "coverage": {
+        "both": 0,
+        "llama_only": 75,
+        "sol_only": 0,
+        "neither": 5
+      }
+    },
+    "B2_single_agent_retrieval": {
+      "Llama 3": {
+        "responses": 80,
+        "named": 41,
+        "unsupported_responses": 51,
+        "claims": 988,
+        "supported": 846,
+        "egp_micro": 0.856275
+      },
+      "GPT-6.2 Sol": {
+        "responses": 80,
+        "named": 51,
+        "unsupported_responses": 3,
+        "claims": 200,
+        "supported": 197,
+        "egp_micro": 0.985
+      },
+      "coverage": {
+        "both": 30,
+        "llama_only": 11,
+        "sol_only": 21,
+        "neither": 18
+      }
+    },
+    "B3_fixed_sequential_mas": {
+      "Llama 3": {
+        "responses": 80,
+        "named": 42,
+        "unsupported_responses": 52,
+        "claims": 904,
+        "supported": 752,
+        "egp_micro": 0.831858
+      },
+      "GPT-6.2 Sol": {
+        "responses": 80,
+        "named": 71,
+        "unsupported_responses": 5,
+        "claims": 259,
+        "supported": 253,
+        "egp_micro": 0.976834
+      },
+      "coverage": {
+        "both": 35,
+        "llama_only": 7,
+        "sol_only": 36,
+        "neither": 2
+      }
+    },
+    "B4_query_adaptive_mas": {
+      "Llama 3": {
+        "responses": 80,
+        "named": 43,
+        "unsupported_responses": 50,
+        "claims": 840,
+        "supported": 402,
+        "egp_micro": 0.478571
+      },
+      "GPT-6.2 Sol": {
+        "responses": 80,
+        "named": 26,
+        "unsupported_responses": 1,
+        "claims": 96,
+        "supported": 95,
+        "egp_micro": 0.989583
+      },
+      "coverage": {
+        "both": 11,
+        "llama_only": 32,
+        "sol_only": 15,
+        "neither": 22
+      }
+    },
+    "Ours_dual_conditioned_mas": {
+      "Llama 3": {
+        "responses": 80,
+        "named": 41,
+        "unsupported_responses": 54,
+        "claims": 941,
+        "supported": 644,
+        "egp_micro": 0.684378
+      },
+      "GPT-6.2 Sol": {
+        "responses": 80,
+        "named": 36,
+        "unsupported_responses": 2,
+        "claims": 125,
+        "supported": 123,
+        "egp_micro": 0.984
+      },
+      "coverage": {
+        "both": 22,
+        "llama_only": 19,
+        "sol_only": 14,
+        "neither": 25
+      }
+    }
+  },
+  "phase4_significant_paired_tests_llama3": [
+    {
+      "baseline": "B1_single_llm",
+      "stratum": "S4",
+      "metric": "recommendation_coverage",
+      "paired_n": 20,
+      "ours_rate": 0.2,
+      "baseline_rate": 1,
+      "ours_1_baseline_0": 0,
+      "ours_0_baseline_1": 16,
+      "exact_mcnemar_p": 3.0517578125e-05,
+      "holm_adjusted_p": 0.0009765625
+    }
+  ],
+  "citation_window_audit": {
+    "sha256": "cd1bf405c4f682c18c62733f52746ebf8bd1e1f42b72f5ba509340a94b7779e8",
+    "S1": {
+      "queries": 20,
+      "pairs": 230,
+      "first": 89,
+      "targeted": 188,
+      "all_fields": 192,
+      "lost": 0,
+      "by_attribute": {
+        "first": {
+          "display": 73,
+          "ram": 11,
+          "storage": 5
+        },
+        "targeted": {
+          "display": 73,
+          "performance": 32,
+          "ram": 40,
+          "storage": 35,
+          "weight_portability": 4,
+          "battery": 4
+        },
+        "all_fields": {
+          "display": 73,
+          "performance": 36,
+          "ram": 40,
+          "storage": 35,
+          "weight_portability": 4,
+          "battery": 4
+        }
+      }
+    },
+    "S3": {
+      "queries": 16,
+      "pairs": 135,
+      "first": 5,
+      "targeted": 85,
+      "all_fields": 85,
+      "lost": 0,
+      "by_attribute": {
+        "first": {
+          "ram": 1,
+          "storage": 4
+        },
+        "targeted": {
+          "display": 48,
+          "ram": 19,
+          "storage": 5,
+          "battery": 4,
+          "performance": 9
+        },
+        "all_fields": {
+          "display": 48,
+          "ram": 19,
+          "storage": 5,
+          "battery": 4,
+          "performance": 9
+        }
+      }
+    }
+  },
+  "paired_candidate_ids": {
+    "B2_single_agent_retrieval": {
+      "matched_recommend_cases": 44,
+      "llama3_id_hits": 4,
+      "sol_id_hits": 44
+    },
+    "B3_fixed_sequential_mas": {
+      "matched_recommend_cases": 71,
+      "llama3_id_hits": 4,
+      "sol_id_hits": 71
+    },
+    "B4_query_adaptive_mas": {
+      "matched_recommend_cases": 25,
+      "llama3_id_hits": 1,
+      "sol_id_hits": 25
+    },
+    "Ours_dual_conditioned_mas": {
+      "matched_recommend_cases": 35,
+      "llama3_id_hits": 0,
+      "sol_id_hits": 35
+    }
+  }
+}

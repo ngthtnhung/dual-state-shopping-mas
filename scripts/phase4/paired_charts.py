@@ -116,13 +116,13 @@ def group(records, systems, cases):
 
 def generate(output_dir, sol_dir=None):
     if sol_dir is None:
-        sol_csv = Path("reports/phase4-sol/Annotation_Sol_scored.csv")
-        sol_main = Path("reports/phase3-sol")
-        sol_ablation = Path("reports/phase3-sol-ablation")
+        sol_csv = Path("reports/phase4/phase4_sol_scored.csv")
+        sol_main_json = Path("reports/phase3/phase3_sol_results.json")
+        sol_ablation_json = Path("reports/phase3-ablation/phase3_sol_results.json")
     else:
         sol_csv = sol_dir / "review/Annotation_Sol_scored.csv"
-        sol_main = sol_dir / "main"
-        sol_ablation = sol_dir / "ablation"
+        sol_main_json = sol_dir / "main/phase3_baseline_results.json"
+        sol_ablation_json = sol_dir / "ablation/phase3_baseline_results.json"
     paths = [
         Path("reports/phase4/phase4_annotation_completed.csv"),
         sol_csv,
@@ -140,16 +140,20 @@ def generate(output_dir, sol_dir=None):
             [fn([r for r in a if r["System"] == b]) for a in labels] for b in SYSTEMS
         ]
 
-    def load(folder, systems):
-        records = json.loads((folder / "phase3_baseline_results.json").read_bytes())[
-            "results"
-        ]
+    def load(json_path, systems):
+        records = json.loads(json_path.read_bytes())["results"]
         return group(records, systems, cases)
 
-    main_runs = [load(f, SYSTEMS) for f in [Path("reports/phase3"), sol_main]]
+    main_runs = [
+        load(p, SYSTEMS)
+        for p in [Path("reports/phase3/phase3_baseline_results.json"), sol_main_json]
+    ]
     variants = [
-        load(f, VARIANTS)
-        for f in [Path("reports/phase3-ablation"), sol_ablation]
+        load(p, VARIANTS)
+        for p in [
+            Path("reports/phase3-ablation/phase3_baseline_results.json"),
+            sol_ablation_json,
+        ]
     ]
 
     def data(ab, fn):
