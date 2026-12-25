@@ -1,0 +1,9 @@
+model,configuration,cases,routing_correct,routing_accuracy,s1_accuracy,s2_accuracy,s3_accuracy,s4_accuracy,agent_calls_total,generation_calls_total,mean_tokens_per_case,mean_latency_seconds,recommend_count,clarify_count,abstain_count
+llama3,Ours_dual_conditioned_mas,80,80,1.0,1.0,1.0,1.0,1.0,80,91,2008.36,5.4617,36,20,24
+llama3,Ours_wo_catalog_gate,80,60,0.75,1.0,1.0,1.0,0.0,40,105,1769.6,5.1037,36,40,4
+llama3,Ours_wo_early_exit,80,60,0.75,0.0,1.0,1.0,1.0,120,91,2004.69,4.6611,34,20,26
+llama3,Ours_wo_review_conflict,80,80,1.0,1.0,1.0,1.0,1.0,40,91,2021.79,4.7756,35,20,20
+gpt-6.2-sol,Ours_dual_conditioned_mas,80,79,0.9875,0.95,1.0,1.0,1.0,82,91,610.98,2.3563,35,20,25
+gpt-6.2-sol,Ours_wo_catalog_gate,80,59,0.7375,0.95,1.0,1.0,0.0,42,105,656.04,2.6093,35,40,5
+gpt-6.2-sol,Ours_wo_early_exit,80,60,0.75,0.0,1.0,1.0,1.0,120,91,623.8,2.3684,35,20,25
+gpt-6.2-sol,Ours_wo_review_conflict,80,79,0.9875,0.95,1.0,1.0,1.0,41,91,590.73,2.3714,33,20,20

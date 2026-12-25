@@ -3,9 +3,6 @@
 /models/
 /checkpoints/
 /reports/*
-!/reports/combined_results.json
-!/reports/combined_summary.csv
-!/reports/combined_ablation.csv
 !/reports/citation-study/
 !/reports/figures/
 !/reports/phase1-summary/
@@ -19,6 +16,9 @@
 *.csv
 
 # Keep only finalized research report artifacts; ignore report work files.
+!/reports/combined_results.json
+!/reports/combined_summary.csv
+!/reports/combined_ablation.csv
 /reports/citation-study/*
 !/reports/citation-study/audit.csv
 !/reports/citation-study/audit.json
