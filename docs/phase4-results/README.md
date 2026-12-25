@@ -18,4 +18,4 @@ These files are derived from the frozen Phase 3 and Phase 4 snapshots described 
 | 5.5 — Matched ablation cost | [PNG](./fig5_matched_ablation_cost.png) | [PDF](./fig5_matched_ablation_cost.pdf) |
 | Supplement — Paired tests | [PNG](./fig6_paired_tests.png) | [PDF](./fig6_paired_tests.pdf) |
 
-The full benchmark snapshots, completed annotation files, workbook, and input bundle remain outside Git as documented in the reproduction guide; share those separately subject to the source data terms.
+The full benchmark snapshots, completed annotations, and workbook are committed under [`reports/`](../../reports/). Raw source datasets and trained model weights remain external as documented in the reproduction guide.

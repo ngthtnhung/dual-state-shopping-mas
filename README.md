@@ -122,7 +122,7 @@ dual-state-shopping-mas/
 ├── README.md                                      # Main project documentation & architecture guide
 ├── requirements.txt                               # Python dependencies for pipeline, training, and tests
 ├── requirements-windows-cpu.constraints.txt       # Verified Windows x64 CPU dependency constraints
-├── .gitignore                                     # Excludes datasets, weights, reports, and annotation files
+├── .gitignore                                     # Excludes datasets, weights, local outputs, and report work files
 ├── docs/                                          # Technical documentation & OpenAPI specification
 │   ├── openapi.json                               # Synced FastAPI OpenAPI 3.1 schema (10 endpoints)
 │   ├── web-app-architecture.html                  # Interactive system & web architecture overview
@@ -304,7 +304,7 @@ python -m scripts.phase4.sol_summary
 python -m scripts.phase4.sol_plot
 ```
 
-The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from completed CSV exports, run `python -m scripts.phase4.compare_models`. It reads `reports/phase4/phase4_annotation_completed.csv` and `outputs/sol-study/review/Annotation_Sol_scored.csv`. These local files are excluded from Git. The script checks the pairing and claim counts before printing the comparison. A fresh clone contains the aggregate results only.
+The paired figure is written to `outputs/sol-study/paired_ids.png`. To calculate the aggregate scores from completed CSV exports, run `python -m scripts.phase4.compare_models`. It reads the committed `reports/phase4/phase4_annotation_completed.csv` and the local `outputs/sol-study/review/Annotation_Sol_scored.csv`, which remains excluded from Git. The script checks the pairing and claim counts before printing the comparison.
 
 See the [matched ablation and provider commands](./scripts/phase4/README.md#rerun-model-generation) for the four-system matched ablation run.
 
@@ -316,7 +316,7 @@ With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, 
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
-The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from those frozen inputs. Full benchmark and annotation snapshots remain outside Git.
+The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from the frozen inputs. Finalized Phase 2/3/4 reports and completed annotations are tracked under `reports/`; raw datasets and trained model weights remain external.
 
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell

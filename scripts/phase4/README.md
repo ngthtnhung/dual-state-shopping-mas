@@ -19,7 +19,7 @@ The verified aggregate analysis, summary CSV, and figures are published in [`doc
 
 ## Reproduce the saved evaluation
 
-Place the following files from the original run at their repository-relative paths. They are kept with the research artifacts outside Git. Supply the bundle separately when sharing the code, subject to the source data terms. The checksums identify the exact snapshots.
+The following frozen files from the original run are committed at their repository-relative paths. The checksums identify the exact snapshots used for reproduction. Raw source datasets and trained model weights remain external.
 
 | Artifact | Path | Use |
 |---|---|---|

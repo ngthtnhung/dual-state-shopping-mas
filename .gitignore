@@ -1,12 +1,52 @@
-# Downloaded datasets, processed data, trained weights, checkpoints, reports, and annotation outputs.
+# Downloaded datasets, processed data, trained weights, checkpoints, and local outputs.
 /dataset/
 /models/
 /checkpoints/
-/reports/
+/reports/*
+!/reports/figures/
+!/reports/phase2-evaluation/
+!/reports/phase3/
+!/reports/phase3-ablation/
+!/reports/phase4/
 /outputs/
 /research_report.md
 *.xlsx
 *.csv
+
+# Keep only finalized research report artifacts; ignore report work files.
+/reports/figures/*
+!/reports/figures/fig0_dual_state_architecture.pdf
+!/reports/figures/fig0_dual_state_architecture.png
+!/reports/figures/fig1_phase4_quality_metrics.pdf
+!/reports/figures/fig1_phase4_quality_metrics.png
+!/reports/figures/fig2_phase4_efficiency.pdf
+!/reports/figures/fig2_phase4_efficiency.png
+!/reports/figures/fig3_phase4_stratum_heatmap.pdf
+!/reports/figures/fig3_phase4_stratum_heatmap.png
+!/reports/figures/fig4_matched_ablation_routing.pdf
+!/reports/figures/fig4_matched_ablation_routing.png
+!/reports/figures/fig5_matched_ablation_cost.pdf
+!/reports/figures/fig5_matched_ablation_cost.png
+!/reports/figures/fig6_paired_tests.pdf
+!/reports/figures/fig6_paired_tests.png
+
+/reports/phase2-evaluation/*
+!/reports/phase2-evaluation/phase2_evaluation.json
+!/reports/phase2-evaluation/phase2_evaluation_cases.csv
+/reports/phase3/*
+!/reports/phase3/phase3_baseline_results.json
+!/reports/phase3/phase3_baseline_summary.csv
+!/reports/phase3/phase3_frozen_cases.jsonl
+/reports/phase3-ablation/*
+!/reports/phase3-ablation/phase3_baseline_results.json
+!/reports/phase3-ablation/phase3_baseline_summary.csv
+!/reports/phase3-ablation/phase3_frozen_cases.jsonl
+/reports/phase4/*
+!/reports/phase4/phase4_annotation.xlsx
+!/reports/phase4/phase4_annotation_completed.csv
+!/reports/phase4/phase4_annotation_completed.xlsx
+!/reports/phase4/phase4_annotation_analysis.json
+!/reports/phase4/phase4_annotation_summary.csv
 
 # Local editor and workspace state.
 /ecommerce.code-workspace

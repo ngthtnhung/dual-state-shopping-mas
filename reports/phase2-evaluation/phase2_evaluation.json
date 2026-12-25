@@ -1,0 +1,4059 @@
+{
+  "dataset": "dataset\\processed\\vacos_laptops_bio.jsonl",
+  "catalog": "dataset\\processed\\amazon-laptops\\laptops_catalog.jsonl",
+  "sample_size": 160,
+  "calibration_sample_size": 80,
+  "evaluation_sample_size": 80,
+  "evaluation_scenario_runs": 104,
+  "seed": 42,
+  "sample_design": "Balanced random sample from VACOS laptop queries with at least one recognized core attribute; half have attribute-linked vague spans and half do not.",
+  "evaluation_mode": "routing_only_no_model_inference",
+  "catalog_index_build_seconds": 33.447718,
+  "strata_counts": {
+    "S1": 27,
+    "S2": 25,
+    "S3": 27,
+    "S4": 25
+  },
+  "calibration_ground_truth": "A vague annotation is linked to a core attribute only when its character span is within 24 characters of that attribute's query mention. It is eligible for clarification when that attribute has nonzero metadata completeness and entropy. This is a proxy label, not human judgment.",
+  "calibration_selection": "Maximum F0.5 (precision-weighted clarification score); ties prefer lower Probe-Waste Rate, higher precision, then conservative thresholds.",
+  "calibration_evaluation_split": "Balanced 50/50 split by annotated core-attribute vagueness; thresholds are selected only on calibration queries and metrics below use held-out queries.",
+  "chosen_thresholds": {
+    "ambiguity_threshold": 0.5,
+    "minimum_clarification_coverage": 0.5,
+    "minimum_catalog_entropy": 0.3
+  },
+  "calibration_metrics": {
+    "precision": 0.9756,
+    "recall": 0.6897,
+    "f1": 0.8081,
+    "f0_5": 0.9009,
+    "probe_waste_rate": 0.0244
+  },
+  "calibration_grid": [
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.1,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.2,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.3,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.1,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.2,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.3,
+      "true_positive": 55,
+      "false_positive": 24,
+      "false_negative": 3,
+      "true_negative": 35,
+      "precision": 0.6962,
+      "recall": 0.9483,
+      "f1": 0.8029,
+      "f0_5": 0.7353,
+      "probe_waste_rate": 0.3038
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.1,
+      "true_positive": 54,
+      "false_positive": 24,
+      "false_negative": 4,
+      "true_negative": 35,
+      "precision": 0.6923,
+      "recall": 0.931,
+      "f1": 0.7941,
+      "f0_5": 0.7297,
+      "probe_waste_rate": 0.3077
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.2,
+      "true_positive": 54,
+      "false_positive": 24,
+      "false_negative": 4,
+      "true_negative": 35,
+      "precision": 0.6923,
+      "recall": 0.931,
+      "f1": 0.7941,
+      "f0_5": 0.7297,
+      "probe_waste_rate": 0.3077
+    },
+    {
+      "uncertainty_threshold": 0.3,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.3,
+      "true_positive": 54,
+      "false_positive": 24,
+      "false_negative": 4,
+      "true_negative": 35,
+      "precision": 0.6923,
+      "recall": 0.931,
+      "f1": 0.7941,
+      "f0_5": 0.7297,
+      "probe_waste_rate": 0.3077
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.1,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.2,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.3,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.1,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.2,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.3,
+      "true_positive": 40,
+      "false_positive": 1,
+      "false_negative": 18,
+      "true_negative": 58,
+      "precision": 0.9756,
+      "recall": 0.6897,
+      "f1": 0.8081,
+      "f0_5": 0.9009,
+      "probe_waste_rate": 0.0244
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.1,
+      "true_positive": 39,
+      "false_positive": 1,
+      "false_negative": 19,
+      "true_negative": 58,
+      "precision": 0.975,
+      "recall": 0.6724,
+      "f1": 0.7959,
+      "f0_5": 0.8945,
+      "probe_waste_rate": 0.025
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.2,
+      "true_positive": 39,
+      "false_positive": 1,
+      "false_negative": 19,
+      "true_negative": 58,
+      "precision": 0.975,
+      "recall": 0.6724,
+      "f1": 0.7959,
+      "f0_5": 0.8945,
+      "probe_waste_rate": 0.025
+    },
+    {
+      "uncertainty_threshold": 0.5,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.3,
+      "true_positive": 39,
+      "false_positive": 1,
+      "false_negative": 19,
+      "true_negative": 58,
+      "precision": 0.975,
+      "recall": 0.6724,
+      "f1": 0.7959,
+      "f0_5": 0.8945,
+      "probe_waste_rate": 0.025
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.1,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.2,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.25,
+      "entropy_threshold": 0.3,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.1,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.2,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.5,
+      "entropy_threshold": 0.3,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.1,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.2,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    },
+    {
+      "uncertainty_threshold": 0.7,
+      "coverage_threshold": 0.75,
+      "entropy_threshold": 0.3,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 58,
+      "true_negative": 59,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f0_5": 0.0,
+      "probe_waste_rate": 0.0
+    }
+  ],
+  "evaluation_metrics": {
+    "scenario_metrics": {
+      "S1": {
+        "count": 27,
+        "behavior_rate": 1.0,
+        "early_exit_rate": 1.0,
+        "ask_clarification_rate": 0.0,
+        "review_activation_rate": 0.0,
+        "safe_abstain_rate": 0.0
+      },
+      "S2": {
+        "count": 25,
+        "behavior_rate": 1.0,
+        "early_exit_rate": 0.0,
+        "ask_clarification_rate": 1.0,
+        "review_activation_rate": 0.0,
+        "safe_abstain_rate": 0.0
+      },
+      "S3": {
+        "count": 27,
+        "behavior_rate": 1.0,
+        "early_exit_rate": 0.0,
+        "ask_clarification_rate": 0.0,
+        "review_activation_rate": 1.0,
+        "safe_abstain_rate": 0.0
+      },
+      "S4": {
+        "count": 25,
+        "behavior_rate": 1.0,
+        "early_exit_rate": 0.0,
+        "ask_clarification_rate": 0.0,
+        "review_activation_rate": 1.0,
+        "safe_abstain_rate": 1.0
+      }
+    },
+    "overall_scenario_behavior_rate": 1.0,
+    "probe_waste_rate": 0.0,
+    "total_spec_agent_calls": 52,
+    "total_review_agent_calls": 52,
+    "total_agent_calls": 104,
+    "total_reviews_scanned": 0,
+    "external_llm_tokens": 0,
+    "review_model_input_tokens": 0,
+    "mean_latency_seconds": 1.961513,
+    "p50_latency_seconds": 1.744379,
+    "p95_latency_seconds": 3.613097,
+    "latency_includes_index_build": false
+  },
+  "limitations": [
+    "Vague spans are associated with recognized core attributes within a 24-character window; this heuristic may misattribute a vague phrase.",
+    "The held-out query set is reused in paired S3/S4 counterfactuals by masking metadata; scenario rows are not independent queries.",
+    "A query is not an independent test of model quality; this sample is for routing calibration only.",
+    "Routing-only mode counts review-agent dispatches but does not run SetFit or scan review records.",
+    "External LLM token use is zero. Review-model input tokens are reported only in real_review_absa mode.",
+    "VACOS does not provide gold product recommendations or conflict labels; S1-S4 strata are operational proxies."
+  ],
+  "cases": [
+    {
+      "query_id": 738,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "Macbook pro circa 2012 with i7 processor and 16gb RAM, and it has the original shell on it, no scratches, perfect condition.",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 1.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 6827,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.902828,
+      "route_seconds": 9.5e-05,
+      "total_seconds": 1.902923,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2418,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "\"I would plan to buy a high end spec laptop such as a sony Vaio laptop with the colour either being black or red but in a shiny gloss finish.\n\nThe laptop would have features such as a touch screen and ideally be able to swivel or pivot on it's hinges in order to enable different viewing angles. The laptop will have a high end spec CPU and graphics card in order to run applications that are high loads such as video editing software\"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.9312512286045395
+      },
+      "candidate_count": 31430,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 4.425352,
+      "route_seconds": 6.9e-05,
+      "total_seconds": 4.42542,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1362,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "Should have 1080p screen resolution, a touch screen, backlit keyboard and number pad.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8184988528545346
+      },
+      "candidate_count": 26264,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.317175,
+      "route_seconds": 4.7e-05,
+      "total_seconds": 1.317223,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 863,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would want to buy an apple laptop as a replacement. An apple laptop runs on apple's software which is very user friendly but it is way more expensive. They are typically silver with apple's logo on the front. You can buy them in different sizes and my preference with be 15 inches, meaning the screen is 15 inches wide. You can specify all the specs you want, like how much RAM and storage. There are some things with apple you can no longer specify like CD-ROM drives. I think the new one might also be lacking in USB ports.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0
+      },
+      "entropy": {
+        "display": 0.8183722074082207,
+        "ram": 0.8214850040423989
+      },
+      "candidate_count": 1084,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 6.144038,
+      "route_seconds": 0.000285,
+      "total_seconds": 6.144324,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1725,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would choose something that I can operate easily.  I need to be able to access wireless internet and download Microsoft Office products. I prefer something black, and prefer a touchscreen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8550662415313779
+      },
+      "candidate_count": 27465,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.408286,
+      "route_seconds": 5.8e-05,
+      "total_seconds": 2.408344,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1105,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I want to buy a windows laptop with a large amount of storage space on it.  I don't want it to be too large and I want to pay no more than \u00a3300 pounds for it.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9888181404948552
+      },
+      "candidate_count": 32643,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468829,
+      "route_seconds": 5.1e-05,
+      "total_seconds": 1.46888,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2030,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would like to replace my current laptop with an HP Chromebook with a touch screen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.6367133270333002
+      },
+      "candidate_count": 24474,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.017472,
+      "route_seconds": 4.4e-05,
+      "total_seconds": 1.017516,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1206,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "A slim laptop with a silver case, 1tb hard drive, 16mb ram and i7 processor.",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 1.0
+      },
+      "entropy": {
+        "ram": 0.8153562044951345
+      },
+      "candidate_count": 7293,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.882751,
+      "route_seconds": 5.8e-05,
+      "total_seconds": 1.882809,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2328,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "A 14 inch screen is fine. I don't mind buying re purposed. I quite fancy HP and it must run on Windows 10",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.16866093149667025
+      },
+      "candidate_count": 6436,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.41229,
+      "route_seconds": 4.2e-05,
+      "total_seconds": 2.412332,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1359,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "An Apple Macbook Pro - the newest version that came out this year. 13 or 15 inch screen, silver in colour. 256GB capacity",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.7752800080998893
+      },
+      "candidate_count": 943,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468608,
+      "route_seconds": 4.9e-05,
+      "total_seconds": 1.468657,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1001,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "\"I would buy another Dell Laptop as a replacement. 17\"\" inspiron\"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.7219280948873623
+      },
+      "candidate_count": 1752,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.586052,
+      "route_seconds": 4.2e-05,
+      "total_seconds": 0.586094,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1005,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would want a touch screen laptop by HP with a back lit keyboard. I would also want the laptop screen to be about 15 or 16 inches.  And i would want my laptop replacement to be in the color rose gold.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.5435644431995964
+      },
+      "candidate_count": 11406,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.428222,
+      "route_seconds": 7e-05,
+      "total_seconds": 1.428292,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 582,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "Metal thin profile laptop with an i7 or i9 processor, at least 6C/12T, 32GB 2333mhz cas 11 ram, 2 x nvme Samsung Pro 512 in raid 0,nvidia gpu 1660 ti, touch screen with 4k res. USB type c ports",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0
+      },
+      "entropy": {
+        "display": 0.7091188040111622,
+        "ram": 0.6177597175021522
+      },
+      "candidate_count": 32107,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.320798,
+      "route_seconds": 4.7e-05,
+      "total_seconds": 3.320845,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 989,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I need to have a touchscreen, I really loved my HP",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8152191987518278
+      },
+      "candidate_count": 18101,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.635757,
+      "route_seconds": 3.9e-05,
+      "total_seconds": 0.635796,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1878,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would choose a laptop with a touch screen and one where I can fold it in half and so it can double-up as a tablet.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8078480641136316
+      },
+      "candidate_count": 24619,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.342503,
+      "route_seconds": 5.9e-05,
+      "total_seconds": 1.342562,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1107,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "\"Old black dell laptop with 4gb ram and \nIntel pentium processor and 500 gb hard drive \"",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 1.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 1906,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.376745,
+      "route_seconds": 7.9e-05,
+      "total_seconds": 1.376824,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 704,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I would buy a new macbook pro ideally if I could afford it or a macbook air. Either would run iOS and have retina display.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.7627434473440002
+      },
+      "candidate_count": 27752,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.417995,
+      "route_seconds": 3.9e-05,
+      "total_seconds": 3.418034,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1901,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "15 in, Core i7 10th gen processor, 1TB SSD, 16G ram",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 86,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.005851,
+      "route_seconds": 4.3e-05,
+      "total_seconds": 1.005894,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1260,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I am looking for ThinkPad X1 Carbon Gen 7 from lenovo. It has amazing visuals including an FHD touchscreen, or an FHD panel with PrivacyGuard for screen security.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.6947352832940952
+      },
+      "candidate_count": 28543,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.704612,
+      "route_seconds": 4.3e-05,
+      "total_seconds": 1.704655,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1556,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I want a Solid state hard drive, minimum 16gb of ram, a pentium 9 processor at 4ghz and over, 3.1 USB ports, minimum of 4, detacheable screen, 4k resolution.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0
+      },
+      "entropy": {
+        "display": 0.7585641548223329,
+        "ram": 0.38431154412649704
+      },
+      "candidate_count": 10660,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.265256,
+      "route_seconds": 4.8e-05,
+      "total_seconds": 2.265304,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2064,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "\"My new laptop needs to be fast enough for me to be able to play games on it, I really dont like windows ten so it would be great if I could get one with windows 7.\nI will need to be able to play films in good quality and would like Bose speakers. I want a dvd drive and usb 3.0 \"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.3372900666170139
+      },
+      "candidate_count": 16,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.76546,
+      "route_seconds": 3.5e-05,
+      "total_seconds": 2.765495,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2208,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "a windows laptop with at least 1tb hard drive and inel i5 processor, in a grey silver colour, with touchscreen",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8062511570643046
+      },
+      "candidate_count": 8081,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.746193,
+      "route_seconds": 4.3e-05,
+      "total_seconds": 1.746237,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 984,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I am going to get an Apple MacBook Pro, 13 inch laptop, with 8GB of RAM, 4 USB ports, a 12 hour battery life and a CD/DVD disk drive.",
+      "target_attributes": [
+        "ram",
+        "battery",
+        "display"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "battery": 1.0,
+        "display": 1.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "battery": 0.2719413038348006,
+        "display": 0.36267617947985503
+      },
+      "candidate_count": 29,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.489017,
+      "route_seconds": 3.8e-05,
+      "total_seconds": 1.489055,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2096,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I am planning to buy a laptop that can also function as a tablet, it will have touch screen capabilities and have a fast processing system with lots of storage space.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8474983313519364
+      },
+      "candidate_count": 28111,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.721982,
+      "route_seconds": 4.2e-05,
+      "total_seconds": 1.722024,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1720,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "It would be an apple laptop and i would like the latest 12 inch screen kind.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.6574359627007307
+      },
+      "candidate_count": 333,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.78912,
+      "route_seconds": 3.9e-05,
+      "total_seconds": 0.789159,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1526,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "I'd like a Dell laptop with 8MB RAM and 1TB of onboard memory. The screen would need to be at least HD.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0
+      },
+      "entropy": {
+        "display": 0.5677552771706714,
+        "ram": 0.7962553174882433
+      },
+      "candidate_count": 32261,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.102877,
+      "route_seconds": 4.1e-05,
+      "total_seconds": 1.102918,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1056,
+      "scenario": "S1",
+      "gold_ambiguous": false,
+      "query": "\"im going to purchase a 15\"\" laptop with 1T memory, built in video camera with a purple case\"",
+      "target_attributes": [
+        "ram",
+        "display"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "display": 1.0
+      },
+      "entropy": {
+        "ram": 0.8332528830101179,
+        "display": 0.8112781244591328
+      },
+      "candidate_count": 859,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.359325,
+      "route_seconds": 4.1e-05,
+      "total_seconds": 1.359365,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 738,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "Macbook pro circa 2012 with i7 processor and 16gb RAM, and it has the original shell on it, no scratches, perfect condition.",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 0.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 6827,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.902828,
+      "route_seconds": 0.056691,
+      "total_seconds": 1.959519,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2418,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "\"I would plan to buy a high end spec laptop such as a sony Vaio laptop with the colour either being black or red but in a shiny gloss finish.\n\nThe laptop would have features such as a touch screen and ideally be able to swivel or pivot on it's hinges in order to enable different viewing angles. The laptop will have a high end spec CPU and graphics card in order to run applications that are high loads such as video editing software\"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 31430,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 4.425352,
+      "route_seconds": 0.119365,
+      "total_seconds": 4.544717,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1362,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "Should have 1080p screen resolution, a touch screen, backlit keyboard and number pad.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 26264,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.317175,
+      "route_seconds": 0.070233,
+      "total_seconds": 1.387408,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 863,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would want to buy an apple laptop as a replacement. An apple laptop runs on apple's software which is very user friendly but it is way more expensive. They are typically silver with apple's logo on the front. You can buy them in different sizes and my preference with be 15 inches, meaning the screen is 15 inches wide. You can specify all the specs you want, like how much RAM and storage. There are some things with apple you can no longer specify like CD-ROM drives. I think the new one might also be lacking in USB ports.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "candidate_count": 1084,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 6.144038,
+      "route_seconds": 0.086471,
+      "total_seconds": 6.230509,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1725,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would choose something that I can operate easily.  I need to be able to access wireless internet and download Microsoft Office products. I prefer something black, and prefer a touchscreen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 27465,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.408286,
+      "route_seconds": 0.135977,
+      "total_seconds": 2.544263,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1105,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I want to buy a windows laptop with a large amount of storage space on it.  I don't want it to be too large and I want to pay no more than \u00a3300 pounds for it.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 32643,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468829,
+      "route_seconds": 0.05835,
+      "total_seconds": 1.527179,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2030,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would like to replace my current laptop with an HP Chromebook with a touch screen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 24474,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.017472,
+      "route_seconds": 0.029773,
+      "total_seconds": 1.047245,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1206,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "A slim laptop with a silver case, 1tb hard drive, 16mb ram and i7 processor.",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 0.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 7293,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.882751,
+      "route_seconds": 0.054813,
+      "total_seconds": 1.937564,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2328,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "A 14 inch screen is fine. I don't mind buying re purposed. I quite fancy HP and it must run on Windows 10",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 6436,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.41229,
+      "route_seconds": 0.073574,
+      "total_seconds": 2.485863,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1359,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "An Apple Macbook Pro - the newest version that came out this year. 13 or 15 inch screen, silver in colour. 256GB capacity",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 943,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468608,
+      "route_seconds": 0.050934,
+      "total_seconds": 1.519542,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1001,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "\"I would buy another Dell Laptop as a replacement. 17\"\" inspiron\"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 1752,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.586052,
+      "route_seconds": 0.033167,
+      "total_seconds": 0.619219,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1005,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would want a touch screen laptop by HP with a back lit keyboard. I would also want the laptop screen to be about 15 or 16 inches.  And i would want my laptop replacement to be in the color rose gold.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 11406,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.428222,
+      "route_seconds": 0.063471,
+      "total_seconds": 1.491693,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 582,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "Metal thin profile laptop with an i7 or i9 processor, at least 6C/12T, 32GB 2333mhz cas 11 ram, 2 x nvme Samsung Pro 512 in raid 0,nvidia gpu 1660 ti, touch screen with 4k res. USB type c ports",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "candidate_count": 32107,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.320798,
+      "route_seconds": 0.053754,
+      "total_seconds": 3.374553,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 989,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I need to have a touchscreen, I really loved my HP",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 18101,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.635757,
+      "route_seconds": 0.061844,
+      "total_seconds": 0.697602,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1878,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would choose a laptop with a touch screen and one where I can fold it in half and so it can double-up as a tablet.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 24619,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.342503,
+      "route_seconds": 0.075615,
+      "total_seconds": 1.418118,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1107,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "\"Old black dell laptop with 4gb ram and \nIntel pentium processor and 500 gb hard drive \"",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 0.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 1906,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.376745,
+      "route_seconds": 0.039441,
+      "total_seconds": 1.416186,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 704,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I would buy a new macbook pro ideally if I could afford it or a macbook air. Either would run iOS and have retina display.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 27752,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.417995,
+      "route_seconds": 0.051033,
+      "total_seconds": 3.469028,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1901,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "15 in, Core i7 10th gen processor, 1TB SSD, 16G ram",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 86,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.005851,
+      "route_seconds": 0.020431,
+      "total_seconds": 1.026282,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1260,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I am looking for ThinkPad X1 Carbon Gen 7 from lenovo. It has amazing visuals including an FHD touchscreen, or an FHD panel with PrivacyGuard for screen security.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 28543,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.704612,
+      "route_seconds": 0.068966,
+      "total_seconds": 1.773579,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1556,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I want a Solid state hard drive, minimum 16gb of ram, a pentium 9 processor at 4ghz and over, 3.1 USB ports, minimum of 4, detacheable screen, 4k resolution.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "candidate_count": 10660,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.265256,
+      "route_seconds": 0.050548,
+      "total_seconds": 2.315803,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2064,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "\"My new laptop needs to be fast enough for me to be able to play games on it, I really dont like windows ten so it would be great if I could get one with windows 7.\nI will need to be able to play films in good quality and would like Bose speakers. I want a dvd drive and usb 3.0 \"",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 16,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.76546,
+      "route_seconds": 0.010273,
+      "total_seconds": 2.775733,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2208,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "a windows laptop with at least 1tb hard drive and inel i5 processor, in a grey silver colour, with touchscreen",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 8081,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.746193,
+      "route_seconds": 0.057947,
+      "total_seconds": 1.804141,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 984,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I am going to get an Apple MacBook Pro, 13 inch laptop, with 8GB of RAM, 4 USB ports, a 12 hour battery life and a CD/DVD disk drive.",
+      "target_attributes": [
+        "ram",
+        "battery",
+        "display"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "battery": 0.0,
+        "display": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "battery": 0.0,
+        "display": 0.0
+      },
+      "candidate_count": 29,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.489017,
+      "route_seconds": 0.023331,
+      "total_seconds": 1.512348,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2096,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I am planning to buy a laptop that can also function as a tablet, it will have touch screen capabilities and have a fast processing system with lots of storage space.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 28111,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.721982,
+      "route_seconds": 0.087345,
+      "total_seconds": 1.809326,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1720,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "It would be an apple laptop and i would like the latest 12 inch screen kind.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 333,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.78912,
+      "route_seconds": 0.044402,
+      "total_seconds": 0.833521,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1526,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "I'd like a Dell laptop with 8MB RAM and 1TB of onboard memory. The screen would need to be at least HD.",
+      "target_attributes": [
+        "display",
+        "ram"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0
+      },
+      "candidate_count": 32261,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.102877,
+      "route_seconds": 0.048344,
+      "total_seconds": 1.151221,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1056,
+      "scenario": "S3",
+      "gold_ambiguous": false,
+      "query": "\"im going to purchase a 15\"\" laptop with 1T memory, built in video camera with a purple case\"",
+      "target_attributes": [
+        "ram",
+        "display"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "display": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "display": 0.0
+      },
+      "candidate_count": 859,
+      "action": "RECOMMEND",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.359325,
+      "route_seconds": 0.057685,
+      "total_seconds": 1.417009,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1104,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "The new laptop I would buy would need to have a battery that lasts long and sufficient storage. I would like to have a num pad as well, for convenience with budgeting. My laptop is very important to me.",
+      "target_attributes": [
+        "battery"
+      ],
+      "completeness": {
+        "battery": 0.925
+      },
+      "entropy": {
+        "battery": 0.8888323105557533
+      },
+      "candidate_count": 27456,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.423751,
+      "route_seconds": 2.5e-05,
+      "total_seconds": 2.423776,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2125,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would like a laptop that has a fast processor and is compatible with today's software. It has to be light and durable, and has to be portable.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9451207217570404
+      },
+      "candidate_count": 28330,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.269598,
+      "route_seconds": 7e-06,
+      "total_seconds": 1.269604,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2046,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would like to have a touch screen laptop. I would like one small enough to carry around, yet I would like a nice size screen.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.8274648220653176,
+        "weight_portability": 0.9596052258641828
+      },
+      "candidate_count": 23730,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.289178,
+      "route_seconds": 5e-06,
+      "total_seconds": 1.289184,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1677,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would choose a lightweight laptop which can be easily transported for example fits into a bag. I would also want to make sure it supports the relevant applications that i need to use it for.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9617015998154755
+      },
+      "candidate_count": 18291,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.906392,
+      "route_seconds": 7e-06,
+      "total_seconds": 1.906399,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1273,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would buy a laptop that is slim and not too heavy to carry round if necessary, as well as having touch screen capability and being within a reasonable budget.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.7814653635456766,
+        "weight_portability": 0.9907161309803219
+      },
+      "candidate_count": 23735,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.861555,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.861559,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2239,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "Long lasting laptop.Good battery life. Good reviews. Portable.",
+      "target_attributes": [
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "battery": 0.725,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "battery": 0.9218416261878899,
+        "weight_portability": 0.9398556389458842
+      },
+      "candidate_count": 21342,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.696855,
+      "route_seconds": 4e-06,
+      "total_seconds": 0.696859,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2277,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "It needs to have plenty of storage space. I want it to be easy for the kids to use. I would like it to be a silver cover and to have a good sized screen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.7813763906152733
+      },
+      "candidate_count": 26113,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468597,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.468601,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2270,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "its a large screen minimum 1tb laptop something as fast as i can get and light up keys for in the dark",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.8730289891310805,
+        "weight_portability": 0.9834088352974939
+      },
+      "candidate_count": 25639,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.55866,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.558664,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2437,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "Im not too sure about labtops but for me it would have to be super fast as I love to play football manager which if slow it spils the game but a good fast lambtop would be great. Also plenty memory store info",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 1.0
+      },
+      "entropy": {
+        "ram": 0.762797352998562
+      },
+      "candidate_count": 26593,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.953048,
+      "route_seconds": 4e-06,
+      "total_seconds": 2.953052,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2007,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would prioritize something inexpensive, as I really only use it to do stuff on the internet and basic documents. A bog screen and long battery life would also be priorities. I would probably get a chromebook.",
+      "target_attributes": [
+        "display",
+        "battery"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "battery": 0.875
+      },
+      "entropy": {
+        "display": 0.7532234159073026,
+        "battery": 0.9241852864689728
+      },
+      "candidate_count": 28328,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.269468,
+      "route_seconds": 4e-06,
+      "total_seconds": 2.269473,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1401,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I am planning to buy the highest-powered laptop I can find. It needs to handle all of the computing tasks I can throw at it, but it also needs to look stylish and be light enough to carry around as well.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9706111814666551
+      },
+      "candidate_count": 26133,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.004566,
+      "route_seconds": 3e-06,
+      "total_seconds": 2.00457,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 851,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "\"I mainly use my laptop for internet browsing so I would want a chromebook or similar. Fast to load, \n and I don't need a lot of memory. Small and compact. I would expect to pay no more than \u00a3250 for it, I would want to battery to be long lasting and for it to charge quickly.\"",
+      "target_attributes": [
+        "ram",
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "battery": 0.825,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "ram": 0.6353902345113768,
+        "battery": 0.9540671918610821,
+        "weight_portability": 0.9535838056559992
+      },
+      "candidate_count": 27966,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.15871,
+      "route_seconds": 5e-06,
+      "total_seconds": 3.158715,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2166,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "An elegant laptop with a large display and that is lightweight, with an excellent battery life and integrated webcam and optical drive.",
+      "target_attributes": [
+        "display",
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "battery": 0.95,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.8093835002389386,
+        "battery": 0.9459656683019001,
+        "weight_portability": 0.9768367439558377
+      },
+      "candidate_count": 32040,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.742516,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.74252,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1935,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I want one with a good running hard drive, a high storage ammount and something i will be able to game on with good resolution. It needs to be lightweight so i can transport easily and i would prefer a screen of at least 15 inches.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.7860588153246153,
+        "weight_portability": 0.9340801583937935
+      },
+      "candidate_count": 17010,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.783898,
+      "route_seconds": 5e-06,
+      "total_seconds": 2.783903,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 796,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "An up to date laptop with the latest version of Windows and Microsoft Office, built in webcam, a decent amount of storage and quite light",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9566724627972324
+      },
+      "candidate_count": 31953,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.464666,
+      "route_seconds": 4e-06,
+      "total_seconds": 2.46467,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1272,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I would choose a laptop with a retina screen, long battery capacity and a good amount of storage.",
+      "target_attributes": [
+        "display",
+        "battery"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "battery": 0.7
+      },
+      "entropy": {
+        "display": 0.816836520544363,
+        "battery": 0.9391655700215091
+      },
+      "candidate_count": 26055,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.221685,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.22169,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 514,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I'd want a laptop with a touch screen and a keyboard, with a choice of colour for the outer case. It would have to be light enough to carry around comfortably, and sturdy. My budget would probably be around \u00a3400, and it would have to have fast processing speed and good memory, with Windows operating system and software supplied with it.",
+      "target_attributes": [
+        "display",
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.8294509451187954,
+        "ram": 0.8502263156977848,
+        "weight_portability": 0.9625629790944711
+      },
+      "candidate_count": 32380,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.638516,
+      "route_seconds": 4e-06,
+      "total_seconds": 3.638521,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1283,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "\"One with an SSD drive, good RAM, fast processor, and a 15\"\" screen, lightweight but ideally with a built in DVD/CD drive\"",
+      "target_attributes": [
+        "display",
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "ram": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.7189414240153968,
+        "ram": 0.8774199295101011,
+        "weight_portability": 0.9640993015488569
+      },
+      "candidate_count": 1091,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.698872,
+      "route_seconds": 5e-06,
+      "total_seconds": 1.698877,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2126,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I want a laptop that is advanced and high-quality. I want the laptop to be light and easy to carry around. I also want the laptop to be fairly inexpensive. It should run quickly and have lots of memory. This would be a great laptop to have!",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "ram": 0.7778169587858521,
+        "weight_portability": 0.9757223520658084
+      },
+      "candidate_count": 27407,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.40482,
+      "route_seconds": 4e-06,
+      "total_seconds": 2.404824,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 685,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "A cheap laptop, because I'm trying to save money. It would also have a long battery and be smaller.",
+      "target_attributes": [
+        "battery"
+      ],
+      "completeness": {
+        "battery": 0.875
+      },
+      "entropy": {
+        "battery": 0.8940177573298718
+      },
+      "candidate_count": 22670,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.309902,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.309906,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 2024,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "I am looking for a laptop with lots of memory and a fast processor.  I need it to be under $800 and would prefer a windows operating system.  I also don't want the size to be too big as ease of portability is a must.",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "ram": 0.8534174327679956,
+        "weight_portability": 0.9642943919029137
+      },
+      "candidate_count": 7263,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.801853,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.801857,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1360,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "A 15 inch laptop, must have at least 250gb hard drive and a fast processor. I need it to run video editing software so a nice spec screen would be good",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 1.0
+      },
+      "entropy": {
+        "display": 0.8112781244591328
+      },
+      "candidate_count": 526,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.231475,
+      "route_seconds": 4e-06,
+      "total_seconds": 2.231479,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1527,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "One that is a lot newer and has a lot better performance than the one I have now. One that is faster, has more memory, and better graphics",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 1.0
+      },
+      "entropy": {
+        "ram": 0.8497105669028667
+      },
+      "candidate_count": 29914,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.107012,
+      "route_seconds": 3e-06,
+      "total_seconds": 1.107015,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1099,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "Something that\u2019s lightweight to carry and can be used to surf the internet and use Microsoft Office",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "weight_portability": 0.9806111814666552
+      },
+      "candidate_count": 16172,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.207529,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.207533,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1726,
+      "scenario": "S2",
+      "gold_ambiguous": true,
+      "query": "Light and quite small though with a good quality screen.  Light keys, very responsive.  Ideally with a case or cover.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 1.0,
+        "weight_portability": 1.0
+      },
+      "entropy": {
+        "display": 0.8333276510288443,
+        "weight_portability": 0.9888181404948552
+      },
+      "candidate_count": 18033,
+      "action": "ASK_CLARIFICATION",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ASK_CLARIFICATION"
+      ],
+      "spec_agent_calls": 0,
+      "review_agent_calls": 0,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.180931,
+      "route_seconds": 4e-06,
+      "total_seconds": 1.180935,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": false
+    },
+    {
+      "query_id": 1104,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "The new laptop I would buy would need to have a battery that lasts long and sufficient storage. I would like to have a num pad as well, for convenience with budgeting. My laptop is very important to me.",
+      "target_attributes": [
+        "battery"
+      ],
+      "completeness": {
+        "battery": 0.0
+      },
+      "entropy": {
+        "battery": 0.0
+      },
+      "candidate_count": 27456,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.423751,
+      "route_seconds": 0.077678,
+      "total_seconds": 2.501429,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2125,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would like a laptop that has a fast processor and is compatible with today's software. It has to be light and durable, and has to be portable.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 28330,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.269598,
+      "route_seconds": 0.124589,
+      "total_seconds": 1.394187,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2046,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would like to have a touch screen laptop. I would like one small enough to carry around, yet I would like a nice size screen.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 23730,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.289178,
+      "route_seconds": 0.075093,
+      "total_seconds": 1.364271,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1677,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would choose a lightweight laptop which can be easily transported for example fits into a bag. I would also want to make sure it supports the relevant applications that i need to use it for.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 18291,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.906392,
+      "route_seconds": 0.120914,
+      "total_seconds": 2.027307,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1273,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would buy a laptop that is slim and not too heavy to carry round if necessary, as well as having touch screen capability and being within a reasonable budget.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 23735,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.861555,
+      "route_seconds": 0.073679,
+      "total_seconds": 1.935234,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2239,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "Long lasting laptop.Good battery life. Good reviews. Portable.",
+      "target_attributes": [
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 21342,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 0.696855,
+      "route_seconds": 0.048794,
+      "total_seconds": 0.745649,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2277,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "It needs to have plenty of storage space. I want it to be easy for the kids to use. I would like it to be a silver cover and to have a good sized screen.",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 26113,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.468597,
+      "route_seconds": 0.078319,
+      "total_seconds": 1.546917,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2270,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "its a large screen minimum 1tb laptop something as fast as i can get and light up keys for in the dark",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 25639,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.55866,
+      "route_seconds": 0.074977,
+      "total_seconds": 1.633637,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2437,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "Im not too sure about labtops but for me it would have to be super fast as I love to play football manager which if slow it spils the game but a good fast lambtop would be great. Also plenty memory store info",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 0.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 26593,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.953048,
+      "route_seconds": 0.133204,
+      "total_seconds": 3.086253,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2007,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would prioritize something inexpensive, as I really only use it to do stuff on the internet and basic documents. A bog screen and long battery life would also be priorities. I would probably get a chromebook.",
+      "target_attributes": [
+        "display",
+        "battery"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "battery": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "battery": 0.0
+      },
+      "candidate_count": 28328,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.269468,
+      "route_seconds": 0.076372,
+      "total_seconds": 2.345841,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1401,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I am planning to buy the highest-powered laptop I can find. It needs to handle all of the computing tasks I can throw at it, but it also needs to look stylish and be light enough to carry around as well.",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 26133,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.004566,
+      "route_seconds": 0.099857,
+      "total_seconds": 2.104423,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 851,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "\"I mainly use my laptop for internet browsing so I would want a chromebook or similar. Fast to load, \n and I don't need a lot of memory. Small and compact. I would expect to pay no more than \u00a3250 for it, I would want to battery to be long lasting and for it to charge quickly.\"",
+      "target_attributes": [
+        "ram",
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 27966,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.15871,
+      "route_seconds": 0.092571,
+      "total_seconds": 3.251281,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2166,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "An elegant laptop with a large display and that is lightweight, with an excellent battery life and integrated webcam and optical drive.",
+      "target_attributes": [
+        "display",
+        "battery",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "battery": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 32040,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.742516,
+      "route_seconds": 0.077539,
+      "total_seconds": 1.820055,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1935,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I want one with a good running hard drive, a high storage ammount and something i will be able to game on with good resolution. It needs to be lightweight so i can transport easily and i would prefer a screen of at least 15 inches.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 17010,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.783898,
+      "route_seconds": 0.104318,
+      "total_seconds": 2.888215,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 796,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "An up to date laptop with the latest version of Windows and Microsoft Office, built in webcam, a decent amount of storage and quite light",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 31953,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.464666,
+      "route_seconds": 0.090984,
+      "total_seconds": 2.555651,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1272,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I would choose a laptop with a retina screen, long battery capacity and a good amount of storage.",
+      "target_attributes": [
+        "display",
+        "battery"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "battery": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "battery": 0.0
+      },
+      "candidate_count": 26055,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.221685,
+      "route_seconds": 0.065817,
+      "total_seconds": 1.287502,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 514,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I'd want a laptop with a touch screen and a keyboard, with a choice of colour for the outer case. It would have to be light enough to carry around comfortably, and sturdy. My budget would probably be around \u00a3400, and it would have to have fast processing speed and good memory, with Windows operating system and software supplied with it.",
+      "target_attributes": [
+        "display",
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 32380,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 3.638516,
+      "route_seconds": 0.087125,
+      "total_seconds": 3.725641,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1283,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "\"One with an SSD drive, good RAM, fast processor, and a 15\"\" screen, lightweight but ideally with a built in DVD/CD drive\"",
+      "target_attributes": [
+        "display",
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 1091,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.698872,
+      "route_seconds": 0.049597,
+      "total_seconds": 1.748469,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2126,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I want a laptop that is advanced and high-quality. I want the laptop to be light and easy to carry around. I also want the laptop to be fairly inexpensive. It should run quickly and have lots of memory. This would be a great laptop to have!",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 27407,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.40482,
+      "route_seconds": 0.088223,
+      "total_seconds": 2.493043,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 685,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "A cheap laptop, because I'm trying to save money. It would also have a long battery and be smaller.",
+      "target_attributes": [
+        "battery"
+      ],
+      "completeness": {
+        "battery": 0.0
+      },
+      "entropy": {
+        "battery": 0.0
+      },
+      "candidate_count": 22670,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.309902,
+      "route_seconds": 0.062341,
+      "total_seconds": 1.372243,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 2024,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "I am looking for a laptop with lots of memory and a fast processor.  I need it to be under $800 and would prefer a windows operating system.  I also don't want the size to be too big as ease of portability is a must.",
+      "target_attributes": [
+        "ram",
+        "weight_portability"
+      ],
+      "completeness": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "ram": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 7263,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.801853,
+      "route_seconds": 0.065738,
+      "total_seconds": 1.86759,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1360,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "A 15 inch laptop, must have at least 250gb hard drive and a fast processor. I need it to run video editing software so a nice spec screen would be good",
+      "target_attributes": [
+        "display"
+      ],
+      "completeness": {
+        "display": 0.0
+      },
+      "entropy": {
+        "display": 0.0
+      },
+      "candidate_count": 526,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 2.231475,
+      "route_seconds": 0.050989,
+      "total_seconds": 2.282464,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1527,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "One that is a lot newer and has a lot better performance than the one I have now. One that is faster, has more memory, and better graphics",
+      "target_attributes": [
+        "ram"
+      ],
+      "completeness": {
+        "ram": 0.0
+      },
+      "entropy": {
+        "ram": 0.0
+      },
+      "candidate_count": 29914,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.107012,
+      "route_seconds": 0.084192,
+      "total_seconds": 1.191204,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1099,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "Something that\u2019s lightweight to carry and can be used to surf the internet and use Microsoft Office",
+      "target_attributes": [
+        "weight_portability"
+      ],
+      "completeness": {
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "weight_portability": 0.0
+      },
+      "candidate_count": 16172,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.207529,
+      "route_seconds": 0.112202,
+      "total_seconds": 1.319731,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    },
+    {
+      "query_id": 1726,
+      "scenario": "S4",
+      "gold_ambiguous": true,
+      "query": "Light and quite small though with a good quality screen.  Light keys, very responsive.  Ideally with a case or cover.",
+      "target_attributes": [
+        "display",
+        "weight_portability"
+      ],
+      "completeness": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "entropy": {
+        "display": 0.0,
+        "weight_portability": 0.0
+      },
+      "candidate_count": 18033,
+      "action": "ABSTAIN_DISCLOSE",
+      "actions_taken": [
+        "ANALYZE_QUERY",
+        "RETRIEVE_AND_PROFILE",
+        "ACTIVATE_EVIDENCE_AGENTS",
+        "ACTIVATE_REVIEW_ABSA_AGENT",
+        "SYNTHESIZE_DECISION"
+      ],
+      "spec_agent_calls": 1,
+      "review_agent_calls": 1,
+      "review_source_records_scanned": 0,
+      "external_llm_tokens": 0,
+      "review_model_input_tokens": 0,
+      "profile_seconds": 1.180931,
+      "route_seconds": 0.077838,
+      "total_seconds": 1.258769,
+      "expected_behavior_met": true,
+      "synthetic_catalog_mask": true
+    }
+  ]
+}
