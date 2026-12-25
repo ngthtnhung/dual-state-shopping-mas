@@ -316,6 +316,8 @@ With the [Phase 4 inputs and dependencies](scripts/phase4/README.md) installed, 
 
 The [Phase 4 reproduction guide](./scripts/phase4/README.md) lists the frozen input files, checksums, pinned dependencies, and commands to regenerate the current statistics and figures.
 
+The published [Phase 4 aggregate analysis, summary, and figures](docs/phase4-results/README.md) are derived from those frozen inputs. Full benchmark and annotation snapshots remain outside Git.
+
 1. **Generate the Excel annotation workbook from Phase 3 results**:
    ```powershell
    python -m scripts.phase4.prepare_annotation_workbook --output outputs/phase4-reproduced/phase4_annotation_template.xlsx
